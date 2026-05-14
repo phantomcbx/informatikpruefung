@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Level Agreement (SLA)</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.hinweis{background:var(--gelb-bg);border-left:4px solid var(--gelb);padding:.85rem 1rem;border-radius:0 5px 5px 0;margin:1rem 0;font-size:.93rem;}
+
+/* SLA-Muster */
+.sla-mock{background:#1f1f1f;border:1px solid #333;border-radius:6px;overflow:hidden;}
+.sla-section{padding:.9rem 1.1rem;border-bottom:1px solid #2a2a2a;}
+.sla-section:last-child{border-bottom:none;}
+.sla-section-titel{font-size:.8rem;font-weight:700;color:var(--gelb);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.6rem;}
+.sla-row{display:flex;justify-content:space-between;font-size:.86rem;padding:.2rem 0;border-bottom:1px solid #252525;}
+.sla-row:last-child{border-bottom:none;}
+.sla-key{color:#bbb;}
+.sla-val{color:#eee;font-family:monospace;}
+.sla-val.gut{color:#80d080;}
+.sla-val.mittel{color:var(--gelb);}
+.sla-val.schlecht{color:#f08080;}
+
+/* Verfügbarkeitsrechner */
+.verf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;}
+.verf-item{background:#252525;border-radius:5px;padding:.75rem;text-align:center;}
+.verf-pct{font-size:1.1rem;font-weight:700;font-family:monospace;color:var(--gelb);margin-bottom:.3rem;}
+.verf-nine{font-size:.72rem;color:#888;margin-bottom:.2rem;}
+.verf-down{font-size:.8rem;color:#ccc;}
+.verf-down.kritisch{color:#f08080;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was ist ein SLA und warum ist er wichtig?</h2>
+
+<p>Ein <strong>Service Level Agreement (SLA)</strong> ist ein Vertragsbestandteil oder eigenständiger Vertrag, der die Qualität einer IT-Dienstleistung messbar festlegt. SLAs beantworten die Frage, die bei jedem IT-Outsourcing oder Cloud-Einsatz im Raum steht: Was genau darf das Unternehmen von seinem Dienstleister erwarten, und was passiert, wenn diese Erwartungen nicht erfüllt werden?</p>
+
+<p>Ohne SLA bleiben alle Qualitätsversprechen unverbindlich. Ein Dienstleister kann behaupten, er biete „hochverfügbare" Services – ohne SLA ist das leeres Marketing. Mit SLA wird aus dem Versprechen eine einklagbare Pflicht mit definierten Konsequenzen. Das macht SLAs zu einem der wichtigsten Rechtsdokumente bei der Vergabe von IT-Dienstleistungen.</p>
+
+<p>In der Prüfung kommt das SLA-Thema regelmäßig vor – entweder als Zuordnungsaufgabe (welche Kennzahl bedeutet was?), als Berechnungsaufgabe (wieviel Ausfallzeit erlaubt eine bestimmte Verfügbarkeit?) oder als rechtliche Einordnung (was ist der Unterschied zwischen Reaktionszeit und Lösungszeit?).</p>
+
+<h2>2) Aufbau und Inhalt eines SLA</h2>
+
+<p>Ein vollständiges SLA enthält typischerweise mehrere Abschnitte. Es beginnt mit der genauen Definition des Dienstes: Was wird bereitgestellt, in welchem Umfang, für welche Nutzergruppen? Dann folgen die messbaren Kennzahlen, gefolgt von Regelungen für Wartungsfenster, Eskalationsverfahren und Konsequenzen bei Nichteinhaltung.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Beispiel SLA-Auszug – Managed Cloud Server</div>
+  <div class="sla-mock">
+    <div class="sla-section">
+      <div class="sla-section-titel">Dienstbeschreibung</div>
+      <div class="sla-row"><span class="sla-key">Dienst</span><span class="sla-val">Managed VPS (2 vCPU, 8 GB RAM, 200 GB SSD)</span></div>
+      <div class="sla-row"><span class="sla-key">Betriebszeit</span><span class="sla-val">24/7/365</span></div>
+      <div class="sla-row"><span class="sla-key">Support-Kanal</span><span class="sla-val">Ticket-System + Notfall-Hotline</span></div>
+    </div>
+    <div class="sla-section">
+      <div class="sla-section-titel">Verfügbarkeit und Reaktionszeiten</div>
+      <div class="sla-row"><span class="sla-key">Verfügbarkeit (Uptime)</span><span class="sla-val gut">99,9 % pro Monat</span></div>
+      <div class="sla-row"><span class="sla-key">Reaktionszeit P1 (kritisch)</span><span class="sla-val gut">30 Minuten</span></div>
+      <div class="sla-row"><span class="sla-key">Reaktionszeit P2 (hoch)</span><span class="sla-val mittel">2 Stunden</span></div>
+      <div class="sla-row"><span class="sla-key">Reaktionszeit P3 (mittel)</span><span class="sla-val mittel">8 Stunden</span></div>
+      <div class="sla-row"><span class="sla-key">Lösungszeit P1</span><span class="sla-val gut">4 Stunden</span></div>
+    </div>
+    <div class="sla-section">
+      <div class="sla-section-titel">Wartungsfenster</div>
+      <div class="sla-row"><span class="sla-key">Geplante Wartung</span><span class="sla-val">Sonntag 02:00–04:00 Uhr (angekündigt 72h vorher)</span></div>
+      <div class="sla-row"><span class="sla-key">Ausschluss</span><span class="sla-val">Geplante Wartung zählt nicht zur Downtime</span></div>
+    </div>
+    <div class="sla-section">
+      <div class="sla-section-titel">Konsequenzen bei SLA-Verletzung</div>
+      <div class="sla-row"><span class="sla-key">Uptime 99,0–99,9 %</span><span class="sla-val mittel">5 % Gutschrift auf Monatsrechnung</span></div>
+      <div class="sla-row"><span class="sla-key">Uptime 95,0–99,0 %</span><span class="sla-val schlecht">15 % Gutschrift</span></div>
+      <div class="sla-row"><span class="sla-key">Uptime unter 95 %</span><span class="sla-val schlecht">30 % + außerordentliches Kündigungsrecht</span></div>
+    </div>
+  </div>
+  <div class="sim-note">Wichtig: Geplante Wartungsfenster werden oft aus der SLA-Berechnung herausgenommen. Ein nominales 99,9 %-SLA plus 4 Stunden Wartung pro Monat ist in der Realität deutlich weniger verfügbar. Immer auf die genaue Definition von „Verfügbarkeit" in den Klauseln achten.</div>
+</div>
+
+<h2>3) Verfügbarkeit verstehen – die „Neunen" der Uptime</h2>
+
+<p>Verfügbarkeit wird in Prozent angegeben und durch die Anzahl der „Neunen" nach dem Komma charakterisiert. Die Unterschiede klingen gering, haben aber erhebliche Auswirkungen auf die maximale zulässige Ausfallzeit pro Jahr.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Maximale Ausfallzeit pro Jahr bei verschiedenen Verfügbarkeitsstufen</div>
+  <div class="verf-grid">
+    <div class="verf-item">
+      <div class="verf-pct">99 %</div>
+      <div class="verf-nine">„Zwei Neunen"</div>
+      <div class="verf-down kritisch">87,6 Stunden/Jahr</div>
+    </div>
+    <div class="verf-item">
+      <div class="verf-pct">99,9 %</div>
+      <div class="verf-nine">„Drei Neunen"</div>
+      <div class="verf-down">8,7 Stunden/Jahr</div>
+    </div>
+    <div class="verf-item">
+      <div class="verf-pct">99,99 %</div>
+      <div class="verf-nine">„Vier Neunen"</div>
+      <div class="verf-down">52,6 Min./Jahr</div>
+    </div>
+    <div class="verf-item">
+      <div class="verf-pct">99,999 %</div>
+      <div class="verf-nine">„Fünf Neunen"</div>
+      <div class="verf-down">5,3 Min./Jahr</div>
+    </div>
+  </div>
+  <div class="sim-note">Formel: Maximal-Ausfallzeit = (1 − Verfügbarkeit) × 8.760 Stunden (= 365 × 24). Für Monatswerte: × 730 Stunden. „Fünf Neunen" werden von den meisten Cloud-Anbietern für ihre höchsten Tier-Angebote angestrebt – etwa für global verteilte Datenbanken.</div>
+</div>
+
+<h2>4) Reaktionszeit vs. Lösungszeit</h2>
+
+<p>Zwei Begriffe, die in SLAs immer zusammen vorkommen und die klar unterschieden werden müssen:</p>
+
+<ul>
+  <li><strong>Reaktionszeit (Response Time):</strong> Die Zeit von der Meldung eines Problems bis zur ersten Rückmeldung des Dienstleisters – nicht bis zur Lösung. Der Dienstleister bestätigt, dass er das Problem kennt und bearbeitet. Das ist eine rein kommunikative Leistung.</li>
+  <li><strong>Lösungszeit (Resolution Time):</strong> Die Zeit von der Meldung bis zur vollständigen Behebung des Problems. Das ist die eigentlich technisch relevante Leistung.</li>
+</ul>
+
+<p>In der Praxis sind Reaktionszeiten sehr kurz (oft 15–60 Minuten für kritische Vorfälle), während Lösungszeiten deutlich länger sein können (4–48 Stunden, abhängig von Priorität und Komplexität). Kritiker merken an, dass viele SLAs sehr gute Reaktionszeiten versprechen, aber bei Lösungszeiten vage bleiben.</p>
+
+<h2>5) Ticket-Prioritäten</h2>
+
+<p>SLAs definieren häufig Prioritätsstufen für gemeldete Probleme, aus denen sich die jeweiligen Reaktions- und Lösungszeiten ableiten. Eine typische Klassifikation:</p>
+
+<table>
+  <thead><tr><th>Priorität</th><th>Definition</th><th>Reaktionszeit</th><th>Lösungszeit</th></tr></thead>
+  <tbody>
+    <tr><td><strong>P1 – Kritisch</strong></td><td>Totaler Ausfall, kein Workaround möglich, alle Nutzer betroffen</td><td>15–30 Min.</td><td>2–4 Stunden</td></tr>
+    <tr><td><strong>P2 – Hoch</strong></td><td>Wesentliche Funktion ausgefallen, eingeschränkter Workaround möglich</td><td>1–2 Stunden</td><td>8 Stunden</td></tr>
+    <tr><td><strong>P3 – Mittel</strong></td><td>Einzelne Funktion beeinträchtigt, Workaround vorhanden</td><td>4–8 Stunden</td><td>24–48 Stunden</td></tr>
+    <tr><td><strong>P4 – Niedrig</strong></td><td>Kosmetisches Problem, kein wesentlicher Einfluss auf Betrieb</td><td>24–48 Stunden</td><td>Im nächsten Release</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Ein SLA definiert Dienstleistungsqualität messbar durch Verfügbarkeit, Reaktions- und Lösungszeiten sowie Konsequenzen bei Nichteinhaltung. Verfügbarkeit wird in Prozent ausgedrückt: 99,9 % bedeutet maximal 8,7 Stunden Ausfall pro Jahr. Reaktionszeit ist die Bestätigung des Problems – nicht die Lösung. Lösungszeit ist die eigentlich relevante Kennzahl. Ticket-Prioritäten (P1–P4) bestimmen die geltenden Fristen. Geplante Wartungsfenster werden oft aus der SLA-Berechnung herausgenommen – das muss bei Vertragsverhandlungen beachtet werden.</p>
+
+</div>
+</body>
+</html>

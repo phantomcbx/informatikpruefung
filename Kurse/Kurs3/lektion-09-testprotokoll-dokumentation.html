@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Testprotokoll und QS-Dokumentation</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Testprotokoll */
+.tp-meta{display:grid;grid-template-columns:140px 1fr;gap:0;border:1px solid #333;border-radius:5px 5px 0 0;overflow:hidden;margin-bottom:0;}
+.tp-meta-row{display:contents;}
+.tp-key{background:#252525;padding:.4rem .7rem;font-size:.82rem;font-weight:700;color:var(--gelb);border-bottom:1px solid #333;}
+.tp-val{background:#1f1f1f;padding:.4rem .7rem;font-size:.82rem;color:#ccc;border-bottom:1px solid #2a2a2a;}
+.tp-table{width:100%;border-collapse:collapse;border:1px solid #333;border-top:none;font-size:.82rem;}
+.tp-table th{background:#252525;color:var(--gelb);padding:.4rem .6rem;border:1px solid #333;font-size:.78rem;}
+.tp-table td{padding:.4rem .6rem;border:1px solid #2a2a2a;color:#ccc;}
+.tp-table tr:nth-child(even) td{background:#1e1e1e;}
+.status-ok{color:#80d080;font-weight:700;}
+.status-fail{color:#f08080;font-weight:700;}
+.status-skip{color:#888;}
+.prio-hoch{color:#f08080;}
+.prio-mittel{color:var(--gelb);}
+
+/* Dokumentenhierarchie */
+.dh{display:flex;flex-direction:column;gap:.4rem;}
+.dh-item{display:flex;gap:.75rem;padding:.6rem .85rem;background:#252525;border-radius:5px;border-left:3px solid var(--gelb);}
+.dh-nr{font-size:.8rem;font-weight:700;color:var(--gelb);width:50px;flex-shrink:0;}
+.dh-body strong{font-size:.88rem;color:#eee;display:block;margin-bottom:.15rem;}
+.dh-body span{font-size:.82rem;color:#bbb;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Wozu QS-Dokumentation?</h2>
+
+<p>Qualitätssicherung ohne Dokumentation ist wertlos. Wer kann nach einem Monat noch sagen, welche Tests durchgeführt wurden, was getestet wurde und was das Ergebnis war? Dokumentation schafft:</p>
+<ul>
+  <li><strong>Nachvollziehbarkeit:</strong> Jeder kann verstehen, was wann getestet wurde und was dabei herauskam</li>
+  <li><strong>Nachweisbarkeit:</strong> Gegenüber Auftraggeber, Auditor oder Behörde kann belegt werden, dass Qualitätsprüfungen stattgefunden haben</li>
+  <li><strong>Wiederholbarkeit:</strong> Tests können von einer anderen Person reproduziert werden</li>
+  <li><strong>Lernfähigkeit:</strong> Historische Daten ermöglichen Trendanalysen und <a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/kvp/">KVP</a></li>
+</ul>
+
+<h2>2) Dokumentenhierarchie im Testprozess</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Testdokumente von der Planung bis zum Ergebnis</div>
+  <div class="dh">
+    <div class="dh-item">
+      <div class="dh-nr">Testplan</div>
+      <div class="dh-body"><strong>Was, wie und wann getestet wird</strong><span>Scope, Teststrategie, Ressourcen, Zeitplan, Risiken, Abnahmekriterien. Wird zu Projektbeginn erstellt.</span></div>
+    </div>
+    <div class="dh-item">
+      <div class="dh-nr">Testfall</div>
+      <div class="dh-body"><strong>Genaue Beschreibung eines einzelnen Tests</strong><span>ID, Vorbedingungen, Testeingaben, erwartetes Ergebnis, tatsächliches Ergebnis, Status. Basis für das Testprotokoll.</span></div>
+    </div>
+    <div class="dh-item">
+      <div class="dh-nr">Testprotokoll</div>
+      <div class="dh-body"><strong>Nachweis der Testdurchführung</strong><span>Wer hat wann welche Tests durchgeführt? Welche Ergebnisse wurden erzielt? Welche Fehler wurden gefunden? Enthält alle Testergebnisse.</span></div>
+    </div>
+    <div class="dh-item">
+      <div class="dh-nr">Fehlerbericht (Bug Report)</div>
+      <div class="dh-body"><strong>Detaillierte Beschreibung eines gefundenen Fehlers</strong><span>Fehler-ID, Priorität, Beschreibung, Schritte zur Reproduktion, erwartetes vs. tatsächliches Verhalten, Screenshot, Version.</span></div>
+    </div>
+    <div class="dh-item">
+      <div class="dh-nr">Testergebnisbericht</div>
+      <div class="dh-body"><strong>Zusammenfassung für Management und Auftraggeber</strong><span>Testabdeckung, Gesamtergebnis (bestanden/nicht bestanden), offene Fehler nach Priorität, Empfehlung (Abnahme, Nachbesserung).</span></div>
+    </div>
+  </div>
+</div>
+
+<h2>3) Mustert Testprotokoll</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Testprotokoll – Login-Modul v2.1 (Beispiel)</div>
+  <div class="tp-meta">
+    <div class="tp-key">Projekt</div><div class="tp-val">Kundenportal-App v2.1</div>
+    <div class="tp-key">Testart</div><div class="tp-val">Systemtest (Black-Box)</div>
+    <div class="tp-key">Tester</div><div class="tp-val">Anna Schmidt</div>
+    <div class="tp-key">Datum</div><div class="tp-val">15.04.2025</div>
+    <div class="tp-key">Testumgebung</div><div class="tp-val">Staging-Server, Ubuntu 22.04, Chrome 124</div>
+    <div class="tp-key">Softwareversion</div><div class="tp-val">v2.1.0-rc1 (Build #447)</div>
+  </div>
+  <table class="tp-table">
+    <thead>
+      <tr>
+        <th>TC-ID</th>
+        <th>Testfall</th>
+        <th>Eingabe</th>
+        <th>Erwartet</th>
+        <th>Ergebnis</th>
+        <th>Status</th>
+        <th>Fehler-ID</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>TC-001</td>
+        <td>Login gültige Daten</td>
+        <td>user@firma.de / Pw123!</td>
+        <td>Weiterleitung Dashboard</td>
+        <td>Weiterleitung Dashboard</td>
+        <td class="status-ok">✓ OK</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>TC-002</td>
+        <td>Login falsches Passwort</td>
+        <td>user@firma.de / falsch</td>
+        <td>Fehlermeldung, kein Login</td>
+        <td>Fehlermeldung erscheint</td>
+        <td class="status-ok">✓ OK</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>TC-003</td>
+        <td>Login gesperrter Account</td>
+        <td>gesperrt@firma.de / Pw123!</td>
+        <td>Meldung „Account gesperrt"</td>
+        <td>Allgemeine Fehlermeldung – kein spezifischer Hinweis</td>
+        <td class="status-fail">✗ FAIL</td>
+        <td class="prio-mittel">BUG-047</td>
+      </tr>
+      <tr>
+        <td>TC-004</td>
+        <td>Passwort-Reset-Link</td>
+        <td>user@firma.de → Reset</td>
+        <td>E-Mail mit Reset-Link in &lt;2 min</td>
+        <td>E-Mail kommt nach 8 Minuten</td>
+        <td class="status-fail">✗ FAIL</td>
+        <td class="prio-hoch">BUG-048</td>
+      </tr>
+      <tr>
+        <td>TC-005</td>
+        <td>SQL-Injection Login-Feld</td>
+        <td>' OR 1=1 --</td>
+        <td>Fehlermeldung, kein Login</td>
+        <td>Fehlermeldung erscheint</td>
+        <td class="status-ok">✓ OK</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>TC-006</td>
+        <td>MFA-Validierung</td>
+        <td>Falscher TOTP-Code</td>
+        <td>Zugang verweigert</td>
+        <td>Nicht getestet – MFA in dieser Version deaktiviert</td>
+        <td class="status-skip">– SKIP</td>
+        <td>—</td>
+      </tr>
+    </tbody>
+  </table>
+  <div style="margin-top:.75rem;font-size:.82rem;color:#bbb;">
+    <strong style="color:var(--gelb);">Zusammenfassung:</strong> 6 Testfälle | 3× OK | 2× FAIL | 1× SKIP · 
+    Testabdeckung: 83 % · 
+    Empfehlung: <span style="color:#f08080;font-weight:700;">Nicht für Abnahme freigegeben</span> – BUG-048 (kritisch: Reset-Delay) muss vor Release behoben werden.
+  </div>
+  <div class="sim-note">BUG-048 (Passwort-Reset-Verzögerung) hat Priorität Hoch – bei Security-Funktionen ist Zeitverzug ein möglicher Angriffsvektor. Vor Abnahme muss dieser Bug behoben und der Testfall erneut durchgeführt werden.</div>
+</div>
+
+<h2>4) Was einen guten Fehlerbericht ausmacht</h2>
+
+<table>
+  <thead><tr><th>Feld</th><th>Inhalt</th><th>Warum wichtig?</th></tr></thead>
+  <tbody>
+    <tr><td>Fehler-ID</td><td>Eindeutige Nummer (z.B. BUG-048)</td><td>Referenzierung in Protokollen, Tickets, Commits</td></tr>
+    <tr><td>Titel</td><td>Kurze, präzise Beschreibung des Problems</td><td>Entwickler versteht sofort, worum es geht</td></tr>
+    <tr><td>Priorität</td><td>Kritisch / Hoch / Mittel / Niedrig</td><td>Steuerung der Behebungsreihenfolge</td></tr>
+    <tr><td>Reproduktionsschritte</td><td>Genaue Schritte, um den Fehler nachzustellen</td><td>Ohne diese kann der Entwickler den Fehler nicht nachvollziehen</td></tr>
+    <tr><td>Erwartetes vs. tatsächliches Verhalten</td><td>Was sollte passieren, was passiert stattdessen?</td><td>Klare Definition des Fehlers</td></tr>
+    <tr><td>Version / Umgebung</td><td>Softwareversion, OS, Browser, Testdaten</td><td>Fehler könnten versionsabhängig sein</td></tr>
+    <tr><td>Screenshot / Log</td><td>Visueller Beweis des Fehlers</td><td>Beschleunigt die Analyse erheblich</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>QS-Dokumentation schafft Nachvollziehbarkeit, Nachweisbarkeit und Wiederholbarkeit. Die Hierarchie: Testplan (Strategie) → Testfall (einzelner Test) → Testprotokoll (Durchführungsnachweis) → Fehlerbericht (Bug Detail) → Testergebnisbericht (Management-Zusammenfassung). Ein gutes Testprotokoll enthält für jeden Testfall: Eingabe, erwartetes und tatsächliches Ergebnis, Status und Fehler-ID. Ein guter Fehlerbericht enthält immer reproduzierbare Schritte, erwartetes vs. tatsächliches Verhalten und Umgebungsangaben.</p>
+
+</div>
+</body>
+</html>

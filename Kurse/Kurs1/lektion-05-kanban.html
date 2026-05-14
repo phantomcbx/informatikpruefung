@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanban – Boards, WIP-Limits, Einsatzgebiete</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Kanban Board */
+.kb{display:grid;grid-template-columns:repeat(5,1fr);gap:.45rem;}
+.kb-col{background:#1f1f1f;border-radius:6px;padding:.75rem .6rem;}
+.kb-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;}
+.kb-titel{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gelb);}
+.kb-limit{font-size:.68rem;padding:1px 7px;border-radius:8px;font-weight:700;}
+.kb-limit.ok{background:#0d2318;color:#7ec87e;border:1px solid #2a5a3a;}
+.kb-limit.warn{background:#2a0d0d;color:#f08080;border:1px solid #5a2a2a;}
+.kcard{background:#2a2a2a;border-radius:4px;padding:.4rem .55rem;font-size:.75rem;color:#ccc;margin-bottom:.3rem;border-left:3px solid #555;}
+.kcard.p1{border-left-color:#c0392b;}
+.kcard.p2{border-left-color:var(--gelb);}
+.kcard.p3{border-left-color:#27ae60;}
+.kcard.block{border-left-color:#c0392b;background:#2a1010;}
+
+/* WIP-Erklärung */
+.wip-demo{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.5rem 0;}
+.wip-block{background:#252525;border-radius:6px;padding:1rem;}
+.wip-block h4{font-size:.82rem;font-weight:700;margin-bottom:.5rem;}
+.wip-block.schlecht h4{color:#f08080;}
+.wip-block.gut h4{color:#7ec87e;}
+.wip-block p{font-size:.82rem;color:#bbb;line-height:1.6;margin:0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Ursprung und Grundprinzip</h2>
+
+<p>Kanban stammt aus dem Toyota-Produktionssystem der 1940er Jahre. Das japanische Wort bedeutet „Signalkarte". In der IT wurde es ab 2007 durch David J. Anderson als Methode für Wissensarbeit etabliert. Im Gegensatz zu <a href="https://informatik-pruefung.de/kurse/projektmanagement-methoden/lektionen/scrum-rollen-events-artefakte/">Scrum</a> ist Kanban kein Rahmenwerk mit vorgegebenen Rollen und Events – es ist eine Methode zur Prozessverbesserung, die auf <strong>bestehende Arbeitsabläufe aufgesetzt</strong> wird.</p>
+
+<p>Die zwei Grundprinzipien: <strong>Arbeit sichtbar machen</strong> (was liegt an, was ist in Bearbeitung, was ist fertig) und <strong>Work in Progress begrenzen</strong> (nie mehr gleichzeitig anfangen, als das Team verarbeiten kann).</p>
+
+<h2>2) Das Kanban-Board</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Kanban-Board – IT-Support-Team</div>
+  <div class="kb">
+    <div class="kb-col">
+      <div class="kb-head"><span class="kb-titel">Backlog</span><span class="kb-limit ok">∞</span></div>
+      <div class="kcard p1">Server-Ausfall P1</div>
+      <div class="kcard p2">WLAN-Störung</div>
+      <div class="kcard p3">Drucker einrichten</div>
+      <div class="kcard p3">Passwort vergessen</div>
+    </div>
+    <div class="kb-col">
+      <div class="kb-head"><span class="kb-titel">Analyse</span><span class="kb-limit warn">3/3</span></div>
+      <div class="kcard p1">VPN-Login fehlgeschlagen</div>
+      <div class="kcard p2">E-Mail-Anhänge fehlen</div>
+      <div class="kcard p3">Software-Update</div>
+    </div>
+    <div class="kb-col">
+      <div class="kb-head"><span class="kb-titel">In Arbeit</span><span class="kb-limit ok">2/3</span></div>
+      <div class="kcard p1">Firewall-Regel prüfen</div>
+      <div class="kcard p2">AD-Gruppe anlegen</div>
+    </div>
+    <div class="kb-col">
+      <div class="kb-head"><span class="kb-titel">Review</span><span class="kb-limit ok">1/2</span></div>
+      <div class="kcard p2">Backup-Job konfiguriert</div>
+    </div>
+    <div class="kb-col">
+      <div class="kb-head"><span class="kb-titel">Erledigt</span><span class="kb-limit ok">—</span></div>
+      <div class="kcard p3" style="opacity:.6">PC-Neuzugang ✓</div>
+      <div class="kcard p2" style="opacity:.6">DNS-Eintrag ✓</div>
+    </div>
+  </div>
+  <div class="sim-note">Rot = WIP-Limit erreicht oder überschritten. Neue Aufgaben dürfen in dieser Spalte erst beginnen, wenn eine fertige Karte weitergezogen wurde. Die Zahl links vom / ist der aktuelle Stand, rechts das Limit.</div>
+</div>
+
+<h2>3) WIP-Limits – das Herzstück von Kanban</h2>
+
+<p>Das <strong>Work-in-Progress-Limit</strong> ist die maximale Anzahl Aufgaben, die gleichzeitig in einer Prozessphase sein dürfen. Es ist das wichtigste Konzept von Kanban und unterscheidet ein echtes Kanban-System von einem einfachen Aufgabenboard.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Warum WIP-Limits helfen</div>
+  <div class="wip-demo">
+    <div class="wip-block schlecht">
+      <h4>Ohne WIP-Limit (typisch)</h4>
+      <p>5 Aufgaben gleichzeitig angefangen. Ständiger Kontextwechsel. Keine kommt voran. Nach 2 Wochen: alles halb fertig, nichts ausgeliefert. Engpässe unsichtbar.</p>
+    </div>
+    <div class="wip-block gut">
+      <h4>Mit WIP-Limit (z.B. max. 2)</h4>
+      <p>Maximal 2 Aufgaben gleichzeitig. Team fokussiert sich auf Fertigstellen. Engpässe werden sofort sichtbar – die Spalte läuft voll. Durchlaufzeit sinkt.</p>
+    </div>
+  </div>
+  <div class="sim-note">Der Leitsatz: <em>„Stop starting, start finishing."</em> – Aufgaben beenden hat Vorrang vor neuen beginnen.</div>
+</div>
+
+<h2>4) Kanban-Metriken</h2>
+
+<table>
+  <thead><tr><th>Metrik</th><th>Definition</th><th>Wozu?</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Lead Time (Durchlaufzeit)</strong></td><td>Zeit von „Aufgabe erfasst" bis „Aufgabe ausgeliefert"</td><td>Gibt dem Kunden eine realistische Aussage, wann er sein Ergebnis bekommt</td></tr>
+    <tr><td><strong>Cycle Time (Zykluszeit)</strong></td><td>Zeit von „Arbeit beginnt" bis „Aufgabe fertig"</td><td>Misst die tatsächliche Effizienz des Teams</td></tr>
+    <tr><td><strong>Throughput</strong></td><td>Anzahl fertiggestellter Aufgaben pro Woche</td><td>Zeigt die Kapazität des Teams</td></tr>
+  </tbody>
+</table>
+
+<h2>5) Kanban vs. Scrum</h2>
+
+<table>
+  <thead><tr><th>Aspekt</th><th>Kanban</th><th>Scrum</th></tr></thead>
+  <tbody>
+    <tr><td>Iterationen</td><td>Kontinuierlicher Fluss – kein fester Sprint</td><td>Feste Sprints (1–4 Wochen)</td></tr>
+    <tr><td>Rollen</td><td>Keine vorgegebenen Rollen</td><td>PO, Scrum Master, Entwickler</td></tr>
+    <tr><td>Änderungen</td><td>Jederzeit möglich</td><td>Nicht während laufendem Sprint</td></tr>
+    <tr><td>Einführung</td><td>Evolutionär – auf bestehende Prozesse aufsetzen</td><td>Oft Kulturwechsel nötig</td></tr>
+    <tr><td>Geeignet für</td><td>IT-Operations, Support, kontinuierlicher Betrieb</td><td>Produktentwicklung, klare Sprintziele</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Kanban visualisiert Arbeit auf einem Board mit Spalten für jeden Prozessschritt. WIP-Limits begrenzen die gleichzeitige Arbeit und machen Engpässe sichtbar. Das Grundprinzip: Aufgaben beenden hat Vorrang vor neuen anfangen. Kanban hat keine vorgegebenen Rollen oder festen Iterationen und wird auf bestehende Prozesse aufgesetzt. Besonders geeignet für IT-Operations und Support. Wichtige Metriken: Lead Time, Cycle Time und Throughput.</p>
+
+</div>
+</body>
+</html>

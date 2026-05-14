@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Outsourcing und Cloud: rechtliche Aspekte</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.hinweis{background:var(--gelb-bg);border-left:4px solid var(--gelb);padding:.85rem 1rem;border-radius:0 5px 5px 0;margin:1rem 0;font-size:.93rem;}
+
+/* Checkliste */
+.cl{display:flex;flex-direction:column;gap:.4rem;}
+.cl-item{display:flex;gap:.75rem;padding:.55rem .85rem;background:#252525;border-radius:5px;}
+.cl-icon{flex-shrink:0;font-size:.9rem;margin-top:.1rem;}
+.cl-txt{font-size:.86rem;color:#ccc;line-height:1.65;}
+.cl-txt strong{color:#eee;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Rechtliche Risiken beim IT-Outsourcing</h2>
+
+<p>IT-Outsourcing – also die Auslagerung von IT-Leistungen an externe Dienstleister – ist in der Unternehmenspraxis weit verbreitet. Rechenzentren, Helpdesk, Softwareentwicklung, Cloud-Infrastruktur: All das wird regelmäßig an Spezialisten vergeben. Gleichzeitig bringt Outsourcing eine Reihe von rechtlichen Risiken mit sich, die bei der Vertragsgestaltung sorgfältig adressiert werden müssen.</p>
+
+<p>Die drei wichtigsten Rechtsbereiche beim IT-Outsourcing sind Vertragsrecht (was wird zu welchen Konditionen geleistet?), Datenschutzrecht (wer verarbeitet welche Daten auf welcher Grundlage?) und Urheberrecht (wem gehört der entwickelte Code?). Alle drei Bereiche hängen zusammen und müssen im gleichen Vertragsdokument geregelt sein.</p>
+
+<h2>2) Vertragliche Mindestanforderungen beim IT-Outsourcing</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Outsourcing-Vertrag: Was geregelt sein muss</div>
+  <div class="cl">
+    <div class="cl-item"><div class="cl-icon">📋</div><div class="cl-txt"><strong>Leistungsbeschreibung:</strong> Was genau wird ausgelagert? Detailliert, messbar, abnahmefähig. Je ungenauer, desto mehr Streit über Umfang und Qualität.</div></div>
+    <div class="cl-item"><div class="cl-icon">📊</div><div class="cl-txt"><strong>SLA-Klausel:</strong> Verfügbarkeit, Reaktions- und Lösungszeiten, Konsequenzen bei Verletzung. Ohne SLA ist Qualität nicht einklagbar.</div></div>
+    <div class="cl-item"><div class="cl-icon">🔒</div><div class="cl-txt"><strong>Datenschutz (AVV):</strong> Bei Verarbeitung personenbezogener Daten ist ein <a href="https://informatik-pruefung.de/kurse/dsgvo-datenschutz/lektionen/auftragsverarbeitungsvertrag/" style="color:var(--gelb)">Auftragsverarbeitungsvertrag</a> nach Art. 28 DSGVO zwingend. TOMs des Dienstleisters müssen dokumentiert sein.</div></div>
+    <div class="cl-item"><div class="cl-icon">©️</div><div class="cl-txt"><strong>Nutzungsrechtsübertragung:</strong> Wenn der Dienstleister Software entwickelt, muss die Übertragung aller Nutzungsrechte explizit vereinbart sein. Ohne diese Klausel behält der Dienstleister die Rechte.</div></div>
+    <div class="cl-item"><div class="cl-icon">🔐</div><div class="cl-txt"><strong>Vertraulichkeit / NDA:</strong> Der Dienstleister erhält Zugang zu sensiblen Geschäftsdaten, Infrastrukturdokumentation und Kundeninformationen. Eine Geheimhaltungsvereinbarung ist unerlässlich.</div></div>
+    <div class="cl-item"><div class="cl-icon">🚪</div><div class="cl-txt"><strong>Exit-Klausel:</strong> Was passiert bei Vertragsende? Daten müssen zurückgegeben oder gelöscht werden, der Übergang zu einem neuen Dienstleister muss geregelt sein. Ohne Exit-Klausel entsteht faktischer Vendor-Lock-in.</div></div>
+    <div class="cl-item"><div class="cl-icon">⚖️</div><div class="cl-txt"><strong>Haftung:</strong> Welche Haftungsbeschränkungen gelten? Bei Datenverlust, Systemausfall oder Sicherheitsvorfällen kann der Schaden erheblich sein.</div></div>
+    <div class="cl-item"><div class="cl-icon">🌍</div><div class="cl-txt"><strong>Serverstandort / Drittlandklausel:</strong> Wo werden die Daten verarbeitet? Bei Drittländern außerhalb EU/EWR: Welches Übertragungsinstrument gilt (SCC, Angemessenheitsbeschluss)?</div></div>
+  </div>
+</div>
+
+<h2>3) Cloud-Computing: spezifische Rechtsfragen</h2>
+
+<p>Cloud-Dienste sind eine besondere Form des IT-Outsourcings, bei der der Dienstleister in der Regel Infrastruktur oder Software als standardisierten Service bereitstellt. Das bringt spezifische rechtliche Fragen mit sich, die über den klassischen Outsourcing-Vertrag hinausgehen.</p>
+
+<p>Der <strong>Serverstandort</strong> ist eine der wichtigsten Fragen. Liegt der Server in der EU, gelten EU-Datenschutzstandards. Liegt er in den USA, gilt US-amerikanisches Recht, das US-Behörden unter dem CLOUD Act Zugriff auf Server erlaubt – auch auf Server außerhalb der USA, solange das Unternehmen US-amerikanisch ist. Das ist einer der Hauptgründe, warum viele europäische Unternehmen trotz höherer Kosten EU-basierte Cloud-Anbieter bevorzugen.</p>
+
+<p>Das <strong>Shared-Responsibility-Modell</strong> beschreibt die Aufgabenteilung beim Cloud-Computing: Der Cloud-Anbieter ist verantwortlich für die Sicherheit der zugrunde liegenden Infrastruktur (Hardware, Netzwerk, physische Sicherheit). Der Kunde ist verantwortlich für das, was er auf der Infrastruktur aufbaut (Betriebssystem, Anwendungen, Daten, Zugriffsrechte). Viele Datenschutzvorfälle in der Cloud entstehen, weil der Kunde seine Verantwortlichkeiten unterschätzt – z.B. öffentlich zugängliche S3-Buckets bei AWS oder fehlende Verschlüsselung von Kundendaten.</p>
+
+<table>
+  <thead><tr><th>Cloud-Modell</th><th>Anbieter verantwortet</th><th>Kunde verantwortet</th></tr></thead>
+  <tbody>
+    <tr><td><strong>IaaS</strong> (z.B. AWS EC2)</td><td>Hardware, Netzwerk, physische Sicherheit, Virtualisierung</td><td>Betriebssystem, Anwendungen, Daten, Zugriffskontrolle, Patches</td></tr>
+    <tr><td><strong>PaaS</strong> (z.B. Heroku)</td><td>Infrastruktur + Laufzeitumgebung, Middleware</td><td>Anwendungscode, Daten, Zugriffskontrolle</td></tr>
+    <tr><td><strong>SaaS</strong> (z.B. Microsoft 365)</td><td>Fast alles: Infrastruktur, Plattform, Anwendung</td><td>Daten, Nutzerkonten, Zugriffskonfiguration</td></tr>
+  </tbody>
+</table>
+
+<h2>4) Vendor Lock-in – das unterschätzte Risiko</h2>
+
+<p>Wenn ein Unternehmen tief in die Infrastruktur oder das Ökosystem eines bestimmten Cloud-Anbieters eingebaut ist, entsteht eine Abhängigkeit, die schwer rückgängig zu machen ist. Das nennt man <strong>Vendor Lock-in</strong>. Daten und Anwendungen sind so stark an proprietäre Dienste eines Anbieters gebunden, dass ein Wechsel prohibitiv teuer oder technisch extrem aufwändig wird.</p>
+
+<p>Lock-in entsteht durch: proprietäre Datenformate, proprietäre APIs und Dienste, hohe Datentransferkosten beim Auszug, tief integrierte Dienste die kein Äquivalent bei anderen Anbietern haben. Exit-Klauseln im Vertrag, der Einsatz offener Standards und die regelmäßige Prüfung der eigenen Portierbarkeit sind die wichtigsten Gegenmittel.</p>
+
+<h2>Zusammenfassung</h2>
+
+<p>Ein IT-Outsourcing-Vertrag muss mindestens regeln: Leistungsbeschreibung, SLA, AVV (Datenschutz), Nutzungsrechtsübertragung, Geheimhaltung, Exit-Klausel, Haftung und Serverstandort/Drittland. Das Shared-Responsibility-Modell der Cloud teilt Verantwortung zwischen Anbieter und Kunde: Je höher das Abstraktionslevel (IaaS → SaaS), desto mehr verantwortet der Anbieter, aber der Kunde bleibt immer für seine Daten und Zugriffsrechte verantwortlich. Vendor Lock-in durch proprietäre Dienste und Exit-Barrieren muss aktiv vermieden werden.</p>
+
+</div>
+</body>
+</html>

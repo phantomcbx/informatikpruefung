@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DDoS-Angriffe – Distributed Denial of Service</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.hinweis{background:var(--gelb-bg);border-left:4px solid var(--gelb);padding:.85rem 1rem;border-radius:0 5px 5px 0;margin:1rem 0;font-size:.93rem;}
+
+/* Layer-Karten */
+.layer-grid{display:flex;flex-direction:column;gap:.5rem;}
+.layer-item{display:flex;gap:.9rem;padding:.7rem 1rem;background:#252525;border-radius:5px;align-items:flex-start;}
+.layer-badge{flex-shrink:0;background:#2a2200;color:var(--gelb);font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:8px;margin-top:.25rem;white-space:nowrap;}
+.layer-txt{font-size:.86rem;color:#ccc;line-height:1.65;}
+.layer-txt strong{color:#eee;}
+
+/* Schutzmaßnahmen */
+.schutz-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.schutz-item{background:#252525;border-radius:5px;padding:.8rem 1rem;border-left:3px solid var(--gelb);}
+.schutz-titel{font-size:.86rem;font-weight:700;color:#eee;margin-bottom:.25rem;}
+.schutz-txt{font-size:.82rem;color:#bbb;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was ist ein DoS- und DDoS-Angriff?</h2>
+
+<p>Ein <strong>Denial-of-Service-Angriff (DoS)</strong> hat ein einziges Ziel: Ein System, einen Dienst oder ein Netzwerk so zu überlasten, dass es für legitime Nutzer nicht mehr erreichbar ist. Der Angreifer versucht nicht, Daten zu stehlen oder das System zu kompromittieren – er will schlicht verhindern, dass der Dienst funktioniert. Das verletzt das CIA-Schutzziel der <strong>Verfügbarkeit</strong>.</p>
+
+<p>Beim klassischen DoS-Angriff kommt der Angriffsdatenverkehr von einem einzelnen System. Das lässt sich vergleichsweise leicht abwehren, indem die IP-Adresse des Angreifers geblockt wird. Deutlich gefährlicher ist der <strong>Distributed Denial-of-Service-Angriff (DDoS)</strong>: Hier greifen Tausende oder Millionen von Systemen gleichzeitig an – typischerweise ein <a href="https://informatik-pruefung.de/kurse/it-sicherheit-grundlagen/lektionen/malware-typen/">Botnetz</a> aus infizierten Rechnern und IoT-Geräten, die ohne Wissen ihrer Besitzer als Angriffswerkzeuge missbraucht werden. Eine einzelne IP zu sperren bringt hier nichts.</p>
+
+<p>DDoS-Angriffe sind in der Praxis ein erhebliches Problem: Der größte bekannte DDoS-Angriff (2023, auf Cloudflare-Infrastruktur) erreichte 71 Millionen Anfragen pro Sekunde. Bereits deutlich kleinere Angriffe reichen aus, um eine mittelgroße Website oder einen Online-Shop für Stunden lahmzulegen – mit entsprechenden Umsatzausfällen.</p>
+
+<h2>2) Angriffsarten nach Schicht (OSI-Modell)</h2>
+
+<p>DDoS-Angriffe können auf verschiedenen Schichten des OSI-Netzwerkmodells stattfinden. Die Wahl der Schicht bestimmt, welche Art von Überlastung erzeugt wird und welche Abwehrmaßnahmen greifen. Grundsätzlich unterscheidet man volumetrische Angriffe (Schichten 3/4) und Angriffe auf Anwendungsebene (Schicht 7).</p>
+
+<div class="sim">
+  <div class="sim-lbl">DDoS-Angriffsarten nach OSI-Schicht</div>
+  <div class="layer-grid">
+    <div class="layer-item">
+      <div class="layer-badge">Schicht 3/4<br>Netzwerk</div>
+      <div class="layer-txt"><strong>UDP Flood / ICMP Flood (Ping Flood):</strong> Das Ziel wird mit massenhaften UDP- oder ICMP-Paketen überflutet. Die Bandbreite des Angreifers übersteigt die des Opfers. Einfachste Angriffsform, durch hohe Bandbreite beim Opfer oder Filterung beim ISP abwehrbar.</div>
+    </div>
+    <div class="layer-item">
+      <div class="layer-badge">Schicht 3/4<br>Verstärkungs-<br>angriff</div>
+      <div class="layer-txt"><strong>DNS/NTP Amplification:</strong> Der Angreifer sendet kleine Anfragen an öffentliche Server (DNS, NTP) mit gefälschter Absender-IP (Spoofing). Die Server senden große Antworten an das Opfer. Verstärkungsfaktor bis 70x – aus 1 Gbit/s Angriff werden 70 Gbit/s beim Opfer.</div>
+    </div>
+    <div class="layer-item">
+      <div class="layer-badge">Schicht 4<br>Transport</div>
+      <div class="layer-txt"><strong>SYN Flood:</strong> Ausnutzung des TCP-Handshakes. Der Angreifer sendet massenhaft SYN-Pakete, antwortet aber nie auf das SYN-ACK des Servers. Der Server hält viele halboffene Verbindungen offen und läuft in einen Ressourcenmangel. Klassischer Angriff seit den 1990ern.</div>
+    </div>
+    <div class="layer-item">
+      <div class="layer-badge">Schicht 7<br>Anwendung</div>
+      <div class="layer-txt"><strong>HTTP Flood / Slowloris:</strong> Legitim aussehende HTTP-Anfragen überlasten den Webserver auf Anwendungsebene. Slowloris hält viele Verbindungen offen, indem es HTTP-Anfragen sehr langsam sendet. Schwerer zu erkennen – Datenvolumen ist gering, aber Serverressourcen erschöpft.</div>
+    </div>
+  </div>
+  <div class="sim-note">Schicht-7-Angriffe sind besonders tückisch: Weil der Verkehr legitimen HTTP-Anfragen ähnelt, schlagen einfache volumetrische Filter nicht an. Abwehr erfordert Verhaltensanalyse und WAF (Web Application Firewall).</div>
+</div>
+
+<h2>3) Wie ein Botnetz funktioniert</h2>
+
+<p>Die meisten großen DDoS-Angriffe werden von <strong>Botnetzen</strong> ausgeführt – Netzwerken aus Tausenden von infizierten Geräten, die der Angreifer fernsteuert. Die Besitzer dieser Geräte wissen oft nichts davon. Infiziert werden nicht nur PCs und Server, sondern zunehmend auch IoT-Geräte: IP-Kameras, Router, Smart-TVs, Thermostate. Diese Geräte haben oft schwache oder gar keine Sicherheitsmechanismen und bleiben jahrelang ungepatcht.</p>
+
+<p>Das <strong>Mirai-Botnetz</strong> (2016) ist das bekannteste Beispiel: Es infizierte hunderttausende IoT-Geräte über Standard-Passwörter (admin/admin, root/root) und führte damit einen Angriff auf den DNS-Dienstleister Dyn durch, der Websites wie Twitter, Amazon und Netflix stundenlang unerreichbar machte. Der Quellcode von Mirai wurde danach veröffentlicht – was zu einer Welle von Nachfolgebotnetzen führte.</p>
+
+<h2>4) Schutzmaßnahmen gegen DDoS</h2>
+
+<div class="sim">
+  <div class="sim-lbl">DDoS-Schutzmaßnahmen</div>
+  <div class="schutz-grid">
+    <div class="schutz-item">
+      <div class="schutz-titel">DDoS-Scrubbing / CDN</div>
+      <div class="schutz-txt">Angriffsdatenverkehr wird zu einem Scrubbing-Center umgeleitet, der Schadverkehr gefiltert und nur legitimer Traffic weitergeleitet. Anbieter wie Cloudflare, Akamai oder AWS Shield bieten das als Dienst an.</div>
+    </div>
+    <div class="schutz-item">
+      <div class="schutz-titel">Anycast-Routing</div>
+      <div class="schutz-txt">Traffic wird auf viele global verteilte Server verteilt. Ein Angriff, der eine einzelne Region überwältigen würde, wird auf viele Knoten aufgeteilt und abgefedert – typisch für CDN-Anbieter.</div>
+    </div>
+    <div class="schutz-item">
+      <div class="schutz-titel">Rate Limiting</div>
+      <div class="schutz-txt">Anfragen von einer einzelnen IP oder IP-Range werden auf eine Höchstanzahl begrenzt. Einfach, aber wirksam gegen niedrigschwellige Angriffe und Layer-7-Floods.</div>
+    </div>
+    <div class="schutz-item">
+      <div class="schutz-titel">Blackholing / ISP-Filter</div>
+      <div class="schutz-txt">Der Internet-Service-Provider leitet Datenverkehr zur angegriffenen IP ins „Schwarze Loch" – der Angriff wird absorbiert, aber damit auch legitimer Traffic geblockt. Ultima Ratio.</div>
+    </div>
+    <div class="schutz-item">
+      <div class="schutz-titel">SYN Cookies</div>
+      <div class="schutz-txt">Technische Abwehr von SYN-Floods: Der Server hält keine halboffenen Verbindungen vor, sondern verwendet cryptografische Cookies zur Zustandsverwaltung bis der Handshake abgeschlossen ist.</div>
+    </div>
+    <div class="schutz-item">
+      <div class="schutz-titel">Kapazitätsreserven & Autoscaling</div>
+      <div class="schutz-txt">Cloud-Infrastruktur kann bei Lastspitzen automatisch skalieren. Kein vollständiger Schutz gegen sehr große Angriffe, aber Puffer gegen kleinere und gegen organische Spitzenlasten.</div>
+    </div>
+  </div>
+</div>
+
+<h2>Zusammenfassung</h2>
+
+<p>DoS-Angriffe zielen auf die Verfügbarkeit von Systemen. DDoS-Angriffe nutzen Botnetze aus tausenden Geräten und sind deshalb schwer zu blocken. Angriffsarten reichen von volumetrischen Floods (Schichten 3/4) über SYN-Floods (Schicht 4) bis zu Application-Layer-Angriffen (Schicht 7). Botnetze aus IoT-Geräten (Mirai) sind besonders mächtig, weil sie riesige Bandbreite mobilisieren. Schutzmaßnahmen: DDoS-Scrubbing über CDN/Cloud, Rate Limiting, SYN Cookies, Anycast und als letztes Mittel Blackholing.</p>
+
+</div>
+</body>
+</html>

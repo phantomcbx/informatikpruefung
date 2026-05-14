@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KVP – Kontinuierlicher Verbesserungsprozess</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Kaizen vs. Innovation */
+.vergleich{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:.5rem 0;}
+.v-card{background:#252525;border-radius:6px;padding:1rem 1.1rem;}
+.v-card.kaizen{border-top:3px solid var(--gelb);}
+.v-card.innov{border-top:3px solid #4f8ef7;}
+.v-titel{font-size:.88rem;font-weight:700;margin-bottom:.4rem;}
+.kaizen .v-titel{color:var(--gelb);}
+.innov .v-titel{color:#8ab4d4;}
+.v-txt{font-size:.83rem;color:#bbb;line-height:1.6;}
+
+/* KVP-Maßnahmen Beispiele */
+.kvp-bsp{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.5rem 0;}
+.kvp-item{background:#1f1f1f;border-radius:5px;padding:.7rem .9rem;border-left:3px solid var(--gelb);}
+.kvp-bereich{font-size:.72rem;color:var(--gelb);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.2rem;}
+.kvp-massnahme{font-size:.84rem;color:#ccc;}
+.kvp-effekt{font-size:.77rem;color:#888;margin-top:.2rem;font-style:italic;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was ist KVP?</h2>
+
+<p>Der <strong>Kontinuierliche Verbesserungsprozess (KVP)</strong> – japanisch: <strong>Kaizen</strong> (改善, „zum Besseren wandeln") – ist eine Managementphilosophie, nach der Verbesserungen nicht durch seltene große Innovationssprünge entstehen, sondern durch viele kleine, kontinuierliche Schritte, an denen alle Mitarbeiter beteiligt sind.</p>
+
+<p>KVP ist kein Projekt – es ist eine <strong>Haltung</strong>. Es gibt kein Enddatum, keine finale Version. Jeder Prozess, jedes Produkt, jede Arbeitsweise kann immer noch ein Stück besser werden. Diese Philosophie ist tief in der japanischen Industrie (Toyota Production System) verwurzelt und hat sich weltweit in Qualitätsmanagement, agilen Methoden und der IT verbreitet.</p>
+
+<h2>2) Kaizen vs. großer Innovationssprung</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Zwei Wege zur Verbesserung</div>
+  <div class="vergleich">
+    <div class="v-card kaizen">
+      <div class="v-titel">KVP / Kaizen</div>
+      <div class="v-txt">Viele kleine Verbesserungen, kontinuierlich, von allen Mitarbeitern. Jede Woche ein kleines Problem lösen. Ergebnis: langfristig großer Fortschritt durch Akkumulation.</div>
+    </div>
+    <div class="v-card innov">
+      <div class="v-titel">Innovation / Revolution</div>
+      <div class="v-txt">Seltene große Sprünge durch gezielte Investition. Neues System einführen, alles auf einmal ändern. Zwischen den Sprüngen: Status quo oder sogar Rückfall.</div>
+    </div>
+  </div>
+  <div class="sim-note">In der Praxis braucht es beides: KVP hält das Niveau hoch und verbessert kontinuierlich. Innovation ermöglicht Sprünge auf ein neues Niveau. KVP stabilisiert den neuen Zustand nach einer Innovation.</div>
+</div>
+
+<h2>3) Die fünf KVP-Grundprinzipien</h2>
+
+<ol>
+  <li><strong>Alle machen mit:</strong> KVP lebt davon, dass Verbesserungsideen aus allen Ebenen kommen – nicht nur vom Management. Die Mitarbeiter, die täglich mit Prozessen arbeiten, kennen die Probleme am besten.</li>
+  <li><strong>Kleine Schritte:</strong> Lieber viele kleine Verbesserungen als eine große Umstrukturierung. Kleine Schritte sind risikoärmer und schneller umzusetzen.</li>
+  <li><strong>Probleme sind Chancen:</strong> Fehler und Probleme werden nicht versteckt – sie werden als Chance zur Verbesserung gesehen. Eine Fehlerkultur, die Probleme sichtbar macht, ist Voraussetzung für KVP.</li>
+  <li><strong>Prozessorientierung:</strong> Nicht Menschen sind schuld, wenn etwas schiefläuft – Prozesse sind es. KVP verbessert Prozesse, um Fehler strukturell auszuschließen.</li>
+  <li><strong>Messen und belegen:</strong> Verbesserungen werden mit Kennzahlen (<a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/kpis-im-qm/">KPIs</a>) gemessen. Ohne Messung weiß man nicht, ob eine Maßnahme gewirkt hat.</li>
+</ol>
+
+<h2>4) KVP in der IT – konkrete Beispiele</h2>
+
+<div class="sim">
+  <div class="sim-lbl">KVP-Maßnahmen in der IT-Praxis</div>
+  <div class="kvp-bsp">
+    <div class="kvp-item">
+      <div class="kvp-bereich">Softwareentwicklung</div>
+      <div class="kvp-massnahme">Automatisierte Tests werden nach jeder Sprint-Retrospektive um 5 neue Testfälle erweitert</div>
+      <div class="kvp-effekt">Testabdeckung steigt von 45 % auf 80 % in 6 Monaten</div>
+    </div>
+    <div class="kvp-item">
+      <div class="kvp-bereich">IT-Support</div>
+      <div class="kvp-massnahme">Häufig gestellte Fragen werden wöchentlich in die <a href="https://informatik-pruefung.de/kurse/itil-incident-problem-change/lektionen/knowledge-base/" style="color:var(--gelb)">Knowledge Base</a> aufgenommen</div>
+      <div class="kvp-effekt">Gleiche Fragen werden seltener telefonisch gestellt</div>
+    </div>
+    <div class="kvp-item">
+      <div class="kvp-bereich">Deployment</div>
+      <div class="kvp-massnahme">Jede Deployment-Panne wird in einer 15-minütigen Post-Mortem-Analyse nachbesprochen</div>
+      <div class="kvp-effekt">Deployment-Fehlerrate sinkt um 40 % in einem Jahr</div>
+    </div>
+    <div class="kvp-item">
+      <div class="kvp-bereich">Code-Qualität</div>
+      <div class="kvp-massnahme">Technische Schulden werden in jedem Sprint quantifiziert und mind. 1 Schuld abgetragen</div>
+      <div class="kvp-effekt">Codebasis wird wartbarer, neue Features kosten weniger Zeit</div>
+    </div>
+  </div>
+  <div class="sim-note">KVP braucht eine Fehlerkultur: Wer Fehler meldet, wird nicht bestraft – sondern dafür gelobt, dass er das Team besser macht. Ohne psychologische Sicherheit bleibt KVP Theorie.</div>
+</div>
+
+<h2>5) KVP-Werkzeuge im Überblick</h2>
+
+<table>
+  <thead><tr><th>Werkzeug</th><th>Zweck</th><th>Lektion</th></tr></thead>
+  <tbody>
+    <tr><td>PDCA-Zyklus</td><td>Strukturierter Rahmen für jede Verbesserungsmaßnahme</td><td><a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/pdca-zyklus/">Lektion 6</a></td></tr>
+    <tr><td>Ishikawa-Diagramm</td><td>Alle möglichen Ursachen eines Problems sammeln</td><td><a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/ishikawa-diagramm/">Lektion 4</a></td></tr>
+    <tr><td>5-Why-Methode</td><td>Wurzelursachen finden</td><td><a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/fuenf-why-methode/">Lektion 5</a></td></tr>
+    <tr><td>Kanban-Board</td><td>Engpässe und Verschwendung sichtbar machen</td><td><a href="https://informatik-pruefung.de/kurse/projektmanagement-methoden/lektionen/kanban/">Kurs K01</a></td></tr>
+    <tr><td>KPIs / Kennzahlen</td><td>Verbesserungen messen und belegen</td><td><a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/kpis-im-qm/">Lektion 8</a></td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>KVP (Kaizen) ist die Philosophie kontinuierlicher Verbesserung durch viele kleine Schritte – im Gegensatz zu seltenen großen Innovationssprüngen. Die fünf Grundprinzipien: alle Mitarbeiter einbeziehen, kleine Schritte, Probleme als Chancen sehen, Prozessorientierung und Messung. KVP basiert auf dem PDCA-Zyklus und nutzt Werkzeuge wie Ishikawa, 5-Why und KPIs. Voraussetzung ist eine Fehlerkultur, in der Probleme offen genannt werden, ohne dass Schuldige gesucht werden.</p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Was ist Qualität? ISO 25010 und ISO 9001</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* ISO 25010 Qualitätsmerkmale */
+.qm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.65rem;}
+.qm-card{background:#252525;border-radius:6px;padding:.9rem 1rem;border-left:3px solid var(--gelb);}
+.qm-titel{font-size:.85rem;font-weight:700;color:#eee;margin-bottom:.3rem;}
+.qm-txt{font-size:.82rem;color:#bbb;line-height:1.6;}
+.qm-bsp{font-size:.76rem;color:#888;margin-top:.3rem;font-style:italic;}
+
+/* ISO 9001 Zyklus */
+.iso-zyklus{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:.5rem 0;}
+.iz-block{background:#252525;border-radius:6px;padding:.9rem 1rem;}
+.iz-nr{font-size:.72rem;font-weight:700;color:var(--gelb);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem;}
+.iz-titel{font-size:.88rem;font-weight:700;color:#eee;margin-bottom:.3rem;}
+.iz-txt{font-size:.82rem;color:#bbb;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was bedeutet „Qualität"?</h2>
+
+<p>Qualität ist kein absoluter Begriff – sie ist immer relativ zu den Anforderungen. Die ISO 9000 definiert Qualität als den <strong>Grad, in dem ein Satz inhärenter Merkmale eines Objekts Anforderungen erfüllt</strong>. Vereinfacht: Ein Produkt ist qualitativ, wenn es das tut, was es soll – aus Sicht derjenigen, die es nutzen.</p>
+
+<p>Für Software bedeutet das: Ein Programm, das alle Anforderungen erfüllt, schnell ist, zuverlässig läuft und sicher ist, hat hohe Qualität – auch wenn der Code intern unaufgeräumt ist. Umgekehrt kann perfekt strukturierter Code schlechte Qualität haben, wenn er die Anforderungen nicht erfüllt.</p>
+
+<p>Wichtig ist die Unterscheidung zwischen zwei Perspektiven:</p>
+<ul>
+  <li><strong>Innere Qualität:</strong> Wie gut ist das Produkt intern aufgebaut? Code-Qualität, Architektur, Wartbarkeit – Dinge, die Entwickler sehen.</li>
+  <li><strong>Äußere Qualität:</strong> Wie verhält sich das Produkt im Betrieb? Zuverlässigkeit, Performance, Benutzerfreundlichkeit – Dinge, die Nutzer spüren.</li>
+</ul>
+
+<h2>2) ISO 25010 – Qualitätsmerkmale für Software</h2>
+
+<p>Die <strong>ISO/IEC 25010</strong> ist der internationale Standard für Softwarequalität. Sie definiert acht übergeordnete Qualitätsmerkmale, die ein vollständiges Bild der Softwarequalität ergeben. Diese Merkmale werden in der IHK-Prüfung direkt abgefragt.</p>
+
+<div class="sim">
+  <div class="sim-lbl">ISO 25010 – Die acht Qualitätsmerkmale</div>
+  <div class="qm-grid">
+    <div class="qm-card">
+      <div class="qm-titel">Funktionale Eignung</div>
+      <div class="qm-txt">Erfüllt die Software die geforderten Funktionen vollständig und korrekt?</div>
+      <div class="qm-bsp">Alle Use Cases korrekt umgesetzt; Berechnungen liefern richtige Ergebnisse</div>
+    </div>
+    <div class="qm-card">
+      <div class="qm-titel">Leistungseffizienz</div>
+      <div class="qm-txt">Wie gut ist das Verhältnis von Leistung zu eingesetzten Ressourcen? Antwortzeiten, Durchsatz, Ressourcenverbrauch.</div>
+      <div class="qm-bsp">Seite lädt in &lt;2 Sekunden; API antwortet unter Last</div>
+    </div>
+    <div class="qm-card">
+      <div class="qm-titel">Kompatibilität</div>
+      <div class="qm-txt">Kann die Software neben anderen Systemen koexistieren und mit ihnen Daten austauschen?</div>
+      <div class="qm-bsp">REST-API, CSV-Export, funktioniert in Chrome + Firefox</div>
+    </div>
+    <div class="qm-card">
+      <div class="qm-titel">Gebrauchstauglichkeit (Usability)</div>
+      <div class="qm-txt">Können Nutzer ihre Ziele effektiv, effizient und zufriedenstellend erreichen?</div>
+      <div class="qm-bsp">Intuitives UI, Fehlermeldungen verständlich, Barrierefreiheit</div>
+    </div>
+    <div class="qm-card">
+      <div class="qm-titel">Zuverlässigkeit</div>
+      <div class="qm-txt">Erbringt die Software ihre Funktionen unter definierten Bedingungen über einen definierten Zeitraum zuverlässig?</div>
+      <div class="qm-bsp">99,9 % Verfügbarkeit, Crash-Freiheit, korrekte Fehlertoleranz</div>
+    </div>
+    <div class="qm-card">
+      <div class="qm-titel">Sicherheit</div>
+      <div class="qm-txt">Schützt die Software Daten und Funktionen vor unberechtigtem Zugriff und Manipulation?</div>
+      <div class="qm-bsp">Authentifizierung, Autorisierung, <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/tls-ssl-https-handshake/" style="color:var(--gelb)">Verschlüsselung</a>, Audit-Logs</div>
+    </div>
+    <div class="qm-card">
+      <div class="qm-titel">Wartbarkeit</div>
+      <div class="qm-txt">Wie leicht lässt sich die Software analysieren, ändern, testen und verbessern?</div>
+      <div class="qm-bsp">Sauberer Code, Dokumentation, hohe Testabdeckung, modulare Architektur</div>
+    </div>
+    <div class="qm-card">
+      <div class="qm-titel">Übertragbarkeit (Portabilität)</div>
+      <div class="qm-txt">Wie leicht lässt sich die Software auf andere Umgebungen übertragen?</div>
+      <div class="qm-bsp">Läuft auf Windows und Linux; Docker-Image; Cloud-Deployment</div>
+    </div>
+  </div>
+  <div class="sim-note">In der IHK-Prüfung werden Szenarien beschrieben und gefragt, welches Qualitätsmerkmal betroffen ist. Beispiel: „Die Anwendung stürzt bei 500 gleichzeitigen Nutzern ab." → Leistungseffizienz und Zuverlässigkeit.</div>
+</div>
+
+<h2>3) ISO 9001 – Qualitätsmanagementsystem für Organisationen</h2>
+
+<p>Während ISO 25010 die Qualität von Software beschreibt, beschreibt <strong>ISO 9001</strong> die Anforderungen an ein <strong>Qualitätsmanagementsystem (QMS)</strong> einer Organisation. Sie ist branchenunabhängig und gilt für alle Unternehmen, die systematisch Qualität sichern wollen. Ein nach ISO 9001 zertifiziertes Unternehmen hat nachgewiesen, dass es Prozesse betreibt, die Qualität zuverlässig produzieren.</p>
+
+<p>ISO 9001 folgt dem <strong>risikobasierten Ansatz</strong> und ist auf dem PDCA-Zyklus aufgebaut (→ <a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/pdca-zyklus/">Lektion 6: PDCA</a>). Der Standard definiert Anforderungen in zehn Kapiteln, die wichtigsten für die IT-Praxis:</p>
+
+<div class="sim">
+  <div class="sim-lbl">ISO 9001 – Kernelemente des QMS</div>
+  <div class="iso-zyklus">
+    <div class="iz-block">
+      <div class="iz-nr">Kontext der Organisation</div>
+      <div class="iz-titel">Was beeinflusst das Unternehmen?</div>
+      <div class="iz-txt">Interne und externe Faktoren, relevante Stakeholder, Anwendungsbereich des QMS definieren.</div>
+    </div>
+    <div class="iz-block">
+      <div class="iz-nr">Führung</div>
+      <div class="iz-titel">Qualitätspolitik und Verantwortlichkeiten</div>
+      <div class="iz-txt">Die Unternehmensleitung muss Qualität aktiv unterstützen. Qualitätspolitik und Qualitätsziele schriftlich festlegen.</div>
+    </div>
+    <div class="iz-block">
+      <div class="iz-nr">Planung</div>
+      <div class="iz-titel">Risiken und Chancen managen</div>
+      <div class="iz-txt">Risiken die die Qualität gefährden identifizieren und adressieren. Qualitätsziele mit messbaren Kennzahlen definieren.</div>
+    </div>
+    <div class="iz-block">
+      <div class="iz-nr">Unterstützung</div>
+      <div class="iz-titel">Ressourcen und Wissen</div>
+      <div class="iz-txt">Ausreichend Personal, Infrastruktur und Wissen für Qualitätsarbeit bereitstellen. Mitarbeiter schulen und dokumentiertes Wissen pflegen.</div>
+    </div>
+    <div class="iz-block">
+      <div class="iz-nr">Betrieb</div>
+      <div class="iz-titel">Prozesse planen und steuern</div>
+      <div class="iz-txt">Alle Prozesse zur Produkt- und Dienstleistungserbringung planen, dokumentieren und kontrollieren. Anforderungen der Kunden erfassen.</div>
+    </div>
+    <div class="iz-block">
+      <div class="iz-nr">Leistungsbewertung</div>
+      <div class="iz-titel">Messen, überwachen, analysieren</div>
+      <div class="iz-txt">KPIs messen, interne Audits durchführen, Management-Review. <a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/kpis-im-qm/" style="color:var(--gelb)">Kennzahlen</a> regelmäßig auswerten.</div>
+    </div>
+    <div class="iz-block" style="grid-column:1/-1;">
+      <div class="iz-nr">Verbesserung</div>
+      <div class="iz-titel">Nichtkonformitäten beseitigen, kontinuierlich verbessern</div>
+      <div class="iz-txt">Wenn Qualitätsziele nicht erreicht werden: Ursachenanalyse, Korrekturmaßnahmen einleiten. <a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/kvp/" style="color:var(--gelb)">KVP</a> als Dauerprozess.</div>
+    </div>
+  </div>
+  <div class="sim-note">ISO 9001 schreibt keine spezifischen Prozesse vor – es definiert Anforderungen, die jedes Unternehmen auf seine eigene Art erfüllen kann. Die Zertifizierung erfolgt durch externe Auditoren.</div>
+</div>
+
+<h2>4) Produktqualität vs. Prozessqualität</h2>
+
+<table>
+  <thead><tr><th>Dimension</th><th>Produktqualität</th><th>Prozessqualität</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Was wird bewertet?</strong></td><td>Das fertige Produkt (Software, System)</td><td>Der Entwicklungs- und Betriebsprozess</td></tr>
+    <tr><td><strong>Standard</strong></td><td>ISO 25010 (Software), ISO 9126 (Vorgänger)</td><td>ISO 9001 (QMS allgemein), CMMI (Software)</td></tr>
+    <tr><td><strong>Typische Kennzahlen</strong></td><td>Bugs pro 1.000 Codezeilen, Antwortzeit, Verfügbarkeit</td><td>Fehlerhäufigkeit im Prozess, Review-Abdeckung, Testabdeckung</td></tr>
+    <tr><td><strong>Wer misst?</strong></td><td><a href="https://informatik-pruefung.de/kurse/testen-testmanagement/lektionen/teststufen/">Tester</a>, Nutzer, Auftraggeber</td><td>QM-Beauftragter, interne Audits, externe Zertifizierer</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Qualität ist der Grad, in dem ein Produkt definierte Anforderungen erfüllt. ISO 25010 definiert acht Softwarequalitätsmerkmale: funktionale Eignung, Leistungseffizienz, Kompatibilität, Gebrauchstauglichkeit, Zuverlässigkeit, Sicherheit, Wartbarkeit und Übertragbarkeit. ISO 9001 beschreibt Anforderungen an das Qualitätsmanagementsystem einer Organisation – sie ist branchenunabhängig und zertifizierbar. Produktqualität bewertet das fertige Produkt, Prozessqualität bewertet den Prozess seiner Entstehung.</p>
+
+</div>
+</body>
+</html>

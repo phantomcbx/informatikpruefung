@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nutzwertanalyse</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* NWA-Tabelle */
+.nwa-table{width:100%;border-collapse:collapse;font-size:.84rem;}
+.nwa-table th{background:#252525;color:var(--gelb);padding:.45rem .65rem;border:1px solid #333;font-size:.78rem;text-align:center;}
+.nwa-table th.links{text-align:left;}
+.nwa-table td{padding:.4rem .65rem;border:1px solid #2a2a2a;text-align:center;color:#ccc;}
+.nwa-table td.links{text-align:left;}
+.nwa-table tr:nth-child(even) td{background:#1e1e1e;}
+.nwa-table tr.summe td{background:#2a2200;color:var(--gelb);font-weight:700;border-top:2px solid var(--gelb);}
+.nwa-table tr.summe td.winner{color:#80d080;background:#0d2318;}
+.points{font-family:monospace;}
+.gewichtet{color:var(--gelb);font-family:monospace;}
+
+/* Schritte */
+.steps{counter-reset:step;}
+.step{display:flex;gap:1rem;padding:.75rem 0;border-bottom:1px solid #eee;}
+.step:last-child{border-bottom:none;}
+.step-nr{flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--gelb);color:#000;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center;margin-top:.15rem;}
+.step-body strong{display:block;margin-bottom:.2rem;}
+.step-body p{margin:0;font-size:.9rem;color:var(--grau);}
+
+/* Balken für Endergebnis */
+.ergebnis-bars{display:flex;flex-direction:column;gap:.6rem;margin:.5rem 0;}
+.eb-row{display:flex;align-items:center;gap:.75rem;}
+.eb-label{width:120px;font-size:.84rem;color:#ccc;flex-shrink:0;}
+.eb-track{flex:1;background:#252525;border-radius:4px;height:26px;overflow:hidden;}
+.eb-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:.6rem;font-size:.78rem;font-weight:700;color:#000;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was ist eine Nutzwertanalyse?</h2>
+
+<p>Die <strong>Nutzwertanalyse</strong> (NWA, auch: Scoring-Modell oder Punktbewertungsverfahren) ist eine Methode, um Alternativen nach mehreren, unterschiedlich wichtigen Kriterien systematisch zu vergleichen und zu einer einzigen Gesamtbewertung zusammenzufassen. Sie macht qualitative Faktoren messbar und vergleichbar.</p>
+
+<p>Typische Anwendung in der IT: Welche Helpdesk-Software soll eingeführt werden? Welchen Cloud-Anbieter wählen wir? Welches ERP-System passt am besten? Der Preis ist hier nur eines von mehreren Kriterien – neben Funktionalität, Support, Skalierbarkeit und Datenschutz. Die Nutzwertanalyse ergänzt den <a href="https://informatik-pruefung.de/kurse/angebotsvergleich-beschaffung/lektionen/qualitativer-angebotsvergleich/">qualitativen Angebotsvergleich</a>.</p>
+
+<h2>2) Ablauf in fünf Schritten</h2>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-nr">1</div>
+    <div class="step-body">
+      <strong>Kriterien definieren</strong>
+      <p>Welche Eigenschaften sind für die Entscheidung relevant? Kriterien müssen unabhängig voneinander sein und das Wesentliche abdecken. Zu viele Kriterien verwässern das Ergebnis.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-nr">2</div>
+    <div class="step-body">
+      <strong>Gewichte festlegen</strong>
+      <p>Nicht alle Kriterien sind gleich wichtig. Jedes Kriterium bekommt ein Gewicht (z.B. in Prozent), alle Gewichte summieren sich auf 100 %. Das Gewicht spiegelt die Priorität des Unternehmens wider.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-nr">3</div>
+    <div class="step-body">
+      <strong>Alternativen bewerten</strong>
+      <p>Jede Alternative wird für jedes Kriterium mit Punkten bewertet – typisch: 0–10 oder 1–5 Punkte. Die Bewertung sollte auf objektiven Informationen (Testberichten, Demos, Referenzen) basieren.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-nr">4</div>
+    <div class="step-body">
+      <strong>Gewichteten Nutzwert berechnen</strong>
+      <p>Für jedes Kriterium: Punkte × Gewicht = gewichteter Teilnutzwert. Alle Teilnutzwerte einer Alternative werden addiert: das ist ihr Gesamtnutzwert.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-nr">5</div>
+    <div class="step-body">
+      <strong>Entscheidung treffen</strong>
+      <p>Die Alternative mit dem höchsten Gesamtnutzwert wird empfohlen. Bei knappen Ergebnissen sollte die Sensitivität geprüft werden: Wie ändert sich das Ergebnis, wenn ein Gewicht leicht verändert wird?</p>
+    </div>
+  </div>
+</div>
+
+<h2>3) Vollständiges Beispiel: CRM-System-Auswahl</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Nutzwertanalyse – CRM-System (3 Anbieter, Skala 0–10)</div>
+  <table class="nwa-table">
+    <thead>
+      <tr>
+        <th class="links">Kriterium</th>
+        <th>Gewicht</th>
+        <th colspan="2">Anbieter A (Salesforce)</th>
+        <th colspan="2">Anbieter B (HubSpot)</th>
+        <th colspan="2">Anbieter C (Open Source)</th>
+      </tr>
+      <tr>
+        <th class="links"></th>
+        <th></th>
+        <th>Pkte</th><th>Gew.</th>
+        <th>Pkte</th><th>Gew.</th>
+        <th>Pkte</th><th>Gew.</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="links">Funktionsumfang</td>
+        <td>25 %</td>
+        <td class="points">9</td><td class="gewichtet">2,25</td>
+        <td class="points">7</td><td class="gewichtet">1,75</td>
+        <td class="points">6</td><td class="gewichtet">1,50</td>
+      </tr>
+      <tr>
+        <td class="links">Kosten / <a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/total-cost-of-ownership/" style="color:var(--gelb)">TCO</a></td>
+        <td>25 %</td>
+        <td class="points">4</td><td class="gewichtet">1,00</td>
+        <td class="points">7</td><td class="gewichtet">1,75</td>
+        <td class="points">9</td><td class="gewichtet">2,25</td>
+      </tr>
+      <tr>
+        <td class="links">Benutzerfreundlichkeit</td>
+        <td>20 %</td>
+        <td class="points">8</td><td class="gewichtet">1,60</td>
+        <td class="points">9</td><td class="gewichtet">1,80</td>
+        <td class="points">5</td><td class="gewichtet">1,00</td>
+      </tr>
+      <tr>
+        <td class="links"><a href="https://informatik-pruefung.de/kurse/dsgvo-datenschutz/lektionen/grundprinzipien-dsgvo/" style="color:var(--gelb)">DSGVO</a>-Konformität</td>
+        <td>15 %</td>
+        <td class="points">6</td><td class="gewichtet">0,90</td>
+        <td class="points">7</td><td class="gewichtet">1,05</td>
+        <td class="points">9</td><td class="gewichtet">1,35</td>
+      </tr>
+      <tr>
+        <td class="links">Support & Schulung</td>
+        <td>10 %</td>
+        <td class="points">9</td><td class="gewichtet">0,90</td>
+        <td class="points">8</td><td class="gewichtet">0,80</td>
+        <td class="points">4</td><td class="gewichtet">0,40</td>
+      </tr>
+      <tr>
+        <td class="links">Skalierbarkeit</td>
+        <td>5 %</td>
+        <td class="points">10</td><td class="gewichtet">0,50</td>
+        <td class="points">8</td><td class="gewichtet">0,40</td>
+        <td class="points">7</td><td class="gewichtet">0,35</td>
+      </tr>
+      <tr class="summe">
+        <td class="links">Gesamtnutzwert</td>
+        <td>100 %</td>
+        <td colspan="2">7,15</td>
+        <td colspan="2" class="winner">7,55 ✓</td>
+        <td colspan="2">6,85</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="ergebnis-bars">
+    <div class="eb-row">
+      <div class="eb-label">Salesforce (A)</div>
+      <div class="eb-track"><div class="eb-fill" style="width:71.5%;background:#e67e22;">7,15</div></div>
+    </div>
+    <div class="eb-row">
+      <div class="eb-label">HubSpot (B) ✓</div>
+      <div class="eb-track"><div class="eb-fill" style="width:75.5%;background:#27ae60;">7,55</div></div>
+    </div>
+    <div class="eb-row">
+      <div class="eb-label">Open Source (C)</div>
+      <div class="eb-track"><div class="eb-fill" style="width:68.5%;background:#4f8ef7;">6,85</div></div>
+    </div>
+  </div>
+
+  <div class="sim-note">Empfehlung: HubSpot (B) mit dem höchsten Gesamtnutzwert 7,55. Trotz geringerem Funktionsumfang als Salesforce überzeugt HubSpot durch bessere Benutzerfreundlichkeit und günstigere Kosten. Sensitivitäts-Check: Wenn das Gewicht für Kosten auf 30 % erhöht würde, würde Open Source (C) führen – das Ergebnis ist knapp.</div>
+</div>
+
+<h2>4) Stärken und Grenzen</h2>
+
+<table>
+  <thead><tr><th>Stärken</th><th>Grenzen</th></tr></thead>
+  <tbody>
+    <tr><td>Macht qualitative Faktoren vergleichbar</td><td>Subjektivität bei Bewertungen und Gewichten bleibt bestehen</td></tr>
+    <tr><td>Transparente, nachvollziehbare Entscheidung</td><td>Scheingenauigkeit durch Zahlen – Kommagenauigkeit suggeriert Präzision die nicht vorhanden ist</td></tr>
+    <tr><td>Alle Beteiligten können Kriterien einbringen</td><td>Wichtige Faktoren könnten vergessen oder falsch gewichtet werden</td></tr>
+    <tr><td>Verschiedene Entscheidungstypen (strategisch, operativ) abbildbar</td><td>Ersetzt nicht das fachliche Urteil der Entscheider</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Die Nutzwertanalyse bewertet Alternativen anhand mehrerer gewichteter Kriterien. Ablauf: Kriterien definieren → Gewichte festlegen (Summe 100 %) → Alternativen bewerten (0–10) → gewichtete Teilnutzwerte berechnen → Summen vergleichen. Die Alternative mit dem höchsten Gesamtnutzwert wird empfohlen. Die NWA macht qualitative Faktoren messbar und Entscheidungen transparent, hat aber Grenzen durch subjektive Gewichtungen und scheinbare Präzision.</p>
+
+</div>
+</body>
+</html>

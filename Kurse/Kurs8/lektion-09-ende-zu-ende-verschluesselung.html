@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ende-zu-Ende-Verschlüsselung</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.vergleich-e2e{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.v2e-card{background:#252525;border-radius:6px;padding:1rem 1.1rem;}
+.v2e-card.transport{border-top:3px solid var(--gelb);}
+.v2e-card.e2e{border-top:3px solid #27ae60;}
+.v2e-titel{font-size:.9rem;font-weight:700;color:#eee;margin-bottom:.5rem;}
+.v2e-transport .v2e-titel{color:var(--gelb);}
+.v2e-e2e .v2e-titel{color:#80d080;}
+.v2e-zeile{font-size:.83rem;color:#bbb;padding:.15rem 0;}
+.v2e-zeile.plus{color:#80d080;}
+.v2e-zeile.minus{color:#f08080;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was bedeutet Ende-zu-Ende?</h2>
+
+<p><a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/tls-ssl-https-handshake/">TLS/HTTPS</a> schützt die Übertragungsleitung zwischen deinem Gerät und dem Server – aber der Server selbst sieht den Klartext. Ein <a href="https://informatik-pruefung.de/kurse/it-sicherheit-grundlagen/lektionen/angriffsvektoren/">Angreifer</a>, der den Server kompromittiert, kann mitlesen. Das ist <strong>Transportverschlüsselung</strong>.</p>
+
+<p><strong>Ende-zu-Ende-Verschlüsselung (E2EE)</strong> geht weiter: Daten werden auf dem Absender-Gerät verschlüsselt und erst auf dem Empfänger-Gerät entschlüsselt. Der Server des Anbieters sieht nur unlesbaren Geheimtext – selbst wenn er wollte, käme er nicht ran. Das ist der entscheidende Unterschied.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Transportverschlüsselung vs. E2EE</div>
+  <div class="vergleich-e2e">
+    <div class="v2e-card transport">
+      <div class="v2e-titel"><a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/tls-ssl-https-handshake/" style="color:var(--gelb)">TLS</a>-Transportverschlüsselung</div>
+      <div class="v2e-zeile plus">✓ Übertragung Client↔Server verschlüsselt</div>
+      <div class="v2e-zeile plus">✓ Schützt vor <a href="https://informatik-pruefung.de/kurse/it-sicherheit-grundlagen/lektionen/man-in-the-middle/" style="color:#80d080">Abhören unterwegs</a></div>
+      <div class="v2e-zeile minus">✗ Server kann Klartext lesen</div>
+      <div class="v2e-zeile minus">✗ Bei Server-Hack: Daten lesbar</div>
+      <div class="v2e-zeile">Einsatz: HTTPS-Webmail, klassische E-Mail</div>
+    </div>
+    <div class="v2e-card e2e">
+      <div class="v2e-titel">Ende-zu-Ende-Verschlüsselung</div>
+      <div class="v2e-zeile plus">✓ Verschlüsselung auf dem Absender-Gerät</div>
+      <div class="v2e-zeile plus">✓ Entschlüsselung nur auf dem Empfänger-Gerät</div>
+      <div class="v2e-zeile plus">✓ Server sieht nur Geheimtext</div>
+      <div class="v2e-zeile minus">✗ Metadaten (wer mit wem) oft nicht geschützt</div>
+      <div class="v2e-zeile">Einsatz: Signal, WhatsApp, iMessage, <a href="#pgp" style="color:#80d080">PGP/GPG</a></div>
+    </div>
+  </div>
+</div>
+
+<h2>2) Das Signal-Protokoll</h2>
+
+<p>Das <strong>Signal-Protokoll</strong> ist der Standard für E2EE in Messaging-Anwendungen, eingesetzt in Signal, WhatsApp und Matrix. Es kombiniert den <strong>Extended Triple Diffie-Hellman (X3DH)</strong>-Schlüsselaustausch (basierend auf <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/hybridverschluesselung/">ECDHE-Prinzipien</a>) mit dem <strong>Double Ratchet Algorithm</strong>, der für jede Nachricht einen neuen Schlüssel generiert.</p>
+
+<p>Das Resultat ist <strong>Forward Secrecy auf Nachrichtenebene</strong>: Selbst wenn ein Angreifer den aktuellen Schlüssel kompromittiert, kann er keine vergangenen Nachrichten entschlüsseln – weil deren Schlüssel bereits verworfen wurden. Das geht noch weiter als die <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/hybridverschluesselung/">Perfect Forward Secrecy</a> in TLS.</p>
+
+<h2>3) PGP/GPG für E-Mail</h2>
+
+<p id="pgp"><strong>PGP</strong> (Pretty Good Privacy) und <strong>GPG</strong> (GNU Privacy Guard) sind der älteste E2EE-Standard für E-Mails – technisch basierend auf <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/asymmetrische-verschluesselung/">asymmetrischer Kryptografie</a> (<a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/hybridverschluesselung/">Hybridverschlüsselung</a>) und <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/digitale-signatur-zertifikate/">digitalen Signaturen</a>. PGP hat sich trotz starker Kryptografie nie wirklich für den Massenmarkt durchgesetzt, weil die Schlüsselverwaltung zu komplex ist – Nutzer müssen Schlüssel selbst erzeugen, veröffentlichen und verifizieren.</p>
+
+<h2>4) Grenzen der E2EE</h2>
+
+<ul>
+  <li><strong>Metadaten:</strong> E2EE schützt den Inhalt, aber nicht, wer mit wem wann kommuniziert. Diese Metadaten können fast so aufschlussreich sein wie der Inhalt selbst. Relevant für den <a href="https://informatik-pruefung.de/kurse/dsgvo-datenschutz/lektionen/grundprinzipien-dsgvo/">DSGVO-Datenschutz</a>.</li>
+  <li><strong>Endpunkt-Sicherheit:</strong> E2EE schützt die Übertragung. Wenn das Gerät selbst mit <a href="https://informatik-pruefung.de/kurse/it-sicherheit-grundlagen/lektionen/malware-typen/">Spyware</a> infiziert ist, liest der Angreifer die entschlüsselte Nachricht direkt am Bildschirm.</li>
+  <li><strong>Backdoors:</strong> Regierungen fordern teils gesetzliche Backdoors. Sicherheitsexperten sind einig: Eine Backdoor für den Staat ist auch eine Backdoor für Angreifer – echte E2EE und Backdoors schließen sich aus. Verwandt mit dem Konzept der <a href="https://informatik-pruefung.de/kurse/firewalls-ids-ips/lektionen/next-generation-firewall/">TLS-Inspection</a> in NGFWs, die ebenfalls einen kontrollierten MitM darstellt.</li>
+</ul>
+
+<h2>Zusammenfassung</h2>
+
+<p>E2EE verschlüsselt auf dem Absender-Gerät, entschlüsselt auf dem Empfänger-Gerät – der Server sieht nur Geheimtext. Unterschied zu <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/tls-ssl-https-handshake/">TLS</a>: TLS schützt die Leitung, E2EE schützt den Inhalt auch vor dem Betreiber. Das Signal-Protokoll bietet Forward Secrecy auf Nachrichtenebene via Double Ratchet + <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/hybridverschluesselung/">ECDHE</a>. PGP/GPG technisch stark, aber komplex. E2EE schützt Inhalte, nicht Metadaten, und ist wirkungslos bei kompromittierten Endgeräten.</p>
+
+</div>
+</body>
+</html>

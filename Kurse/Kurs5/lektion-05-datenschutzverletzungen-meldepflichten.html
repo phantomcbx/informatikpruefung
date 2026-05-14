@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datenschutzverletzungen und Meldepflichten</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.warnung{background:#2a0d0d;border-left:4px solid #c0392b;padding:.85rem 1rem;border-radius:0 5px 5px 0;margin:1rem 0;font-size:.93rem;color:#f08080;}
+
+/* Entscheidungspfad */
+.entscheidungs-flow{display:flex;flex-direction:column;gap:.45rem;}
+.ef-item{display:flex;gap:.85rem;padding:.6rem .9rem;background:#252525;border-radius:5px;align-items:flex-start;}
+.ef-raute{font-size:1rem;flex-shrink:0;margin-top:.15rem;}
+.ef-txt{font-size:.86rem;color:#ccc;line-height:1.65;}
+.ef-txt strong{color:#eee;}
+.ef-item.melden{background:#2a0d0d;border-left:3px solid #c0392b;}
+.ef-item.melden .ef-txt{color:#f08080;}
+.ef-item.ok{background:#0d2318;border-left:3px solid #27ae60;}
+.ef-item.ok .ef-txt{color:#80d080;}
+
+/* Zeitstrahl */
+.zeitstrahl{display:flex;align-items:flex-start;gap:0;position:relative;margin:.5rem 0 .5rem;}
+.zt-item{flex:1;text-align:center;position:relative;}
+.zt-item::before{content:'';position:absolute;top:14px;left:50%;right:-50%;height:2px;background:var(--gelb);}
+.zt-item:last-child::before{display:none;}
+.zt-dot{width:28px;height:28px;border-radius:50%;background:var(--gelb);color:#000;font-weight:700;font-size:.78rem;display:flex;align-items:center;justify-content:center;margin:0 auto .4rem;position:relative;z-index:1;}
+.zt-dot.krit{background:#c0392b;color:#fff;}
+.zt-label{font-size:.76rem;color:#bbb;line-height:1.4;padding:0 .2rem;}
+.zt-label strong{display:block;color:#eee;font-size:.8rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was ist eine Datenschutzverletzung?</h2>
+
+<p>Eine <strong>Datenschutzverletzung</strong> (englisch: Personal Data Breach) ist gemäß Art. 4 Nr. 12 DSGVO jede Verletzung der Sicherheit, die zur unbeabsichtigten oder unrechtmäßigen Vernichtung, zum Verlust, zur Veränderung, zur unbefugten Weitergabe oder zum unbefugten Zugang zu personenbezogenen Daten führt.</p>
+
+<p>Der Begriff ist bewusst weit gefasst. Es geht nicht nur um den klassischen Hackerangriff oder das Datenleck – auch alltägliche Vorfälle können Datenschutzverletzungen sein. Eine E-Mail mit einem Kundenangebot, die versehentlich an den falschen Empfänger gesendet wurde. Ein unverschlüsselter Laptop, der im Zug vergessen wurde. Ein Backup, das auf einem defekten Datenträger verloren geht. Oder ein Mitarbeiter, der aus Versehen eine Kundenliste öffentlich zugänglich macht.</p>
+
+<p>Nicht jede Datenschutzverletzung erfordert eine Meldung – das ist ein häufiges Missverständnis. Entscheidend ist, wie hoch das Risiko für die betroffenen Personen ist. Die DSGVO unterscheidet drei Schwellen: keine Meldung nötig, Meldung an die Aufsichtsbehörde nötig, und zusätzliche Benachrichtigung der betroffenen Personen erforderlich.</p>
+
+<div class="warnung">
+  72-Stunden-Frist: Ab dem Moment, in dem ein Unternehmen Kenntnis von einer meldepflichtigen Datenschutzverletzung erlangt, beginnt die Frist zu laufen – nicht ab dem Zeitpunkt des Vorfalls. Unternehmen müssen deshalb interne Meldeprozesse haben, damit Vorfälle schnell beim Datenschutzbeauftragten oder der Geschäftsführung ankommen.
+</div>
+
+<h2>2) Der Entscheidungspfad: Meldepflichtig oder nicht?</h2>
+
+<p>Ob eine Datenschutzverletzung gemeldet werden muss, hängt vom Risiko für die betroffenen Personen ab. Das Unternehmen muss diese Einschätzung dokumentieren – auch wenn keine Meldung erfolgt. Die Europäischen Datenschutzbehörden haben Leitlinien veröffentlicht, die konkrete Szenarien bewerten. Als Faustregel gilt der folgende Entscheidungsweg:</p>
+
+<div class="sim">
+  <div class="sim-lbl">Entscheidungspfad – Meldepflicht nach Art. 33/34 DSGVO</div>
+  <div class="entscheidungs-flow">
+    <div class="ef-item">
+      <div class="ef-raute">①</div>
+      <div class="ef-txt"><strong>Liegt überhaupt eine Datenschutzverletzung vor?</strong> War personenbezogenes Datum betroffen? Hat ein Sicherheitsvorfall stattgefunden? Wenn nein → kein datenschutzrechtliches Thema. Wenn ja → weiter.</div>
+    </div>
+    <div class="ef-item">
+      <div class="ef-raute">②</div>
+      <div class="ef-txt"><strong>Risikoabwägung:</strong> Welches Risiko entsteht für die betroffenen Personen durch den Vorfall? Relevante Faktoren: Art der Daten (sensibel?), Anzahl der Betroffenen, Wahrscheinlichkeit des Missbrauchs, Schutzmaßnahmen (waren die Daten verschlüsselt?).</div>
+    </div>
+    <div class="ef-item ok">
+      <div class="ef-raute">🟢</div>
+      <div class="ef-txt"><strong>Kein oder voraussichtlich geringes Risiko:</strong> Keine Meldung an Behörde nötig. Aber: Vorfall intern dokumentieren (Rechenschaftspflicht). Beispiel: verschlüsselter Laptop geht verloren – ohne Schlüssel kein Datenzugriff möglich.</div>
+    </div>
+    <div class="ef-item melden">
+      <div class="ef-raute">🟡</div>
+      <div class="ef-txt"><strong>Wahrscheinlich Risiko für Betroffene:</strong> Meldung an die zuständige Datenschutz-Aufsichtsbehörde innerhalb von <strong>72 Stunden</strong> (Art. 33 DSGVO). Dokumentation ist Pflicht.</div>
+    </div>
+    <div class="ef-item melden">
+      <div class="ef-raute">🔴</div>
+      <div class="ef-txt"><strong>Voraussichtlich hohes Risiko für Betroffene:</strong> Zusätzlich zur Behördenmeldung: unverzügliche <strong>Benachrichtigung der betroffenen Personen</strong> (Art. 34 DSGVO) in klarer, verständlicher Sprache.</div>
+    </div>
+  </div>
+  <div class="sim-note">Wichtig: Ob ein Risiko vorliegt, muss das Unternehmen selbst einschätzen und dokumentieren. Im Zweifel gilt: lieber melden als nicht melden – eine unterlassene Meldung wird härter bestraft als eine unnötige Meldung.</div>
+</div>
+
+<h2>3) Der Zeitplan nach einem Vorfall</h2>
+
+<p>In der Aufregung nach einem Sicherheitsvorfall vergehen Stunden schnell. Deswegen ist es essenziell, vorher klare Prozesse und Zuständigkeiten definiert zu haben. Der folgende Zeitstrahl zeigt, was in den ersten Tagen nach Bekanntwerden eines Vorfalls zu tun ist:</p>
+
+<div class="sim">
+  <div class="sim-lbl">Zeitstrahl nach einer Datenschutzverletzung</div>
+  <div class="zeitstrahl">
+    <div class="zt-item">
+      <div class="zt-dot">0h</div>
+      <div class="zt-label"><strong>Kenntnisnahme</strong>Vorfall wird entdeckt, intern gemeldet</div>
+    </div>
+    <div class="zt-item">
+      <div class="zt-dot">~4h</div>
+      <div class="zt-label"><strong>Ersteinschätzung</strong>Was ist passiert? Welche Daten? Wie viele?</div>
+    </div>
+    <div class="zt-item">
+      <div class="zt-dot">~12h</div>
+      <div class="zt-label"><strong>Schadensbegrenzung</strong>Leck schließen, Zugang sperren</div>
+    </div>
+    <div class="zt-item">
+      <div class="zt-dot krit">72h</div>
+      <div class="zt-label"><strong>Meldung Behörde</strong>Art. 33 DSGVO – Frist endet</div>
+    </div>
+    <div class="zt-item">
+      <div class="zt-dot">asap</div>
+      <div class="zt-label"><strong>Info Betroffene</strong>Bei hohem Risiko: Art. 34 DSGVO</div>
+    </div>
+    <div class="zt-item">
+      <div class="zt-dot">~7T</div>
+      <div class="zt-label"><strong>Nachanalyse</strong>Ursache, Maßnahmen, Dokumentation</div>
+    </div>
+  </div>
+  <div class="sim-note">Die 72-Stunden-Frist gilt ab Kenntnisnahme durch das Unternehmen – nicht ab Zeitpunkt des Vorfalls. Bei einer mehrtätigen Abwesenheit des Datenschutzbeauftragten muss es einen Vertreter geben, der die Pflichten übernimmt.</div>
+</div>
+
+<h2>4) Inhalt der Meldung an die Aufsichtsbehörde</h2>
+
+<p>Die Meldung nach Art. 33 DSGVO muss bestimmte Mindestinformationen enthalten. Sie kann auch in mehreren Schritten erfolgen, wenn am Anfang noch nicht alle Informationen vorliegen – dann muss aber klar gemacht werden, dass weitere Informationen folgen.</p>
+
+<table>
+  <thead><tr><th>Pflichtinhalt</th><th>Erläuterung</th></tr></thead>
+  <tbody>
+    <tr><td>Art der Verletzung</td><td>Was ist passiert? Unbefugter Zugriff, Verlust, Veränderung?</td></tr>
+    <tr><td>Betroffene Datenkategorien</td><td>Welche Art von Daten war betroffen – E-Mail-Adressen, Passwörter, Gesundheitsdaten?</td></tr>
+    <tr><td>Anzahl betroffener Personen und Datensätze</td><td>Ungefähre Anzahl – genaue Angabe wenn möglich</td></tr>
+    <tr><td>Kontaktdaten des Datenschutzbeauftragten</td><td>Ansprechpartner für Rückfragen der Behörde</td></tr>
+    <tr><td>Wahrscheinliche Folgen</td><td>Einschätzung: Welche Schäden können für Betroffene entstehen?</td></tr>
+    <tr><td>Getroffene oder geplante Maßnahmen</td><td>Was wurde getan, um den Schaden zu begrenzen und Wiederholung zu verhindern?</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Eine Datenschutzverletzung ist jeder Sicherheitsvorfall, der personenbezogene Daten betrifft – nicht nur Hacks, auch verlorene Geräte oder versehentlich falsch adressierte E-Mails. Bei geringem Risiko: intern dokumentieren, keine Meldung. Bei wahrscheinlichem Risiko: Meldung an die Datenschutz-Aufsichtsbehörde innerhalb von 72 Stunden. Bei hohem Risiko: zusätzlich die betroffenen Personen unverzüglich informieren. Unternehmen müssen jeden Vorfall dokumentieren – auch nicht meldepflichtige.</p>
+
+</div>
+</body>
+</html>

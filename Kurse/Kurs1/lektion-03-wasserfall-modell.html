@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wasserfall-Modell – Projektmanagement</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+h3{font-size:1.05rem;font-weight:700;margin:1.8rem 0 .4rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Wasserfall-Stufen */
+.wf{display:flex;flex-direction:column;gap:3px;}
+.wf-stufe{padding:.7rem 1rem .7rem 1.1rem;border-left:4px solid var(--gelb);border-radius:0 5px 5px 0;}
+.wf-stufe strong{font-size:.92rem;color:#eee;display:block;margin-bottom:.2rem;}
+.wf-stufe span{font-size:.83rem;color:#bbb;line-height:1.6;}
+.wf-stufe .wf-out{font-size:.78rem;color:var(--gelb);display:block;margin-top:.25rem;}
+.wf-stufe .wf-out::before{content:'Ergebnis: ';}
+.s1{background:#1f1f1f;margin-left:0;}
+.s2{background:#1e2020;margin-left:20px;}
+.s3{background:#1e2020;margin-left:40px;}
+.s4{background:#1e2020;margin-left:60px;}
+.s5{background:#1e2020;margin-left:80px;}
+.s6{background:#1e2020;margin-left:100px;}
+
+/* V-Modell SVG */
+.v-wrap{display:flex;justify-content:center;margin:.5rem 0 1rem;}
+
+/* Pro/Con */
+.procon{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:.5rem 0;}
+.pc-block{border-radius:6px;padding:1rem 1.1rem;}
+.pc-block.pro{background:#0d2318;border:1px solid #2a5a3a;}
+.pc-block.con{background:#2a0d0d;border:1px solid #5a2a2a;}
+.pc-titel{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.6rem;}
+.pro .pc-titel{color:#7ec87e;}
+.con .pc-titel{color:#f08080;}
+.pc-block ul{margin:.2rem 0 0 1.1rem;}
+.pc-block li{font-size:.84rem;color:#bbb;margin-bottom:.35rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Entstehung und Grundprinzip</h2>
+
+<p>Das Wasserfall-Modell wurde 1970 von Winston W. Royce beschrieben – ironischerweise als <em>Negativbeispiel</em> für eine riskante Vorgehensweise. Dennoch wurde es in den folgenden Jahrzehnten zum dominierenden Modell der IT-Branche. Der Name kommt von der grafischen Darstellung: Die Phasen fließen wie Wasser eine Treppe hinab – jede Phase beginnt, wenn die vorherige vollständig abgeschlossen ist, und Rückschritte sind nicht vorgesehen.</p>
+
+<p>Das Kernprinzip: <strong>Erst denken, dann bauen.</strong> Alle Anforderungen müssen zu Beginn bekannt und vollständig dokumentiert sein, bevor die Entwicklung beginnt.</p>
+
+<h2>2) Die Phasen des Wasserfall-Modells</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Wasserfall-Modell – Phasenfolge</div>
+  <div class="wf">
+    <div class="wf-stufe s1">
+      <strong>1. Anforderungsanalyse</strong>
+      <span>Was soll das System können? Funktionale und nicht-funktionale Anforderungen werden vollständig erfasst. Dieser Schritt ist entscheidend – Fehler hier pflanzen sich durch alle nachfolgenden Phasen fort.</span>
+      <span class="wf-out"><a href="https://informatik-pruefung.de/kurse/angebotsvergleich-beschaffung/lektionen/lastenheft-pflichtenheft/" style="color:var(--gelb)">Lastenheft</a> / Anforderungsdokument (vollständig, unterschrieben)</span>
+    </div>
+    <div class="wf-stufe s2">
+      <strong>2. Systemdesign</strong>
+      <span>Architektur, <a href="https://informatik-pruefung.de/kurse/relationale-datenbanken-er-modell/lektionen/entity-relationship-modell/" style="color:var(--gelb)">Datenmodell</a>, Schnittstellen und technische Konzepte werden definiert. Noch kein Code – nur das Blueprint des späteren Systems.</span>
+      <span class="wf-out">Technisches Design-Dokument, Architekturdiagramme</span>
+    </div>
+    <div class="wf-stufe s3">
+      <strong>3. Implementierung</strong>
+      <span>Entwickler schreiben Code nach den Design-Vorgaben. Infrastruktur wird aufgebaut. Die Phase ist abgeschlossen, wenn alle Arbeitspakete umgesetzt sind.</span>
+      <span class="wf-out">Fertige Software / fertige Infrastruktur</span>
+    </div>
+    <div class="wf-stufe s4">
+      <strong>4. Testen</strong>
+      <span>Das fertige System wird gegen die Anforderungen der Phase 1 geprüft. Fehler werden behoben. Erst wenn alle Tests bestanden sind, kann das Projekt weitergehen.</span>
+      <span class="wf-out"><a href="https://informatik-pruefung.de/kurse/testen-testmanagement/lektionen/testplan-testprotokoll/" style="color:var(--gelb)">Testprotokoll</a>, Liste behobener Fehler</span>
+    </div>
+    <div class="wf-stufe s5">
+      <strong>5. Deployment</strong>
+      <span>Das System wird in die Produktivumgebung überführt. Nutzer werden eingeführt und geschult.</span>
+      <span class="wf-out">Produktivsystem, Schulungsunterlagen, Übergabeprotokoll</span>
+    </div>
+    <div class="wf-stufe s6">
+      <strong>6. Wartung & Betrieb</strong>
+      <span>Fehlerbehebungen, Updates und Weiterentwicklungen nach Projektabschluss. Ab hier ist das Projekt beendet – der Betrieb beginnt.</span>
+      <span class="wf-out">Change Requests, Bugfixes, Release Notes</span>
+    </div>
+  </div>
+  <div class="sim-note">Jede Phase produziert ein vollständig dokumentiertes Ergebnis (Deliverable), das die Grundlage der nächsten Phase bildet. Rückwärtssprünge sind im klassischen Wasserfall nicht vorgesehen – in der Praxis aber unvermeidlich und teuer.</div>
+</div>
+
+<h2>3) Stärken und Schwächen</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Stärken und Schwächen im Überblick</div>
+  <div class="procon">
+    <div class="pc-block pro">
+      <div class="pc-titel">Stärken</div>
+      <ul>
+        <li>Klare Struktur – jeder weiß was wann fertig sein muss</li>
+        <li>Umfangreiche Dokumentation – ideal für Audits und <a href="https://informatik-pruefung.de/kurse/dsgvo-datenschutz/lektionen/technische-organisatorische-massnahmen/" style="color:#7ec87e;">Compliance</a></li>
+        <li>Kosten und Termine vorab gut schätzbar bei stabilen Anforderungen</li>
+        <li>Geeignet für Hardware-nahe Projekte mit definierten Spezifikationen</li>
+      </ul>
+    </div>
+    <div class="pc-block con">
+      <div class="pc-titel">Schwächen</div>
+      <ul>
+        <li>Spätes Feedback: Auftraggeber sieht das System erst am Ende</li>
+        <li>Anforderungsänderungen sind teuer – jede Änderung muss durch alle Phasen</li>
+        <li>Unvollständige Anforderungen zu Beginn führen fast zwangsläufig zum falschen Ergebnis</li>
+        <li>Ungeeignet für Softwareentwicklung in dynamischen Umfeldern</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<h2>4) Wann ist Wasserfall sinnvoll?</h2>
+
+<table>
+  <thead><tr><th>Geeignet für</th><th>Ungeeignet für</th></tr></thead>
+  <tbody>
+    <tr><td>Netzwerkplanung und -aufbau</td><td>Neue Softwareprodukte</td></tr>
+    <tr><td>Rechenzentrumsmigrationen</td><td>Projekte mit unklaren oder sich ändernden Anforderungen</td></tr>
+    <tr><td>Hardware-Rollouts (z.B. 500 PCs, standardisiert)</td><td>Projekte in schnell ändernden Märkten</td></tr>
+    <tr><td>Regulierte Branchen (Medizin, Luft- und Raumfahrt)</td><td>Vorhaben mit direktem Nutzerfeedback als Kernbestandteil</td></tr>
+    <tr><td>Projekte mit fixem Budget und definitiv fixen Terminen</td><td>Innovation und experimentelle Entwicklung</td></tr>
+  </tbody>
+</table>
+
+<h2>5) Das V-Modell – Wasserfall mit systematischem Testen</h2>
+
+<p>Das <strong>V-Modell</strong> ist eine Weiterentwicklung des Wasserfalls. Die linke Seite des „V" entspricht den Entwicklungsphasen, die rechte Seite den zugehörigen Testphasen. Jeder Entwicklungsphase ist eine Testphase zugeordnet – das Testen wird konzeptionell <em>gleichzeitig</em> mit der Entwicklung geplant.</p>
+
+<div class="sim">
+  <div class="sim-lbl">V-Modell – Entwicklung und Tests gespiegelt</div>
+  <div class="v-wrap">
+    <svg viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:600px;">
+      <!-- V-Linien -->
+      <line x1="60" y1="30" x2="300" y2="270" stroke="#f5a800" stroke-width="2"/>
+      <line x1="300" y1="270" x2="540" y2="30" stroke="#f5a800" stroke-width="2"/>
+      <!-- Horizontale Verbindungen (gestrichelt) -->
+      <line x1="60"  y1="30"  x2="540" y2="30"  stroke="#444" stroke-width="1" stroke-dasharray="5,4"/>
+      <line x1="110" y1="90"  x2="490" y2="90"  stroke="#444" stroke-width="1" stroke-dasharray="5,4"/>
+      <line x1="160" y1="150" x2="440" y2="150" stroke="#444" stroke-width="1" stroke-dasharray="5,4"/>
+      <line x1="210" y1="210" x2="390" y2="210" stroke="#444" stroke-width="1" stroke-dasharray="5,4"/>
+      <!-- Linke Seite: Entwicklung -->
+      <text x="55"  y="26"  text-anchor="end" fill="#f5a800" font-size="12" font-weight="bold">Anforderungen</text>
+      <text x="105" y="86"  text-anchor="end" fill="#ccc"    font-size="11">Systemdesign</text>
+      <text x="155" y="146" text-anchor="end" fill="#ccc"    font-size="11">Detaildesign</text>
+      <text x="205" y="206" text-anchor="end" fill="#ccc"    font-size="11">Implementierung</text>
+      <!-- Rechte Seite: Tests -->
+      <text x="545" y="26"  text-anchor="start" fill="#f5a800" font-size="12" font-weight="bold">Abnahmetest</text>
+      <text x="495" y="86"  text-anchor="start" fill="#ccc"    font-size="11">Systemtest</text>
+      <text x="445" y="146" text-anchor="start" fill="#ccc"    font-size="11">Integrationstest</text>
+      <text x="395" y="206" text-anchor="start" fill="#ccc"    font-size="11">Unit-Test</text>
+      <!-- Spitze -->
+      <circle cx="300" cy="270" r="8" fill="#f5a800"/>
+      <text x="300" y="298" text-anchor="middle" fill="#888" font-size="11">Codierung</text>
+      <!-- Pfeil-Labels -->
+      <text x="155" y="165" text-anchor="middle" fill="#666" font-size="10">prüft</text>
+      <text x="445" y="165" text-anchor="middle" fill="#666" font-size="10">prüft</text>
+    </svg>
+  </div>
+  <div class="sim-note">Die horizontalen gestrichelten Linien zeigen die Zuordnung: Die Anforderungsanalyse definiert die Kriterien für den Abnahmetest. Das Systemdesign definiert die Kriterien für den Systemtest – usw. Tests werden konzeptionell früh geplant, auch wenn sie erst spät ausgeführt werden. Mehr dazu im Kurs <a href="https://informatik-pruefung.de/kurse/testen-testmanagement/lektionen/teststufen/" style="color:var(--gelb)">Testen & Testmanagement</a>.</div>
+</div>
+
+<h2>Zusammenfassung</h2>
+
+<p>Das Wasserfall-Modell führt Projekte sequenziell durch definierte Phasen – jede muss vollständig abgeschlossen sein, bevor die nächste beginnt. Es bietet klare Struktur, gute Planbarkeit und erzwingt umfangreiche Dokumentation. Es versagt, wenn Anforderungen unvollständig oder veränderlich sind, weil Rückschritte nicht vorgesehen sind und Kundenfeedback erst am Ende kommt. Geeignet für Infrastruktur-Projekte mit stabilen Anforderungen, ungeeignet für Softwareentwicklung in dynamischen Umfeldern. Das V-Modell ergänzt den Wasserfall um eine systematische, phasengespiegelte Teststrategie.</p>
+
+</div>
+</body>
+</html>

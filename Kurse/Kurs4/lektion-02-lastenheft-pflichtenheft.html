@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lastenheft und Pflichtenheft</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Zwei-Spalten Lastenheft/Pflichtenheft */
+.lp-split{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:.5rem 0;}
+.lp-card{border-radius:6px;padding:1.1rem 1.2rem;}
+.lp-card.lh{background:#1a2a3a;border:2px solid #4f8ef7;}
+.lp-card.ph{background:#1a2a1a;border:2px solid #27ae60;}
+.lp-titel{font-size:.95rem;font-weight:700;margin-bottom:.5rem;}
+.lh .lp-titel{color:#8ab4d4;}
+.ph .lp-titel{color:#80d080;}
+.lp-merkmal{font-size:.8rem;padding:.15rem 0;border-bottom:1px solid rgba(255,255,255,.07);}
+.lp-merkmal:last-child{border-bottom:none;}
+.lp-key{color:#888;font-size:.75rem;}
+.lp-val{color:#ccc;}
+
+/* Sortierspiel */
+.sort-game{margin:.5rem 0;}
+.sort-karten{display:flex;flex-wrap:wrap;gap:.45rem;min-height:50px;margin-bottom:.75rem;padding:.5rem;background:#111;border-radius:6px;border:2px dashed #333;}
+.sort-karte{background:#252525;border:2px solid #444;border-radius:5px;padding:.4rem .75rem;font-size:.82rem;color:#ccc;cursor:grab;user-select:none;transition:.15s;}
+.sort-karte:hover{border-color:var(--gelb);color:#eee;}
+.sort-karte.dragging{opacity:.4;}
+.sort-karte.korrekt{border-color:#27ae60;background:#0d2318;color:#80d080;cursor:default;}
+.sort-karte.falsch-platz{border-color:#c0392b;background:#2a0d0d;}
+.sort-zonen{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.sort-zone{background:#1f1f1f;border-radius:6px;padding:.75rem;min-height:120px;}
+.sort-zone-titel{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.6rem;padding-bottom:.4rem;border-bottom:1px solid #333;}
+.sort-zone.lh-zone .sort-zone-titel{color:#8ab4d4;}
+.sort-zone.ph-zone .sort-zone-titel{color:#80d080;}
+.sort-zone-karten{display:flex;flex-wrap:wrap;gap:.4rem;min-height:60px;}
+.sort-zone.drag-over{background:#2a2a1a;border:2px dashed var(--gelb);}
+.sort-btn{background:var(--gelb);color:#000;border:none;border-radius:4px;padding:.45rem 1.1rem;font-size:.85rem;font-weight:700;cursor:pointer;margin-top:.75rem;}
+.sort-btn:hover{background:var(--orange);color:#fff;}
+.sort-ergebnis{margin-top:.75rem;padding:.75rem 1rem;border-radius:5px;font-size:.88rem;display:none;}
+.sort-ergebnis.show{display:block;}
+.sort-ergebnis.ok{background:#0d2318;border:1px solid #4a8a4a;color:#80d080;}
+.sort-ergebnis.fail{background:#2a0d0d;border:1px solid #8a3a3a;color:#ccc;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Lastenheft und Pflichtenheft – zwei Dokumente, zwei Perspektiven</h2>
+
+<p>Im Beschaffungs- und Entwicklungsprozess gibt es zwei grundlegende Dokumente, die häufig verwechselt werden. Der Unterschied ist einfach zu merken:</p>
+
+<ul>
+  <li><strong>Lastenheft:</strong> Vom <em>Auftraggeber</em> erstellt. Beschreibt <em>was</em> das System leisten soll und <em>warum</em>. Noch keine technische Lösung.</li>
+  <li><strong>Pflichtenheft:</strong> Vom <em>Auftragnehmer</em> erstellt. Beschreibt <em>wie</em> die Anforderungen technisch umgesetzt werden. Konkrete Lösung.</li>
+</ul>
+
+<div class="sim">
+  <div class="sim-lbl">Lastenheft vs. Pflichtenheft – Vergleich</div>
+  <div class="lp-split">
+    <div class="lp-card lh">
+      <div class="lp-titel">📋 Lastenheft</div>
+      <div class="lp-merkmal"><div class="lp-key">Erstellt von</div><div class="lp-val">Auftraggeber (AG)</div></div>
+      <div class="lp-merkmal"><div class="lp-key">Perspektive</div><div class="lp-val">Fachlich / geschäftlich</div></div>
+      <div class="lp-merkmal"><div class="lp-key">Inhalt</div><div class="lp-val">Was soll das System tun? Welche Anforderungen muss es erfüllen?</div></div>
+      <div class="lp-merkmal"><div class="lp-key">Sprache</div><div class="lp-val">Anwendersprache, wenig technisch</div></div>
+      <div class="lp-merkmal"><div class="lp-key">Zeitpunkt</div><div class="lp-val">Vor der Ausschreibung</div></div>
+      <div class="lp-merkmal"><div class="lp-key">Normbasis</div><div class="lp-val">DIN 66001, VDI 2519</div></div>
+    </div>
+    <div class="lp-card ph">
+      <div class="lp-titel">📐 Pflichtenheft</div>
+      <div class="lp-merkmal"><div class="lp-key">Erstellt von</div><div class="lp-val">Auftragnehmer (AN)</div></div>
+      <div class="lp-merkmal"><div class="lp-key">Perspektive</div><div class="lp-val">Technisch / implementierungsnah</div></div>
+      <div class="lp-merkmal"><div class="lp-key">Inhalt</div><div class="lp-val">Wie wird es umgesetzt? Welche Technologien, Architekturen, Tests?</div></div>
+      <div class="lp-merkmal"><div class="lp-key">Sprache</div><div class="lp-val">Technische Sprache, präzise Spezifikation</div></div>
+      <div class="lp-merkmal"><div class="lp-key">Zeitpunkt</div><div class="lp-val">Nach Angebotsannahme</div></div>
+      <div class="lp-merkmal"><div class="lp-key">Normbasis</div><div class="lp-val">DIN 66001, IEEE 830</div></div>
+    </div>
+  </div>
+  <div class="sim-note">Merkhilfe: <strong>L</strong>astenheft = <strong>L</strong>ieferant bekommt es (der AG schreibt es, der AN bekommt es). <strong>P</strong>flichtenheft = die <strong>P</strong>flichten des Auftragnehmers. Oder: erst LAST tragen (Anforderungen definieren), dann PFLICHT erfüllen (umsetzen).</div>
+</div>
+
+<h2>2) Inhalte im Detail</h2>
+
+<table>
+  <thead><tr><th>Lastenheft enthält …</th><th>Pflichtenheft enthält …</th></tr></thead>
+  <tbody>
+    <tr><td>Ausgangssituation und Projektziel</td><td>Systemarchitektur und Komponenten</td></tr>
+    <tr><td>Funktionale Anforderungen (Use Cases)</td><td>Technische Umsetzung jeder Anforderung</td></tr>
+    <tr><td>Nicht-funktionale Anforderungen (Performance, Sicherheit)</td><td>Verwendete Technologien, Frameworks, Programmiersprachen</td></tr>
+    <tr><td>Rahmenbedingungen (Budget, Zeitplan, gesetzliche Vorgaben)</td><td>Datenbankmodell, Schnittstellen-Spezifikationen</td></tr>
+    <tr><td>Abgrenzung: Was ist nicht Bestandteil?</td><td>Testkonzept und Abnahmekriterien</td></tr>
+    <tr><td>Glossar (Fachbegriffe erklären)</td><td>Installations- und Migrationsplan</td></tr>
+  </tbody>
+</table>
+
+<h2>3) Sortierspiel – Lastenheft oder Pflichtenheft?</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Ziehe die Karten in die richtige Kategorie</div>
+  <div class="sort-game">
+    <div style="font-size:.82rem;color:#888;margin-bottom:.5rem;">Karten zum Sortieren:</div>
+    <div class="sort-karten" id="pool"></div>
+    <div class="sort-zonen">
+      <div class="sort-zone lh-zone" id="lh-zone" ondragover="allowDrop(event)" ondrop="drop(event,'lh')">
+        <div class="sort-zone-titel">📋 Lastenheft (AG)</div>
+        <div class="sort-zone-karten" id="lh-karten"></div>
+      </div>
+      <div class="sort-zone ph-zone" id="ph-zone" ondragover="allowDrop(event)" ondrop="drop(event,'ph')">
+        <div class="sort-zone-titel">📐 Pflichtenheft (AN)</div>
+        <div class="sort-zone-karten" id="ph-karten"></div>
+      </div>
+    </div>
+    <button class="sort-btn" onclick="pruefeSortierung()">Auswertung anzeigen</button>
+    <button class="sort-btn" style="background:#333;color:#aaa;margin-left:.5rem;" onclick="resetSort()">Zurücksetzen</button>
+    <div class="sort-ergebnis" id="sort-erg"></div>
+  </div>
+  <div class="sim-note">Auf Mobilgeräten: Karten antippen zum Auswählen, dann Zielbereich antippen.</div>
+</div>
+
+<h2>4) Warum beide Dokumente wichtig sind</h2>
+
+<p>In der Praxis werden Lastenheft und Pflichtenheft oft vernachlässigt – mit fatalen Folgen. Wenn ein Auftraggeber kein Lastenheft erstellt, beschreibt jeder Lieferant etwas anderes in seinem Angebot. Die Angebote sind nicht vergleichbar, und am Ende entsteht ein System, das niemand wirklich wollte.</p>
+
+<p>Das Pflichtenheft ist die vertragliche Grundlage für die Abnahme: Hat der Auftragnehmer alles geliefert, was er versprochen hat? Ohne Pflichtenheft gibt es keinen objektiven Maßstab. Wenn dann Streit entsteht, ob eine Funktion „dabei war" oder nicht, entscheidet am Ende ein Richter – was teuer, langsam und unvorhersehbar ist.</p>
+
+<h2>Zusammenfassung</h2>
+
+<p>Das Lastenheft wird vom Auftraggeber erstellt und beschreibt was das System leisten soll – fachlich, ohne technische Lösung. Das Pflichtenheft wird vom Auftragnehmer erstellt und beschreibt wie die Anforderungen technisch umgesetzt werden. Lastenheft kommt vor der Ausschreibung, Pflichtenheft nach Angebotsannahme. Beide sind vertragliche Grundlage: das Lastenheft für die Ausschreibung, das Pflichtenheft für die Abnahme.</p>
+
+</div>
+<script>
+const karten=[
+  {id:'k1',text:'Die App muss 1.000 Nutzer gleichzeitig unterstützen',gehört:'lh'},
+  {id:'k2',text:'Wir verwenden Node.js 20 mit PostgreSQL 16',gehört:'ph'},
+  {id:'k3',text:'Nutzer sollen sich per E-Mail und Passwort einloggen können',gehört:'lh'},
+  {id:'k4',text:'REST-API nach OpenAPI 3.1 dokumentiert',gehört:'ph'},
+  {id:'k5',text:'Budget: max. 80.000 €, Fertigstellung bis 30.06.',gehört:'lh'},
+  {id:'k6',text:'Datenbankschema: Tabellen users, sessions, logs',gehört:'ph'},
+  {id:'k7',text:'Das System muss DSGVO-konform sein',gehört:'lh'},
+  {id:'k8',text:'Deployment via Docker auf Kubernetes',gehört:'ph'},
+  {id:'k9',text:'Passwort-Reset per E-Mail mit 24h-Link',gehört:'lh'},
+  {id:'k10',text:'Testabdeckung mind. 80 % (pytest)',gehört:'ph'},
+];
+let ausgewählt=null;
+
+function renderPool(){
+  const pool=document.getElementById('pool');
+  pool.innerHTML='';
+  karten.forEach(k=>{
+    if(!document.getElementById('lh-karten').querySelector('[data-id="'+k.id+'"]') &&
+       !document.getElementById('ph-karten').querySelector('[data-id="'+k.id+'"]')){
+      const el=createKarte(k);
+      pool.appendChild(el);
+    }
+  });
+}
+
+function createKarte(k){
+  const el=document.createElement('div');
+  el.className='sort-karte';
+  el.draggable=true;
+  el.dataset.id=k.id;
+  el.dataset.gehoert=k.gehört;
+  el.textContent=k.text;
+  el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',k.id);el.classList.add('dragging');});
+  el.addEventListener('dragend',e=>{el.classList.remove('dragging');});
+  el.addEventListener('click',()=>{
+    if(el.classList.contains('korrekt'))return;
+    if(ausgewählt===el){el.style.border='2px solid #444';ausgewählt=null;return;}
+    if(ausgewählt)ausgewählt.style.border='2px solid #444';
+    ausgewählt=el;
+    el.style.border='2px solid var(--gelb)';
+  });
+  return el;
+}
+
+function allowDrop(e){e.preventDefault();e.currentTarget.classList.add('drag-over');}
+
+['lh-zone','ph-zone','pool'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el){el.addEventListener('dragleave',()=>el.classList.remove('drag-over'));}
+});
+
+function drop(e,zone){
+  e.preventDefault();
+  document.getElementById(zone+'-zone').classList.remove('drag-over');
+  const id=e.dataTransfer.getData('text/plain');
+  const k=karten.find(x=>x.id===id);
+  if(!k)return;
+  const existing=document.querySelector('[data-id="'+id+'"]');
+  if(existing)existing.remove();
+  const el=createKarte(k);
+  document.getElementById(zone+'-karten').appendChild(el);
+  document.querySelector('.sort-ergebnis').classList.remove('show');
+}
+
+function pruefeSortierung(){
+  const lhKarten=document.getElementById('lh-karten').querySelectorAll('.sort-karte');
+  const phKarten=document.getElementById('ph-karten').querySelectorAll('.sort-karte');
+  let richtig=0,gesamt=0;
+  [...lhKarten,...phKarten].forEach(el=>{
+    const zone=el.parentElement.id==='lh-karten'?'lh':'ph';
+    gesamt++;
+    if(el.dataset.gehoert===zone){richtig++;el.classList.add('korrekt');}
+    else el.classList.add('falsch-platz');
+  });
+  const erg=document.getElementById('sort-erg');
+  const pool=document.getElementById('pool').querySelectorAll('.sort-karte').length;
+  if(pool>0){erg.className='sort-ergebnis show fail';erg.textContent='Noch '+pool+' Karten im Pool – sortiere alle Karten!';return;}
+  if(richtig===gesamt){erg.className='sort-ergebnis show ok';erg.textContent='Perfekt! Alle '+gesamt+' Karten korrekt sortiert. ✓';}
+  else{erg.className='sort-ergebnis show fail';erg.textContent=richtig+' von '+gesamt+' korrekt. Rot markierte Karten sind falsch – schau dir nochmal den Unterschied an.';}
+}
+
+function resetSort(){
+  document.getElementById('lh-karten').innerHTML='';
+  document.getElementById('ph-karten').innerHTML='';
+  document.querySelector('.sort-ergebnis').className='sort-ergebnis';
+  renderPool();
+}
+
+// Touch-Support
+document.addEventListener('click',e=>{
+  if(!ausgewählt)return;
+  const zone=e.target.closest('.sort-zone');
+  if(zone){
+    const id=ausgewählt.dataset.id;
+    const k=karten.find(x=>x.id===id);
+    ausgewählt.remove();
+    const z=zone.id==='lh-zone'?'lh':'ph';
+    const el=createKarte(k);
+    document.getElementById(z+'-karten').appendChild(el);
+    ausgewählt=null;
+    document.querySelector('.sort-ergebnis').classList.remove('show');
+  }
+});
+
+renderPool();
+</script>
+</body>
+</html>

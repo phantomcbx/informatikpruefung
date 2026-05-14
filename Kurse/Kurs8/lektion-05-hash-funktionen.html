@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hash-Funktionen: SHA, MD5 und Passwort-Hashing</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.ei{display:flex;flex-direction:column;gap:.4rem;}
+.ei-item{display:flex;gap:.75rem;padding:.55rem .85rem;background:#252525;border-radius:5px;}
+.ei-icon{flex-shrink:0;font-size:.9rem;margin-top:.1rem;}
+.ei-txt{font-size:.86rem;color:#ccc;line-height:1.65;}
+.ei-txt strong{color:#eee;}
+/* Hash-Demo */
+.hash-demo{display:flex;flex-direction:column;gap:.75rem;}
+.hd-row{display:flex;flex-direction:column;gap:.3rem;}
+.hd-label{font-size:.75rem;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+.hd-input{background:#1a1a1a;border:2px solid #333;border-radius:4px;padding:.45rem .75rem;color:#eee;font-family:monospace;font-size:.9rem;outline:none;width:100%;}
+.hd-input:focus{border-color:var(--gelb);}
+.hd-hash-row{display:flex;align-items:baseline;gap:.5rem;}
+.hd-algo{font-size:.72rem;font-weight:700;color:var(--gelb);min-width:65px;}
+.hd-hash{font-family:monospace;font-size:.8rem;word-break:break-all;color:#ccc;}
+.hd-hash.changed{color:#f08080;}
+.hd-diff{font-size:.72rem;color:#888;margin-top:.2rem;}
+.hd-diff span.pct{color:var(--gelb);font-weight:700;}
+.hd-btn{background:var(--gelb);color:#000;border:none;border-radius:4px;padding:.4rem 1rem;font-size:.82rem;font-weight:700;cursor:pointer;align-self:flex-start;}
+.hd-note{font-size:.8rem;color:#666;font-style:italic;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was ist eine Hash-Funktion?</h2>
+
+<p>Eine <strong>kryptografische Hash-Funktion</strong> ist eine mathematische Einwegfunktion, die eine Eingabe beliebiger Länge in einen festen, kurzen Ausgabewert transformiert – den <strong>Hashwert</strong>. „Einwegfunktion" bedeutet: Es ist praktisch unmöglich, aus dem Hashwert die Eingabe zu berechnen. Der Prozess ist nicht umkehrbar.</p>
+
+<p>Hash-Funktionen unterscheiden sich fundamental von <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/symmetrische-verschluesselung/">Verschlüsselung</a>: Beim Hashing gibt es keinen Schlüssel und keine Umkehrung. Der Hashwert ist ein digitaler Fingerabdruck. Diese Eigenschaft macht sie nützlich für: Dateiintegritätsprüfung (Korrekt heruntergeladen?), Passwort-Speicherung, <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/digitale-signatur-zertifikate/">digitale Signaturen</a> und MACs (Message Authentication Codes).</p>
+
+<h2>2) Eigenschaften kryptografischer Hash-Funktionen</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Pflichteigenschaften</div>
+  <div class="ei">
+    <div class="ei-item"><div class="ei-icon">🔢</div><div class="ei-txt"><strong>Determinismus:</strong> Dieselbe Eingabe ergibt immer exakt denselben Hashwert.</div></div>
+    <div class="ei-item"><div class="ei-icon">⚡</div><div class="ei-txt"><strong>Effizienz:</strong> Der Hash muss schnell berechnet werden können. (Achtung: Für Passwörter ist <em>langsam</em> besser – dazu unten.)</div></div>
+    <div class="ei-item"><div class="ei-icon">🚪</div><div class="ei-txt"><strong>Einwegfunktion:</strong> Aus dem Hashwert kann die Eingabe nicht zurückgerechnet werden. Ohne dieses Merkmal wäre Passwort-Hashing sinnlos.</div></div>
+    <div class="ei-item"><div class="ei-icon">🌊</div><div class="ei-txt"><strong>Lawineneffekt:</strong> Kleinste Änderungen an der Eingabe (ein Zeichen) erzeugen einen völlig anderen Hashwert. Keine erkennbare Ähnlichkeit zwischen ähnlichen Eingaben. Das interaktive Demo unten zeigt das anschaulich.</div></div>
+    <div class="ei-item"><div class="ei-icon">🚫</div><div class="ei-txt"><strong>Kollisionsresistenz:</strong> Es soll praktisch unmöglich sein, zwei verschiedene Eingaben mit gleichem Hashwert zu finden. Für <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/digitale-signatur-zertifikate/">digitale Signaturen</a> essenziell.</div></div>
+  </div>
+</div>
+
+<h2>3) Lawineneffekt – selbst ausprobieren</h2>
+
+<p>Der Lawineneffekt ist eine der faszinierendsten Eigenschaften von Hash-Funktionen. Ändere auch nur einen Buchstaben im Text – und der gesamte Hashwert verändert sich völlig. Das zeigt, dass selbst minimale Manipulationen an Daten (etwa an einer Datei oder einer <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/digitale-signatur-zertifikate/">signierten Nachricht</a>) sofort erkannt werden.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Lawineneffekt – Hash-Demo</div>
+  <div class="hash-demo">
+    <div class="hd-row">
+      <div class="hd-label">Eingabe 1 (editierbar)</div>
+      <input class="hd-input" id="hd-in1" type="text" value="Hallo Welt" oninput="hashDemo()">
+    </div>
+    <div class="hd-row">
+      <div class="hd-label">Eingabe 2 (editierbar)</div>
+      <input class="hd-input" id="hd-in2" type="text" value="Hallo welt" oninput="hashDemo()">
+    </div>
+    <div id="hd-ergebnis">
+      <div class="hd-row" style="margin-top:.35rem;">
+        <div class="hd-label">SHA-256 Hashes</div>
+        <div class="hd-hash-row"><span class="hd-algo">Eingabe 1:</span><span class="hd-hash" id="hd-h1">–</span></div>
+        <div class="hd-hash-row"><span class="hd-algo">Eingabe 2:</span><span class="hd-hash changed" id="hd-h2">–</span></div>
+        <div class="hd-diff" id="hd-diff"></div>
+      </div>
+    </div>
+  </div>
+  <div class="sim-note">Beobachte: Obwohl sich Eingabe 1 und Eingabe 2 nur durch ein Zeichen unterscheiden (W vs. w), sind die Hashes komplett verschieden – keine Ähnlichkeit erkennbar. Das ist der Lawineneffekt. Er stellt sicher, dass niemand durch kleine Änderungen an einem Dokument die <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/digitale-signatur-zertifikate/" style="color:var(--gelb)">digitale Signatur</a> unbemerkt manipulieren kann.</div>
+</div>
+
+<h2>4) Die wichtigsten Hash-Algorithmen</h2>
+
+<table>
+  <thead><tr><th>Algorithmus</th><th>Hashgröße</th><th>Status</th><th>Einsatz</th></tr></thead>
+  <tbody>
+    <tr><td><strong>MD5</strong></td><td>128 Bit</td><td>Gebrochen – Kollisionen praktisch erzeugbar</td><td>Nur noch Prüfsummen ohne Sicherheitsanforderung</td></tr>
+    <tr><td><strong>SHA-1</strong></td><td>160 Bit</td><td>Gebrochen – 2017 (SHAttered-Angriff)</td><td>Nicht mehr für Signaturen und Zertifikate</td></tr>
+    <tr><td><strong>SHA-256</strong></td><td>256 Bit</td><td>Sicher – Standardempfehlung</td><td><a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/tls-ssl-https-handshake/">TLS</a>, <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/digitale-signatur-zertifikate/">digitale Signaturen</a>, Zertifikate</td></tr>
+    <tr><td><strong>SHA-512</strong></td><td>512 Bit</td><td>Sicher – für höchste Anforderungen</td><td>Langfristige Signaturen</td></tr>
+    <tr><td><strong>SHA-3 (Keccak)</strong></td><td>224–512 Bit</td><td>Sicher – alternative Konstruktion</td><td>Wenn strukturelle Diversität zu SHA-2 gewünscht</td></tr>
+  </tbody>
+</table>
+
+<h2>5) Passwort-Hashing: Warum SHA-256 allein nicht reicht</h2>
+
+<p>SHA-256 ist für allgemeines Hashing ideal – aber für Passwörter ungeeignet. Der Grund: SHA-256 ist sehr schnell, und moderne GPUs können Milliarden SHA-256-Hashes pro Sekunde berechnen. Ein Angreifer mit einer gestohlenen Passwortdatenbank kann per Brute Force oder <strong>Rainbow-Table</strong> (vorgefertigte Klartext-zu-Hash-Tabellen) häufige Passwörter in Minuten knacken.</p>
+
+<p>Die Lösung: <strong>Slow Hash Functions</strong> + <strong>Salt</strong>:</p>
+
+<ul>
+  <li><strong>Salt:</strong> Ein zufälliger, einmaliger Wert pro Nutzer, der dem Passwort vor dem Hashing hinzugefügt wird. Macht Rainbow-Tables wirkungslos, da jedes Passwort trotz gleichem Klartext einen anderen Hash ergibt. Relevant auch für <a href="https://informatik-pruefung.de/kurse/dsgvo-datenschutz/lektionen/technische-organisatorische-massnahmen/">DSGVO-TOMs</a>.</li>
+  <li><strong>bcrypt / Argon2:</strong> Absichtlich langsame Hash-Algorithmen mit einstellbarem Kostenfaktor. 1.000 Hashes/Sekunde statt 1 Milliarde – macht Brute Force prohibitiv.</li>
+</ul>
+
+<table>
+  <thead><tr><th>Algorithmus</th><th>Zweck</th><th>Empfehlung</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Argon2</strong></td><td>Passwort-Hashing, konfigurierbar in Zeit und Speicher</td><td>Beste Wahl für neue Systeme (PHC-Gewinner 2015)</td></tr>
+    <tr><td><strong>bcrypt</strong></td><td>Passwort-Hashing, einstellbarer Kostenfaktor</td><td>Sehr gut, weit verbreitet</td></tr>
+    <tr><td><strong>PBKDF2</strong></td><td>Schlüsselableitung, NIST-Standard</td><td>Gut für FIPS-Compliance</td></tr>
+    <tr><td><strong>SHA-256 direkt</strong></td><td>Allgemeines Hashing</td><td>Nicht für Passwörter – zu schnell!</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Hash-Funktionen sind Einwegfunktionen: beliebige Eingabe → fester Hashwert, nicht umkehrbar. Eigenschaften: Determinismus, Einwegfunktion, Lawineneffekt (eine Zeichenänderung → völlig anderer Hash), Kollisionsresistenz. MD5 und SHA-1 gebrochen; SHA-256/512 sind aktuelle Standards. Für Passwörter: Argon2 oder bcrypt + Salt – SHA-256 ist zu schnell. Hashes in <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/digitale-signatur-zertifikate/">digitalen Signaturen</a>: nicht die Datei, sondern ihr Hashwert wird signiert.</p>
+
+</div>
+<script>
+// Einfacher SHA-256-ähnlicher Demo mit Web Crypto API
+async function sha256hex(text){
+  const enc=new TextEncoder();
+  const buf=await crypto.subtle.digest('SHA-256',enc.encode(text));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function diffPercent(a,b){
+  let diff=0;for(let i=0;i<a.length;i++) if(a[i]!==b[i]) diff++;
+  return Math.round(diff/a.length*100);
+}
+async function hashDemo(){
+  const v1=document.getElementById('hd-in1').value;
+  const v2=document.getElementById('hd-in2').value;
+  const h1=await sha256hex(v1);
+  const h2=await sha256hex(v2);
+  document.getElementById('hd-h1').textContent=h1;
+  document.getElementById('hd-h2').textContent=h2;
+  const pct=diffPercent(h1,h2);
+  const gleich=h1===h2;
+  const d=document.getElementById('hd-diff');
+  if(gleich){
+    d.innerHTML='<span style="color:#80d080">⚠ Identische Eingaben → identische Hashes (deterministisch)</span>';
+  } else {
+    d.innerHTML='Unterschied zwischen den Hashes: <span class="pct">~'+pct+' %</span> der Zeichen verschieden – Lawineneffekt sichtbar!';
+  }
+}
+hashDemo();
+</script>
+</body>
+</html>

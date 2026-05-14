@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soll-Ist-Vergleich und KPIs im Qualitätsmanagement</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* KPI-Dashboard */
+.dashboard{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem;margin:.5rem 0;}
+.kpi-card{background:#252525;border-radius:6px;padding:.9rem;text-align:center;}
+.kpi-name{font-size:.75rem;color:#888;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.25rem;}
+.kpi-wert{font-size:1.6rem;font-weight:700;font-family:monospace;}
+.kpi-ziel{font-size:.75rem;margin-top:.2rem;}
+.kpi-card.gut .kpi-wert{color:#80d080;}
+.kpi-card.gut .kpi-ziel{color:#4a8a4a;}
+.kpi-card.warn .kpi-wert{color:var(--gelb);}
+.kpi-card.warn .kpi-ziel{color:#7c5a00;}
+.kpi-card.schlecht .kpi-wert{color:#f08080;}
+.kpi-card.schlecht .kpi-ziel{color:#8a3a3a;}
+.kpi-trend{font-size:.8rem;margin-top:.3rem;}
+
+/* SMART-Kriterien */
+.smart-grid{display:flex;flex-direction:column;gap:.45rem;}
+.smart-item{display:flex;gap:.85rem;padding:.55rem .7rem;background:#252525;border-radius:5px;}
+.smart-letter{font-size:1.1rem;font-weight:700;color:var(--gelb);width:22px;flex-shrink:0;}
+.smart-body strong{display:block;font-size:.88rem;color:#eee;margin-bottom:.15rem;}
+.smart-body span{font-size:.83rem;color:#bbb;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Warum KPIs im Qualitätsmanagement?</h2>
+
+<p>„Was nicht gemessen wird, kann nicht verbessert werden." Dieses Prinzip ist das Fundament des <a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/kvp/">KVP</a> und des gesamten Qualitätsmanagements. <strong>Key Performance Indicators (KPIs)</strong> sind Kennzahlen, die den Grad der Zielerreichung messen. Sie machen Qualität sichtbar, vergleichbar und steuerbar.</p>
+
+<p>Ohne KPIs sind Qualitätsaussagen Meinungen. Mit KPIs werden sie Fakten. Ein KPI allein sagt dabei wenig – er wird immer im Zusammenhang mit einem Zielwert (Soll) und dem tatsächlichen Wert (Ist) interpretiert. Das ist der <strong><a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/soll-ist-vergleich/">Soll-Ist-Vergleich</a> im QM-Kontext</strong>.</p>
+
+<h2>2) Gute KPIs: die SMART-Kriterien</h2>
+
+<div class="sim">
+  <div class="sim-lbl">SMART-Kriterien für KPIs</div>
+  <div class="smart-grid">
+    <div class="smart-item"><div class="smart-letter">S</div><div class="smart-body"><strong>Spezifisch</strong><span>Der KPI misst genau das, was relevant ist – nicht zu allgemein. ✓ „Fehlerrate pro 1.000 Codezeilen" statt ✗ „Code-Qualität".</span></div></div>
+    <div class="smart-item"><div class="smart-letter">M</div><div class="smart-body"><strong>Messbar</strong><span>Der KPI kann objektiv und reproduzierbar erfasst werden. ✓ „Testabdeckung in %" statt ✗ „viele Tests vorhanden".</span></div></div>
+    <div class="smart-item"><div class="smart-letter">A</div><div class="smart-body"><strong>Achievable (Erreichbar)</strong><span>Der Zielwert ist herausfordernd, aber realistisch. ✓ „Fehlerrate auf 2/1.000 senken" statt ✗ „0 Fehler in 6 Wochen".</span></div></div>
+    <div class="smart-item"><div class="smart-letter">R</div><div class="smart-body"><strong>Relevant</strong><span>Der KPI hat direkten Bezug zu den Qualitätszielen. ✓ „Reaktionszeit P1-Tickets" statt ✗ „Anzahl Kaffee-Pausen".</span></div></div>
+    <div class="smart-item"><div class="smart-letter">T</div><div class="smart-body"><strong>Terminiert</strong><span>Ein konkretes Datum für die Zielerreichung ist definiert. ✓ „Bis 31.03. auf 80 % Testabdeckung" statt ✗ „irgendwann besser werden".</span></div></div>
+  </div>
+</div>
+
+<h2>3) Wichtige QM-KPIs in der IT</h2>
+
+<table>
+  <thead><tr><th>Bereich</th><th>KPI</th><th>Formel / Einheit</th><th>Typischer Zielwert</th></tr></thead>
+  <tbody>
+    <tr><td>Softwarequalität</td><td>Fehlerdichte</td><td>Bugs pro 1.000 Codezeilen (KLOC)</td><td>&lt; 2 Bugs/KLOC</td></tr>
+    <tr><td>Testabdeckung</td><td>Code Coverage</td><td>% der Codezeilen durch Tests abgedeckt</td><td>&gt; 80 %</td></tr>
+    <tr><td>Stabilität</td><td>Mean Time Between Failures (MTBF)</td><td>Ø Stunden zwischen zwei Ausfällen</td><td>Möglichst hoch</td></tr>
+    <tr><td>Wiederherstellung</td><td>Mean Time To Repair (MTTR)</td><td>Ø Stunden bis zur Wiederherstellung</td><td>Möglichst niedrig</td></tr>
+    <tr><td>Support</td><td>First-Contact-Resolution-Rate</td><td>% der Tickets, die beim ersten Kontakt gelöst werden</td><td>&gt; 75 %</td></tr>
+    <tr><td>Kundenzufriedenheit</td><td>Net Promoter Score (NPS)</td><td>Weiterempfehlungsbereitschaft (−100 bis +100)</td><td>&gt; 50</td></tr>
+    <tr><td>Prozess</td><td>Escaped Defects</td><td>% der Fehler, die erst beim Kunden auftreten</td><td>&lt; 5 %</td></tr>
+  </tbody>
+</table>
+
+<h2>4) KPI-Dashboard – Beispiel QA-Team</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Monats-Dashboard QA-Team – April</div>
+  <div class="dashboard">
+    <div class="kpi-card gut">
+      <div class="kpi-name">Code Coverage</div>
+      <div class="kpi-wert">84 %</div>
+      <div class="kpi-ziel">Ziel: ≥ 80 % ✓</div>
+      <div class="kpi-trend">↑ +4 % vs. Vormonat</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-name">Fehlerdichte</div>
+      <div class="kpi-wert">2,8</div>
+      <div class="kpi-ziel">Ziel: ≤ 2,0 ⚠</div>
+      <div class="kpi-trend">Bugs/KLOC</div>
+    </div>
+    <div class="kpi-card gut">
+      <div class="kpi-name">MTBF</div>
+      <div class="kpi-wert">312 h</div>
+      <div class="kpi-ziel">Ziel: ≥ 240 h ✓</div>
+      <div class="kpi-trend">↑ +28 h vs. Vormonat</div>
+    </div>
+    <div class="kpi-card schlecht">
+      <div class="kpi-name">Escaped Defects</div>
+      <div class="kpi-wert">9 %</div>
+      <div class="kpi-ziel">Ziel: ≤ 5 % ✗</div>
+      <div class="kpi-trend">↑ +2 % – Maßnahme nötig</div>
+    </div>
+    <div class="kpi-card gut">
+      <div class="kpi-name">FCR Rate</div>
+      <div class="kpi-wert">81 %</div>
+      <div class="kpi-ziel">Ziel: ≥ 75 % ✓</div>
+      <div class="kpi-trend">First Contact Resolution</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-name">MTTR</div>
+      <div class="kpi-wert">3,4 h</div>
+      <div class="kpi-ziel">Ziel: ≤ 2,0 h ⚠</div>
+      <div class="kpi-trend">↓ verbessert sich</div>
+    </div>
+  </div>
+  <div class="sim-note">Rot = Maßnahme dringend nötig. Escaped Defects bei 9 % → <a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/pdca-zyklus/" style="color:var(--gelb)">PDCA-Zyklus</a> starten: Ursachenanalyse, warum Fehler den Test entkommen. Gelb = beobachten. Grün = im Plan.</div>
+</div>
+
+<h2>Zusammenfassung</h2>
+
+<p>KPIs machen Qualität messbar und steuerbar. Gute KPIs folgen den SMART-Kriterien: spezifisch, messbar, erreichbar, relevant und terminiert. Im QM sind besonders relevant: Fehlerdichte, Code Coverage, MTBF, MTTR, Escaped Defects und First-Contact-Resolution-Rate. KPIs werden immer im Soll-Ist-Vergleich bewertet. Abweichungen vom Zielwert lösen Maßnahmen aus – typischerweise als PDCA-Zyklus.</p>
+
+</div>
+</body>
+</html>

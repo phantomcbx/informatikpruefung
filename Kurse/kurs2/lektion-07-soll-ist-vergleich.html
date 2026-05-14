@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soll-Ist-Vergleich und Abweichungsanalyse</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Soll-Ist-Tabelle */
+.si-table{width:100%;border-collapse:collapse;font-size:.86rem;}
+.si-table th{background:#252525;color:var(--gelb);padding:.45rem .7rem;border:1px solid #333;font-size:.8rem;}
+.si-table td{padding:.45rem .7rem;border:1px solid #2a2a2a;color:#ccc;}
+.si-table tr:nth-child(even) td{background:#1e1e1e;}
+.pos{color:#aaa;}
+.soll{font-family:monospace;color:#8ab4d4;}
+.ist{font-family:monospace;color:#eee;}
+.abw-pos{font-family:monospace;color:#80d080;}
+.abw-neg{font-family:monospace;color:#f08080;}
+.abw-null{font-family:monospace;color:#888;}
+.summe-row td{background:#2a2200!important;color:var(--gelb);font-weight:700;}
+
+/* Ampel */
+.ampel-wrap{display:flex;gap:1.5rem;margin:.5rem 0;flex-wrap:wrap;}
+.ampel-item{display:flex;align-items:center;gap:.65rem;}
+.ampel-dot{width:18px;height:18px;border-radius:50%;flex-shrink:0;}
+.ampel-txt{font-size:.84rem;color:#bbb;}
+
+/* Maßnahmen-Karten */
+.massn-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:.5rem 0;}
+.massn-card{background:#252525;border-radius:6px;padding:.9rem 1rem;border-left:3px solid #444;}
+.massn-card.kosten{border-left-color:#c0392b;}
+.massn-card.termin{border-left-color:#e67e22;}
+.massn-card.qualitaet{border-left-color:#4f8ef7;}
+.massn-titel{font-size:.82rem;font-weight:700;color:#eee;margin-bottom:.4rem;}
+.massn-txt{font-size:.82rem;color:#bbb;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Zweck des Soll-Ist-Vergleichs</h2>
+
+<p>Der <strong>Soll-Ist-Vergleich</strong> ist das zentrale Steuerungsinstrument im <a href="https://informatik-pruefung.de/kurse/projektmanagement-methoden/lektionen/klassisches-projektmanagement/">Projektmanagement</a> und im Controlling. Er stellt die geplanten Werte (Soll) den tatsächlich eingetretenen Werten (Ist) gegenüber. Die <strong>Abweichung</strong> (Ist − Soll oder Soll − Ist, je nach Konvention) zeigt, wo Handlungsbedarf besteht.</p>
+
+<p>Ohne regelmäßigen Soll-Ist-Vergleich merkt man Über- oder Unterschreitungen oft erst, wenn es zu spät für Gegenmaßnahmen ist. Deshalb gilt: Projekt-Controlling ist kein Einmalvorgang am Ende – es ist ein kontinuierlicher Prozess parallel zur Durchführung.</p>
+
+<h2>2) Die drei Dimensionen</h2>
+
+<p>Im Projektcontrolling wird der Soll-Ist-Vergleich in drei Dimensionen durchgeführt:</p>
+
+<div class="sim">
+  <div class="sim-lbl">Soll-Ist-Vergleich – Projektbeispiel nach Monat 2 (von 5)</div>
+  <table class="si-table">
+    <thead>
+      <tr>
+        <th>Position</th>
+        <th>Soll</th>
+        <th>Ist</th>
+        <th>Abweichung</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td colspan="5" style="background:#252525;color:var(--gelb);font-size:.78rem;font-weight:700;padding:.3rem .7rem;">KOSTEN</td>
+      </tr>
+      <tr><td class="pos">Projektleitung</td><td class="soll">8.500 €</td><td class="ist">8.200 €</td><td class="abw-pos">−300 € ↓</td><td>🟢</td></tr>
+      <tr><td class="pos">Entwicklung</td><td class="soll">24.000 €</td><td class="ist">27.800 €</td><td class="abw-neg">+3.800 € ↑</td><td>🔴</td></tr>
+      <tr><td class="pos">Hardware/Lizenzen</td><td class="soll">12.000 €</td><td class="ist">11.400 €</td><td class="abw-pos">−600 € ↓</td><td>🟢</td></tr>
+      <tr><td class="pos">Externe Dienstleister</td><td class="soll">6.000 €</td><td class="ist">7.500 €</td><td class="abw-neg">+1.500 € ↑</td><td>🟡</td></tr>
+      <tr class="summe-row"><td>Kosten gesamt</td><td>50.500 €</td><td>54.900 €</td><td>+4.400 € ↑</td><td>🔴</td></tr>
+      <tr>
+        <td colspan="5" style="background:#252525;color:var(--gelb);font-size:.78rem;font-weight:700;padding:.3rem .7rem;">TERMINE</td>
+      </tr>
+      <tr><td class="pos">Meilenstein M2 (Lastenheft)</td><td class="soll">Ende Woche 4</td><td class="ist">Ende Woche 5</td><td class="abw-neg">1 Woche Verzug</td><td>🟡</td></tr>
+      <tr><td class="pos">Meilenstein M3 (HW-Lieferung)</td><td class="soll">Ende Woche 6</td><td class="ist">Ende Woche 6</td><td class="abw-null">Plan</td><td>🟢</td></tr>
+      <tr>
+        <td colspan="5" style="background:#252525;color:var(--gelb);font-size:.78rem;font-weight:700;padding:.3rem .7rem;">QUALITÄT</td>
+      </tr>
+      <tr><td class="pos">Testfälle bestanden</td><td class="soll">100 %</td><td class="ist">87 %</td><td class="abw-neg">−13 %</td><td>🟡</td></tr>
+      <tr><td class="pos">Offene Bugs (kritisch)</td><td class="soll">0</td><td class="ist">3</td><td class="abw-neg">+3</td><td>🔴</td></tr>
+    </tbody>
+  </table>
+  <div style="margin-top:.75rem;">
+    <div class="ampel-wrap">
+      <div class="ampel-item"><div class="ampel-dot" style="background:#27ae60;"></div><div class="ampel-txt">Grün: im Plan oder besser</div></div>
+      <div class="ampel-item"><div class="ampel-dot" style="background:#f39c12;"></div><div class="ampel-txt">Gelb: leichte Abweichung, beobachten</div></div>
+      <div class="ampel-item"><div class="ampel-dot" style="background:#c0392b;"></div><div class="ampel-txt">Rot: kritische Abweichung, Maßnahme nötig</div></div>
+    </div>
+  </div>
+  <div class="sim-note">Das Ampelsystem macht Abweichungen auf einen Blick erkennbar. Entwicklung und kritische Bugs sind rot – hier muss der Projektleiter sofort handeln.</div>
+</div>
+
+<h2>3) Abweichungsanalyse – Ursachen finden</h2>
+
+<p>Eine Abweichung festzustellen ist der erste Schritt. Der zweite und wichtigere ist die <strong>Ursachenanalyse</strong>: Warum ist die Abweichung entstanden? Erst wenn die Ursache bekannt ist, kann eine sinnvolle Gegenmaßnahme eingeleitet werden.</p>
+
+<ul>
+  <li><strong>Kostensteigerung Entwicklung (+3.800 €):</strong> Aufgaben waren zu optimistisch geschätzt. Entwickler benötigten mehr Zeit als geplant für Anforderungsklärung mit dem Fachbereich.</li>
+  <li><strong>Terminverzug M2 (1 Woche):</strong> Lastenheft-Review dauerte länger – Auftraggeber war nicht rechtzeitig verfügbar.</li>
+  <li><strong>3 offene kritische Bugs:</strong> Integrationstests wurden zu früh begonnen, bevor alle Module vollständig waren.</li>
+</ul>
+
+<h2>4) Steuermaßnahmen</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Mögliche Gegenmaßnahmen nach Abweichungsart</div>
+  <div class="massn-grid">
+    <div class="massn-card kosten">
+      <div class="massn-titel">Kostenabweichung</div>
+      <div class="massn-txt">Scope reduzieren (Features streichen oder verschieben); günstigere Ressourcen einsetzen; Überstunden vermeiden statt forcieren; Lieferanten neu verhandeln; Budget beim Auftraggeber erhöhen (Change Request)</div>
+    </div>
+    <div class="massn-card termin">
+      <div class="massn-titel">Terminverzug</div>
+      <div class="massn-txt">Puffer in unkritischen Vorgängen nutzen; Aufgaben parallelisieren (Fast Tracking); mehr Ressourcen einsetzen (Crashing – kostet mehr); Scope reduzieren; Auftraggeber über realistisches neues Datum informieren</div>
+    </div>
+    <div class="massn-card qualitaet">
+      <div class="massn-titel">Qualitätsmängel</div>
+      <div class="massn-txt">Testabdeckung erhöhen; Code Reviews intensivieren; Bug-Fixing-Sprint einplanen; Abnahmekriterien mit Auftraggeber neu klären; externe Qualitätssicherung hinzuziehen</div>
+    </div>
+    <div class="massn-card" style="border-left-color:var(--gelb);">
+      <div class="massn-titel">Kombination: Kosten + Termin</div>
+      <div class="massn-txt">Scope-Anpassung ist oft die wirksamste Maßnahme: Was ist wirklich im Kern des MVP? Was kann in Phase 2? Auftraggeber muss explizit entscheiden – das ist ein Change Request.</div>
+    </div>
+  </div>
+</div>
+
+<h2>5) Abweichungsformel und Interpretation</h2>
+
+<table>
+  <thead><tr><th>Typ</th><th>Formel</th><th>Positive Abweichung bedeutet</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Kosten</strong></td><td>Ist − Soll</td><td>Kostenüberschreitung (negativ für das Projekt)</td></tr>
+    <tr><td><strong>Erlöse/Einsparungen</strong></td><td>Ist − Soll</td><td>Höhere Erlöse als geplant (positiv)</td></tr>
+    <tr><td><strong>Termin</strong></td><td>Ist − Soll (in Tagen)</td><td>Verzug (negativ)</td></tr>
+    <tr><td><strong>Fertigstellungsgrad</strong></td><td>Ist % − Soll %</td><td>Vorsprung (positiv)</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Der Soll-Ist-Vergleich stellt Planwerte (Soll) den tatsächlichen Werten (Ist) gegenüber und berechnet die Abweichung. Er wird in den drei Dimensionen Kosten, Termine und Qualität durchgeführt. Das Ampelsystem macht Abweichungen auf einen Blick erkennbar. Auf eine Abweichung folgt zwingend eine Ursachenanalyse – ohne Ursachenkenntnis führt eine Gegenmaßnahme ins Leere. Steuermaßnahmen wirken auf Scope, Ressourcen, Termine oder Budget – meist sind mehrere Dimensionen gleichzeitig betroffen.</p>
+
+</div>
+</body>
+</html>

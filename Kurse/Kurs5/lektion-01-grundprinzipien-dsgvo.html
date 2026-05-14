@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSGVO – Grundprinzipien und Geltungsbereich</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+h3{font-size:1.05rem;font-weight:700;margin:1.8rem 0 .4rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.hinweis{background:var(--gelb-bg);border-left:4px solid var(--gelb);padding:.85rem 1rem;border-radius:0 5px 5px 0;margin:1rem 0;font-size:.93rem;}
+
+/* Grundsatz-Karten */
+.gs-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;}
+.gs-card{background:#252525;border-radius:6px;padding:1rem 1.1rem;border-left:3px solid var(--gelb);}
+.gs-nr{font-size:.72rem;font-weight:700;color:var(--gelb);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem;}
+.gs-titel{font-size:.9rem;font-weight:700;color:#eee;margin-bottom:.3rem;}
+.gs-txt{font-size:.83rem;color:#bbb;line-height:1.65;}
+.gs-bsp{font-size:.78rem;color:#888;margin-top:.3rem;font-style:italic;}
+.gs-bsp::before{content:'Beispiel: ';}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Warum gibt es die DSGVO?</h2>
+
+<p>Vor der DSGVO herrschte in Europa ein Flickenteppich aus nationalen Datenschutzgesetzen – jedes EU-Land hatte eigene Regeln, die sich teils erheblich unterschieden. Unternehmen, die europaweit tätig waren, mussten 28 verschiedene Regelwerke beachten. Gleichzeitig hatten sich die technologischen Möglichkeiten seit den alten Datenschutzgesetzen der 1990er Jahre fundamental verändert: Social Media, Cloud Computing, Big Data und globale Plattformkonzerne waren damals schlicht nicht denkbar.</p>
+
+<p>Die <strong>Datenschutz-Grundverordnung (DSGVO)</strong> – englisch: General Data Protection Regulation (GDPR) – trat am 25. Mai 2018 in Kraft und vereinheitlichte den Datenschutz in der gesamten EU. Sie gilt unmittelbar in allen EU-Mitgliedstaaten, ohne dass nationale Umsetzungsgesetze notwendig wären. In Deutschland ergänzt das Bundesdatenschutzgesetz (BDSG neu) die DSGVO an den Stellen, wo die Verordnung Öffnungsklauseln vorsieht.</p>
+
+<p>Das Kernziel der DSGVO ist der Schutz natürlicher Personen bei der Verarbeitung ihrer personenbezogenen Daten. Sie gibt betroffenen Personen Kontrolle über ihre Daten zurück und verpflichtet Unternehmen, diese Rechte zu respektieren und nachzuweisen.</p>
+
+<h2>2) Was sind personenbezogene Daten?</h2>
+
+<p>Die DSGVO schützt ausschließlich <strong>personenbezogene Daten</strong>. Das sind alle Informationen, die sich auf eine identifizierte oder identifizierbare natürliche Person beziehen. Der Begriff ist bewusst weit gefasst – viel weiter, als viele zunächst denken.</p>
+
+<p>Direkt identifizierende Daten wie Name, Adresse oder Geburtsdatum sind offensichtlich personenbezogen. Aber auch IP-Adressen, Standortdaten, Browser-Cookies, Kfz-Kennzeichen oder Kundennummern fallen darunter – alles, was in Kombination mit weiteren Informationen zur Identifizierung einer Person führen könnte. Auch biometrische Daten (Fingerabdrücke, Gesichtserkennung) und genetische Daten gehören dazu.</p>
+
+<p>Nicht personenbezogen sind hingegen anonymisierte Daten, bei denen jede Möglichkeit der Identifizierung dauerhaft und unwiderruflich entfernt wurde. Aggregierte Statistiken wie „35 % unserer Nutzer sind weiblich" fallen deshalb nicht unter die DSGVO, weil kein Rückschluss auf einzelne Personen möglich ist. Pseudonymisierte Daten hingegen gelten weiterhin als personenbezogen – denn der Schlüssel zur Re-Identifizierung existiert noch.</p>
+
+<h2>3) Geltungsbereich – für wen gilt die DSGVO?</h2>
+
+<p>Die DSGVO gilt nicht nur für europäische Unternehmen. Sie hat einen bewusst weiten territorialen Anwendungsbereich, der sich an zwei Prinzipien orientiert.</p>
+
+<p>Das <strong>Niederlassungsprinzip</strong> besagt, dass jede Organisation mit einer Niederlassung in der EU der DSGVO unterliegt – unabhängig davon, wo die eigentliche Datenverarbeitung stattfindet. Das <strong>Marktortprinzip</strong> geht noch weiter: Auch Unternehmen außerhalb der EU fallen unter die DSGVO, wenn sie Waren oder Dienstleistungen an Personen in der EU anbieten oder das Verhalten von Personen in der EU beobachten. Ein US-amerikanisches Unternehmen, das eine App für den deutschen Markt betreibt und dabei Nutzerdaten sammelt, ist deshalb voll DSGVO-pflichtig.</p>
+
+<p>Die DSGVO unterscheidet zwischen zwei zentralen Rollen: dem <strong>Verantwortlichen</strong> (Controller) – der Person oder Organisation, die Zweck und Mittel der Datenverarbeitung bestimmt – und dem <strong>Auftragsverarbeiter</strong> (Processor) – der im Auftrag des Verantwortlichen Daten verarbeitet. Ein Cloud-Anbieter, der Server für ein Unternehmen betreibt, ist typischerweise Auftragsverarbeiter. Das Unternehmen selbst bleibt Verantwortlicher.</p>
+
+<h2>4) Die sieben Grundsätze der DSGVO (Art. 5)</h2>
+
+<p>Das Herzstück der DSGVO sind die sieben Grundsätze in Artikel 5, die jede Datenverarbeitung einhalten muss. Sie sind keine abstrakten Prinzipien – ein Verstoß gegen einen dieser Grundsätze kann direkt zur Verhängung eines Bußgelds führen. Es lohnt sich, sie gut zu kennen, denn in der IHK-Prüfung werden konkrete Szenarien beschrieben und gefragt, gegen welchen Grundsatz verstoßen wurde.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Die sieben Grundsätze – Art. 5 DSGVO</div>
+  <div class="gs-grid">
+    <div class="gs-card">
+      <div class="gs-nr">Grundsatz 1</div>
+      <div class="gs-titel">Rechtmäßigkeit, Verarbeitung nach Treu und Glauben, Transparenz</div>
+      <div class="gs-txt">Daten dürfen nur auf einer gesetzlichen Rechtsgrundlage verarbeitet werden. Die betroffene Person muss wissen, dass und warum ihre Daten verarbeitet werden.</div>
+      <div class="gs-bsp">Newsletter-Anmeldung nur mit Einwilligung, nicht einfach durch Kaufabschluss</div>
+    </div>
+    <div class="gs-card">
+      <div class="gs-nr">Grundsatz 2</div>
+      <div class="gs-titel">Zweckbindung</div>
+      <div class="gs-txt">Daten dürfen nur für den Zweck genutzt werden, für den sie erhoben wurden. Eine spätere Nutzung für andere Zwecke ist grundsätzlich unzulässig.</div>
+      <div class="gs-bsp">E-Mail-Adresse für Bestellbestätigung darf nicht für Werbung genutzt werden</div>
+    </div>
+    <div class="gs-card">
+      <div class="gs-nr">Grundsatz 3</div>
+      <div class="gs-titel">Datenminimierung</div>
+      <div class="gs-txt">Es dürfen nur die Daten erhoben werden, die für den Zweck wirklich notwendig sind. Nicht: „könnte nützlich sein". Nur: „ist notwendig".</div>
+      <div class="gs-bsp">Kontaktformular fragt Geburtsdatum – unnötig, wenn nur Name und E-Mail nötig sind</div>
+    </div>
+    <div class="gs-card">
+      <div class="gs-nr">Grundsatz 4</div>
+      <div class="gs-titel">Richtigkeit</div>
+      <div class="gs-txt">Personenbezogene Daten müssen sachlich richtig und aktuell sein. Unrichtige Daten müssen unverzüglich berichtigt oder gelöscht werden.</div>
+      <div class="gs-bsp">Veraltete Adresse im Kundensystem muss aktualisiert werden</div>
+    </div>
+    <div class="gs-card">
+      <div class="gs-nr">Grundsatz 5</div>
+      <div class="gs-titel">Speicherbegrenzung</div>
+      <div class="gs-txt">Daten dürfen nicht länger gespeichert werden, als es für den Verarbeitungszweck erforderlich ist. Danach müssen sie gelöscht oder anonymisiert werden.</div>
+      <div class="gs-bsp">Bewerbungsunterlagen nach Absage: max. 6 Monate aufbewahren, dann löschen</div>
+    </div>
+    <div class="gs-card">
+      <div class="gs-nr">Grundsatz 6</div>
+      <div class="gs-titel">Integrität und Vertraulichkeit</div>
+      <div class="gs-txt">Daten müssen durch geeignete technische und organisatorische Maßnahmen (<a href="https://informatik-pruefung.de/kurse/dsgvo-datenschutz/lektionen/technische-organisatorische-massnahmen/" style="color:var(--gelb)">TOMs</a>) vor unbefugtem Zugriff, Verlust oder Zerstörung geschützt werden.</div>
+      <div class="gs-bsp">Kundendaten in unverschlüsselter Excel-Datei auf dem Desktop – Verstoß</div>
+    </div>
+    <div class="gs-card" style="grid-column:1/-1;">
+      <div class="gs-nr">Grundsatz 7</div>
+      <div class="gs-titel">Rechenschaftspflicht (Accountability)</div>
+      <div class="gs-txt">Der Verantwortliche muss die Einhaltung aller anderen Grundsätze nicht nur gewährleisten, sondern auch <strong>nachweisen</strong> können. Die Beweislast liegt beim Unternehmen. Fehlende Dokumentation ist selbst ein Verstoß.</div>
+      <div class="gs-bsp">Verarbeitungsverzeichnis fehlt → Bußgeld möglich, obwohl inhaltlich kein Verstoß vorliegt</div>
+    </div>
+  </div>
+  <div class="sim-note">Merkhilfe: <strong>R Z D R S I R</strong> – Rechtmäßigkeit, Zweckbindung, Datenminimierung, Richtigkeit, Speicherbegrenzung, Integrität, Rechenschaftspflicht.</div>
+</div>
+
+<h2>5) Rechtsgrundlagen für die Datenverarbeitung</h2>
+
+<p>Keine Verarbeitung ohne Rechtsgrundlage – das ist das Verbot mit Erlaubnisvorbehalt. Die DSGVO nennt in Artikel 6 sechs Rechtsgrundlagen, auf die sich eine Verarbeitung stützen muss. Fehlt jede dieser Grundlagen, ist die Verarbeitung unzulässig.</p>
+
+<table>
+  <thead><tr><th>Rechtsgrundlage</th><th>Wann anwendbar?</th><th>Praxisbeispiel</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Einwilligung</strong> (Art. 6 Abs. 1 a)</td><td>Person hat freiwillig, informiert und eindeutig zugestimmt</td><td>Newsletter-Anmeldung, Cookies</td></tr>
+    <tr><td><strong>Vertragserfüllung</strong> (Art. 6 Abs. 1 b)</td><td>Verarbeitung zur Erfüllung oder Anbahnung eines Vertrags nötig</td><td>Name und Adresse für Lieferung speichern</td></tr>
+    <tr><td><strong>Rechtliche Verpflichtung</strong> (Art. 6 Abs. 1 c)</td><td>Gesetz schreibt Verarbeitung vor</td><td>Lohnbuchhaltung, Steuerunterlagen 10 Jahre</td></tr>
+    <tr><td><strong>Lebenswichtige Interessen</strong> (Art. 6 Abs. 1 d)</td><td>Schutz lebenswichtiger Interessen einer Person</td><td>Medizinische Notfall-Informationen</td></tr>
+    <tr><td><strong>Öffentliches Interesse</strong> (Art. 6 Abs. 1 e)</td><td>Aufgabe im öffentlichen Interesse oder hoheitliche Gewalt</td><td>Behörden, Forschung</td></tr>
+    <tr><td><strong>Berechtigte Interessen</strong> (Art. 6 Abs. 1 f)</td><td>Überwiegendes berechtigtes Interesse des Verantwortlichen oder Dritten</td><td>Betrugsbekämpfung, IT-Sicherheit – Abwägung erforderlich</td></tr>
+  </tbody>
+</table>
+
+<p>In der Praxis sind die häufigsten Rechtsgrundlagen für IT-Unternehmen: Vertragserfüllung (Kundendaten verarbeiten), rechtliche Verpflichtung (Buchhaltungspflichten) und Einwilligung (Marketing, Cookies). Die berechtigten Interessen sind eine Auffangkategorie, erfordern aber immer eine Interessenabwägung und sind nicht einfach pauschal anwendbar.</p>
+
+<h2>6) Bußgelder und Sanktionen</h2>
+
+<p>Die DSGVO hat zum ersten Mal im europäischen Datenschutzrecht empfindliche Bußgelder eingeführt, die tatsächlich auch verhängt werden. Es gibt zwei Bußgeldrahmen:</p>
+
+<ul>
+  <li><strong>Bis 10 Millionen Euro oder 2 % des weltweiten Jahresumsatzes</strong> (der höhere Betrag gilt) für Verstöße gegen organisatorische Pflichten wie fehlendes Verarbeitungsverzeichnis oder unzureichende technische Maßnahmen.</li>
+  <li><strong>Bis 20 Millionen Euro oder 4 % des weltweiten Jahresumsatzes</strong> für schwerwiegende Verstöße gegen die Grundsätze, unzureichende Rechtsgrundlage oder Verletzung von Betroffenenrechten.</li>
+</ul>
+
+<p>In der Praxis wurden Bußgelder u.a. gegen Amazon (746 Mio. €, Luxemburg, 2021), Meta (390 Mio. €, Irland, 2023) und viele mittelständische Unternehmen verhängt. Für IT-Azubis wichtiger als die konkreten Zahlen ist das Verständnis: Die DSGVO hat Zähne. Unwissenheit schützt nicht vor Strafe.</p>
+
+<h2>Zusammenfassung</h2>
+
+<p>Die DSGVO gilt seit Mai 2018 in der gesamten EU und schützt personenbezogene Daten natürlicher Personen. Sie gilt auch für Unternehmen außerhalb der EU, die Waren oder Dienste für den EU-Markt anbieten. Die sieben Grundsätze aus Art. 5 – Rechtmäßigkeit, Zweckbindung, Datenminimierung, Richtigkeit, Speicherbegrenzung, Integrität und Rechenschaftspflicht – sind die Grundlage jeder Datenverarbeitung. Jede Verarbeitung braucht eine Rechtsgrundlage aus Art. 6. Verstöße können mit bis zu 4 % des weltweiten Jahresumsatzes geahndet werden.</p>
+
+</div>
+</body>
+</html>

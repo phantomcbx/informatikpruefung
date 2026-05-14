@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Awareness – Der Mensch als Sicherheitsfaktor</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.hinweis{background:var(--gelb-bg);border-left:4px solid var(--gelb);padding:.85rem 1rem;border-radius:0 5px 5px 0;margin:1rem 0;font-size:.93rem;}
+
+/* Phishing-Mail Mockup */
+.mail-mockup{background:#1f1f1f;border:1px solid #333;border-radius:6px;overflow:hidden;}
+.mail-header{padding:.7rem 1rem;background:#252525;border-bottom:1px solid #333;}
+.mail-row{font-size:.82rem;color:#bbb;padding:.1rem 0;display:flex;gap:.6rem;}
+.mail-row .key{color:#888;min-width:60px;}
+.mail-row .val{color:#eee;}
+.mail-row .val.warn{color:#f08080;}
+.mail-body{padding:1rem;font-size:.85rem;color:#ccc;line-height:1.75;}
+.mail-body .red{color:#f08080;font-weight:700;}
+.red-annotation{font-size:.75rem;color:#f08080;margin-top:.25rem;font-style:italic;}
+
+/* Awareness-Tipps */
+.tipps{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;}
+.tipp-item{background:#252525;border-radius:5px;padding:.8rem 1rem;border-left:3px solid var(--gelb);}
+.tipp-titel{font-size:.85rem;font-weight:700;color:#eee;margin-bottom:.2rem;}
+.tipp-txt{font-size:.82rem;color:#bbb;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Der Mensch – das größte Sicherheitsrisiko und die wichtigste Schutzmaßnahme</h2>
+
+<p>Technische Sicherheitsmaßnahmen – Firewalls, Antivirensoftware, Verschlüsselung – sind heute sehr ausgereift. Gleichzeitig zeigen Statistik für Statistik, dass der Großteil erfolgreicher Cyberangriffe nicht durch das Überwinden technischer Hürden gelingt, sondern durch das Ausnutzen menschlichen Verhaltens: eine Phishing-E-Mail, die geöffnet wird; ein Passwort, das weitergegeben wird; ein USB-Stick, der eingesteckt wird.</p>
+
+<p>Der Begriff <strong>Security Awareness</strong> bezeichnet das Wissen, das Bewusstsein und das sicherheitsgerechte Verhalten von Mitarbeitern im Umgang mit IT-Systemen und Daten. Ein Unternehmen, das eine Million Euro in technische Sicherheit investiert, aber Mitarbeiter nicht schult, hat trotzdem eine klaffende Sicherheitslücke: die menschliche.</p>
+
+<p>Gleichzeitig ist der Mensch auch die stärkste Schutzmaßnahme: Ein gut geschulter Mitarbeiter, der eine Phishing-Mail erkennt, sie meldet und nicht darauf klickt, hat den Angriff gestoppt – ohne jede Technik. Security Awareness ist deshalb nicht Optional, sondern Pflicht in jedem ernst gemeinten Sicherheitskonzept.</p>
+
+<h2>2) Phishing-Mails erkennen</h2>
+
+<p>Die häufigste Angriffsform, für die Awareness-Training am direktesten wirkt, ist das Phishing. Phishing-Mails werden immer überzeugender und professioneller – aber sie haben fast immer verräterische Merkmale, wenn man weiß, worauf man achten muss.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Beispiel einer Phishing-Mail – Warnzeichen erkannt?</div>
+  <div class="mail-mockup">
+    <div class="mail-header">
+      <div class="mail-row"><span class="key">Von:</span><span class="val warn">it-support@unternehmens-helpdesk.net</span></div>
+      <div class="mail-row"><span class="key">An:</span><span class="val">max.mustermann@firma.de</span></div>
+      <div class="mail-row"><span class="key">Betreff:</span><span class="val warn">DRINGEND: Ihr Konto wird in 24 Stunden gesperrt</span></div>
+    </div>
+    <div class="mail-body">
+      Sehr geehrter <span class="red">Nutzer</span>,<br><br>
+      unser System hat <span class="red">ungewöhnliche Aktivitäten</span> in Ihrem Konto festgestellt. Um eine Sperrung zu verhindern, müssen Sie Ihre Zugangsdaten <span class="red">innerhalb von 24 Stunden bestätigen</span>.<br><br>
+      Bitte klicken Sie auf den folgenden Link und melden Sie sich an:<br><br>
+      <span class="red">http://firmaDE-login.accountsecure.ru/verify</span><br><br>
+      Wenn Sie sich nicht anmelden, wird Ihr Konto dauerhaft deaktiviert.<br><br>
+      Mit freundlichen Grüßen,<br>
+      <span class="red">IT-Abteilung</span>
+    </div>
+  </div>
+  <div class="red-annotation">🚩 Warnzeichen: Fremde Domain (@unternehmens-helpdesk.net statt @firma.de) · Unpersönliche Anrede ("Nutzer") · Künstlicher Zeitdruck (24h) · Drohung mit Sperrung · Verdächtige URL (.ru-Domain, nicht die Unternehmensdomaine) · Kein Name des Absenders</div>
+  <div class="sim-note">Goldene Regel: Bei verdächtigen E-Mails immer direkt beim angeblichen Absender rückfragen – telefonisch oder über eine bekannte E-Mail-Adresse. Nie auf Links klicken, immer selbst navigieren.</div>
+</div>
+
+<h2>3) Verhaltensregeln für den sicheren IT-Alltag</h2>
+
+<p>Security Awareness ist mehr als nur Phishing-Mails erkennen. Sie umfasst das gesamte sicherheitsrelevante Verhalten im Berufsalltag – von der Passwortnutzung über den Umgang mit Speichermedien bis hin zur physischen Sicherheit am Arbeitsplatz.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Verhaltensregeln für sichere IT-Nutzung</div>
+  <div class="tipps">
+    <div class="tipp-item">
+      <div class="tipp-titel">Starke Passwörter und 2FA</div>
+      <div class="tipp-txt">Mindestens 12 Zeichen, Groß-/Kleinbuchstaben, Zahlen, Sonderzeichen. Jeder Dienst ein eigenes Passwort. Passwort-Manager nutzen. Wo möglich: Zwei-Faktor-Authentifizierung aktivieren.</div>
+    </div>
+    <div class="tipp-item">
+      <div class="tipp-titel">Clean Desk Policy</div>
+      <div class="tipp-txt">Keine sensiblen Dokumente offen auf dem Schreibtisch. Bildschirmsperre aktivieren, wenn der Platz verlassen wird (Windows+L). Post-its mit Passwörtern sind verboten.</div>
+    </div>
+    <div class="tipp-item">
+      <div class="tipp-titel">Fremde Speichermedien</div>
+      <div class="tipp-txt">USB-Sticks unbekannter Herkunft niemals einstecken – auch nicht, wenn sie vermeintlich harmlos aussehen oder als Firmenlogo daherkommen. USB Dropping ist eine echte Angriffsmethode.</div>
+    </div>
+    <div class="tipp-item">
+      <div class="tipp-titel">Öffentliche Netzwerke</div>
+      <div class="tipp-txt">Im Hotel, Café oder am Flughafen nur mit VPN arbeiten. Kein Zugriff auf sensible Systeme ohne VPN. Keine vertraulichen Dateien über unverschlüsselte Verbindungen senden.</div>
+    </div>
+    <div class="tipp-item">
+      <div class="tipp-titel">Software und Updates</div>
+      <div class="tipp-txt">Software nur aus vertrauenswürdigen Quellen installieren. Updates zeitnah einspielen. Keine Privatgeräte in das Unternehmensnetz ohne MDM/Genehmigung einbringen (BYOD-Richtlinie).</div>
+    </div>
+    <div class="tipp-item">
+      <div class="tipp-titel">Vorfälle melden</div>
+      <div class="tipp-txt">Verdächtige E-Mails, Anrufe oder Vorfälle immer melden – auch wenn nichts passiert ist. Eine Kultur, in der Meldungen ohne Strafe möglich sind, ist entscheidend für die Sicherheit.</div>
+    </div>
+  </div>
+</div>
+
+<h2>4) Security-Awareness-Trainings gestalten</h2>
+
+<p>Eine einmalige Schulung beim Onboarding reicht nicht aus. Sicherheitsbedrohungen entwickeln sich ständig weiter, und das Bewusstsein der Mitarbeiter verblasst ohne Auffrischung. Effektive Security-Awareness-Programme sind deshalb kontinuierlich, abwechslungsreich und messen ihren Erfolg.</p>
+
+<p>Besonders wirkungsvoll sind <strong>Phishing-Simulationen</strong>: Das Unternehmen schickt selbst kontrollierte Phishing-Mails an Mitarbeiter und misst, wie viele darauf hereinfallen. Wer klickt, erhält direkt eine Schulung statt einer Bestrafung. Das macht die abstrakte Bedrohung konkret und erfahrbar – und führt nachweislich zur Reduktion der Klickrate über Zeit.</p>
+
+<table>
+  <thead><tr><th>Maßnahme</th><th>Beschreibung</th><th>Wirkung</th></tr></thead>
+  <tbody>
+    <tr><td>Pflichtschulung (jährlich)</td><td>E-Learning zu aktuellen Bedrohungen, Passwörtern, Phishing</td><td>Basiswissen, Compliance-Nachweis</td></tr>
+    <tr><td>Phishing-Simulation</td><td>Kontrollierte Test-Phishing-Mails mit direktem Feedback</td><td>Hohe Lernwirkung, misst Risikobereich</td></tr>
+    <tr><td>Sicherheits-Newsletter</td><td>Monatliche kurze Updates zu aktuellen Bedrohungen</td><td>Aufmerksamkeit aufrechterhalten</td></tr>
+    <tr><td>Poster / Intranet-Kampagnen</td><td>Visuelle Erinnerungen an Verhaltensregeln</td><td>Niedrigschwellig, alltägliche Sichtbarkeit</td></tr>
+    <tr><td>Rollenspezifische Schulungen</td><td>Admins, Entwickler und Führungskräfte bekommen spezifische Inhalte</td><td>Zielgruppenrelevanz erhöht Wirksamkeit</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Der Mensch ist gleichzeitig das größte Sicherheitsrisiko und die stärkste Schutzmaßnahme. Security Awareness umfasst Wissen, Bewusstsein und sicherheitsgerechtes Verhalten. Phishing-Mails erkennen: fremde Absender-Domain, Zeitdruck, Drohungen, verdächtige Links, unpersönliche Anrede. Verhaltensregeln: starke Passwörter, 2FA, Clean Desk, kein fremdes USB, VPN in öffentlichen Netzen, Vorfälle melden. Trainings müssen regelmäßig, praxisnah und mit Phishing-Simulationen durchgeführt werden.</p>
+
+</div>
+</body>
+</html>

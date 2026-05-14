@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Symmetrische Verschlüsselung: AES und DES</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.algo-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65rem;}
+.algo-card{background:#252525;border-radius:6px;padding:.9rem 1rem;}
+.algo-card.sicher{border-top:3px solid #27ae60;}
+.algo-card.veraltet{border-top:3px solid #c0392b;}
+.algo-titel{font-size:.9rem;font-weight:700;color:#eee;margin-bottom:.4rem;}
+.algo-status{font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:8px;margin-bottom:.5rem;display:inline-block;}
+.sicher .algo-status{background:#0d2318;color:#80d080;}
+.veraltet .algo-status{background:#2a0d0d;color:#f08080;}
+.algo-zeile{font-size:.83rem;color:#bbb;padding:.15rem 0;}
+.algo-zeile strong{color:#eee;}
+/* Brute-Force-Rechner */
+.bf-controls{display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:.85rem;}
+.bf-group{display:flex;flex-direction:column;gap:.25rem;}
+.bf-label{font-size:.75rem;color:#888;font-weight:700;text-transform:uppercase;}
+.bf-select,.bf-input{background:#1a1a1a;border:2px solid #333;border-radius:4px;padding:.35rem .7rem;color:#eee;font-size:.88rem;outline:none;}
+.bf-select:focus,.bf-input:focus{border-color:var(--gelb);}
+.bf-btn{background:var(--gelb);color:#000;border:none;border-radius:4px;padding:.42rem 1.1rem;font-size:.85rem;font-weight:700;cursor:pointer;}
+.bf-result{background:#1f1f1f;border-radius:5px;padding:1rem 1.1rem;border-left:3px solid var(--gelb);}
+.bf-result .schluessel-bits{font-size:1.1rem;font-weight:700;color:var(--gelb);margin-bottom:.3rem;}
+.bf-result .kombinationen{font-size:.83rem;color:#ccc;margin-bottom:.25rem;}
+.bf-result .zeit{font-size:.83rem;color:#bbb;}
+.bf-result .bewertung{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:8px;margin-top:.4rem;}
+.bf-result .bewertung.sicher{background:#0d2318;color:#80d080;}
+.bf-result .bewertung.mittel{background:#2a2200;color:var(--gelb);}
+.bf-result .bewertung.unsicher{background:#2a0d0d;color:#f08080;}
+/* Modi */
+.modi-item{background:#252525;border-radius:5px;padding:.8rem 1rem;margin-bottom:.45rem;}
+.modi-titel{font-size:.88rem;font-weight:700;color:#eee;margin-bottom:.25rem;}
+.modi-txt{font-size:.83rem;color:#bbb;line-height:1.65;}
+.modi-vorteil{font-size:.79rem;color:#80d080;margin-top:.2rem;}
+.modi-nachteil{font-size:.79rem;color:#f08080;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Das Prinzip symmetrischer Verschlüsselung</h2>
+
+<p>Bei der <strong>symmetrischen Verschlüsselung</strong> verwenden Sender und Empfänger denselben Schlüssel – sowohl zum Verschlüsseln als auch zum Entschlüsseln. Das Grundprinzip kennen wir bereits aus der <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/grundbegriffe-kryptografie/">Caesar-Chiffre in L1</a>: Ein Schlüssel (die Verschiebungszahl) steuert die Transformation. Symmetrische Algorithmen sind so schnell, dass sie gigabytegroße Dateien in Millisekunden verschlüsseln können.</p>
+
+<p>Das zentrale Problem ist der <strong>Schlüsselaustausch</strong>: Wie teilen Sender und Empfänger den geheimen Schlüssel, wenn sie noch keine sichere Verbindung haben? Dieses Problem löst die <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/asymmetrische-verschluesselung/">asymmetrische Kryptografie in L3</a> – und die elegante Kombination beider Ansätze erklärt <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/hybridverschluesselung/">L4 Hybridverschlüsselung</a>.</p>
+
+<h2>2) Die wichtigsten symmetrischen Algorithmen</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Symmetrische Algorithmen im Vergleich</div>
+  <div class="algo-grid">
+    <div class="algo-card veraltet">
+      <div class="algo-titel">DES</div>
+      <div class="algo-status">Unsicher</div>
+      <div class="algo-zeile"><strong>Schlüssellänge:</strong> 56 Bit</div>
+      <div class="algo-zeile"><strong>Blockgröße:</strong> 64 Bit</div>
+      <div class="algo-zeile"><strong>Eingeführt:</strong> 1977</div>
+      <div class="algo-zeile">1999 in unter 24h geknackt. Nicht verwenden.</div>
+    </div>
+    <div class="algo-card veraltet">
+      <div class="algo-titel">3DES</div>
+      <div class="algo-status">Veraltet</div>
+      <div class="algo-zeile"><strong>Schlüssellänge:</strong> 112/168 Bit</div>
+      <div class="algo-zeile"><strong>Blockgröße:</strong> 64 Bit</div>
+      <div class="algo-zeile">Langsam, Sweet32-Angriff. 2023 zurückgezogen.</div>
+    </div>
+    <div class="algo-card sicher">
+      <div class="algo-titel">AES</div>
+      <div class="algo-status">Standard – empfohlen</div>
+      <div class="algo-zeile"><strong>Schlüssellänge:</strong> 128 / 192 / 256 Bit</div>
+      <div class="algo-zeile"><strong>Blockgröße:</strong> 128 Bit</div>
+      <div class="algo-zeile"><strong>Eingeführt:</strong> 2001 (NIST)</div>
+      <div class="algo-zeile">Weltweiter Standard. In CPU-Hardware integriert (AES-NI). AES-256 gilt auch post-quantum als sicher.</div>
+    </div>
+  </div>
+</div>
+
+<h2>3) Schlüssellängen – was sie wirklich bedeuten</h2>
+
+<p>Die Sicherheit symmetrischer Verschlüsselung hängt direkt von der Schlüssellänge ab. Mit jedem zusätzlichen Bit verdoppelt sich der Suchraum für Brute-Force-Angriffe. Was diese abstrakte Verdoppelung in der Praxis bedeutet, zeigt der folgende Rechner.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Brute-Force-Rechner – Wie lange würde es dauern?</div>
+  <div class="bf-controls">
+    <div class="bf-group">
+      <div class="bf-label">Schlüssellänge (Bits)</div>
+      <select class="bf-select" id="bf-bits">
+        <option value="40">40 Bit (historisch)</option>
+        <option value="56">56 Bit (DES)</option>
+        <option value="64">64 Bit</option>
+        <option value="80">80 Bit</option>
+        <option value="112">112 Bit (3DES)</option>
+        <option value="128" selected>128 Bit (AES-128)</option>
+        <option value="192">192 Bit (AES-192)</option>
+        <option value="256">256 Bit (AES-256)</option>
+      </select>
+    </div>
+    <div class="bf-group">
+      <div class="bf-label">Rechenleistung</div>
+      <select class="bf-select" id="bf-speed">
+        <option value="1e9">1 Milliarde Keys/s (normaler PC)</option>
+        <option value="1e12" selected>1 Billion Keys/s (High-End GPU)</option>
+        <option value="1e15">1 Billiarde Keys/s (Supercomputer)</option>
+        <option value="1e18">1 Trillion Keys/s (hypothetisch)</option>
+      </select>
+    </div>
+    <button class="bf-btn" onclick="calcBF()">Berechnen</button>
+  </div>
+  <div class="bf-result" id="bf-result">
+    <div class="schluessel-bits" id="bf-bits-out">AES-128</div>
+    <div class="kombinationen" id="bf-kombi"></div>
+    <div class="zeit" id="bf-zeit"></div>
+    <span class="bewertung" id="bf-bew"></span>
+  </div>
+  <div class="sim-note">Beim AES-128-Standard sind selbst mit einem hypothetischen Supercomputer, der 1 Trillion Keys pro Sekunde prüft, astronomische Zeiträume erforderlich. Das ist der Grund, warum Brute Force gegen AES praktisch unmöglich ist – und warum kurze Schlüssel (DES) gefährlich sind.</div>
+</div>
+
+<h2>4) AES-Betriebsmodi</h2>
+
+<p>AES ist eine <strong>Blockchiffre</strong> – sie verarbeitet immer genau 128 Bit (16 Bytes) auf einmal. Für längere Daten braucht es einen <strong>Betriebsmodus</strong>, der festlegt, wie die Blöcke verknüpft werden. Der falsche Modus kann einen sicheren Algorithmus unsicher machen. Beim <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/tls-ssl-https-handshake/">TLS-Handshake</a> z.B. wird AES-256-GCM verwendet.</p>
+
+<div class="sim">
+  <div class="sim-lbl">AES-Betriebsmodi</div>
+  <div class="modi-item">
+    <div class="modi-titel">ECB – Electronic Codebook</div>
+    <div class="modi-txt">Jeder Block wird unabhängig verschlüsselt. Gleicher Klartext → gleicher Geheimtext.</div>
+    <div class="modi-nachteil">⚠ Muster im Klartext bleiben im Geheimtext sichtbar (ECB-Penguin-Problem). Nicht verwenden!</div>
+  </div>
+  <div class="modi-item">
+    <div class="modi-titel">CBC – Cipher Block Chaining</div>
+    <div class="modi-txt">Jeder Block wird vor der Verschlüsselung mit dem vorherigen Geheimtext-Block XOR-verknüpft. Zufälliger Initialisierungsvektor (IV) startet die Kette.</div>
+    <div class="modi-vorteil">✓ Muster verschwinden</div>
+    <div class="modi-nachteil">⚠ Serielle Verarbeitung, anfällig für Padding-Angriffe (POODLE). Heute durch GCM ersetzt.</div>
+  </div>
+  <div class="modi-item">
+    <div class="modi-titel">GCM – Galois/Counter Mode <span style="font-size:.75rem;color:var(--gelb)">← Empfohlen</span></div>
+    <div class="modi-txt">Kombiniert Counter-Mode-Verschlüsselung mit einem Integritäts-Authentifizierungs-Tag (GHASH). Parallelisierbar – sehr schnell.</div>
+    <div class="modi-vorteil">✓ Authenticated Encryption (AEAD): Verschlüsselung + Integritätsschutz in einem. Standard in <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/tls-ssl-https-handshake/" style="color:#80d080">TLS 1.3</a>.</div>
+  </div>
+</div>
+
+<h2>Zusammenfassung</h2>
+
+<p>Symmetrische Verschlüsselung: ein Schlüssel für beide Seiten. <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/grundbegriffe-kryptografie/">DES</a> (56 Bit) gebrochen, 3DES veraltet. AES ist der Standard: 128/192/256 Bit, Blockgröße 128 Bit, Hardware-beschleunigt (AES-NI). ECB unsicher (Muster), GCM empfohlen (AEAD, <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/tls-ssl-https-handshake/">TLS 1.3</a>). Das Schlüsselverteilungsproblem löst → <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/asymmetrische-verschluesselung/">L3 Asymmetrisch</a> / <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/hybridverschluesselung/">L4 Hybrid</a>.</p>
+
+</div>
+<script>
+function calcBF(){
+  const bits=parseInt(document.getElementById('bf-bits').value);
+  const speed=parseFloat(document.getElementById('bf-speed').value);
+  const labels={40:'40 Bit (historisch)',56:'56 Bit (DES)',64:'64 Bit',80:'80 Bit',112:'112 Bit (3DES)',128:'128 Bit (AES-128)',192:'192 Bit (AES-192)',256:'256 Bit (AES-256)'};
+  // Kombinationen: 2^bits
+  // Im Schnitt bei 50% Wahrscheinlichkeit: 2^(bits-1)
+  // Sekunden = 2^(bits-1) / speed
+  const log2halfsecMantissa=Math.pow(2,bits-1);
+  const secRaw=log2halfsecMantissa/speed;
+
+  // Format combinations
+  let kombiStr='';
+  const expVal=(bits*Math.log10(2)).toFixed(1);
+  kombiStr='2<sup>'+bits+'</sup> ≈ 10<sup>'+expVal+'</sup> mögliche Schlüssel';
+
+  let zeitStr='';
+  let bewKlasse='';
+  let bewText='';
+  if(secRaw<60){
+    zeitStr='⚡ Weniger als 1 Minute';bewKlasse='unsicher';bewText='Sofort knackbar';
+  } else if(secRaw<3600){
+    zeitStr='⚡ Ca. '+Math.round(secRaw/60)+' Minuten';bewKlasse='unsicher';bewText='Sehr unsicher';
+  } else if(secRaw<86400){
+    zeitStr='⚡ Ca. '+Math.round(secRaw/3600)+' Stunden';bewKlasse='unsicher';bewText='Unsicher';
+  } else if(secRaw<365.25*86400){
+    zeitStr='⚠ Ca. '+Math.round(secRaw/86400)+' Tage';bewKlasse='mittel';bewText='Schwach';
+  } else if(secRaw<1e6*365.25*86400){
+    const jahre=secRaw/(365.25*86400);
+    zeitStr='Ca. '+formatNum(jahre)+' Jahre';bewKlasse='mittel';bewText='Bedingt sicher';
+  } else {
+    const jahre=secRaw/(365.25*86400);
+    zeitStr='Ca. 10<sup>'+Math.round(Math.log10(jahre))+'</sup> Jahre';bewKlasse='sicher';bewText='Praktisch unknackbar';
+  }
+
+  document.getElementById('bf-bits-out').textContent=labels[bits]||bits+' Bit';
+  document.getElementById('bf-kombi').innerHTML='Schlüsselraum: '+kombiStr;
+  document.getElementById('bf-zeit').innerHTML='Brute-Force-Zeit (50% Wahrscheinlichkeit): <strong>'+zeitStr+'</strong>';
+  const bew=document.getElementById('bf-bew');
+  bew.className='bewertung '+bewKlasse;
+  bew.textContent=bewText;
+}
+function formatNum(n){
+  if(n>1e15) return '10^'+Math.round(Math.log10(n));
+  if(n>1e9) return (n/1e9).toFixed(1)+' Milliarden';
+  if(n>1e6) return (n/1e6).toFixed(1)+' Millionen';
+  if(n>1e3) return Math.round(n/1e3)+'.000';
+  return Math.round(n).toString();
+}
+calcBF();
+</script>
+</body>
+</html>

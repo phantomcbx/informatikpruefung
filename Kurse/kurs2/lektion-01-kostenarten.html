@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kostenarten – Wirtschaftlichkeit & Kostenrechnung</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+h3{font-size:1.05rem;font-weight:700;margin:1.8rem 0 .4rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Kostenarten-Karten */
+.ka-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:.5rem 0;}
+.ka-card{background:#252525;border-radius:6px;padding:1rem 1.1rem;border-top:3px solid var(--gelb);}
+.ka-card.fix{border-top-color:#4f8ef7;}
+.ka-card.var{border-top-color:#27ae60;}
+.ka-card.gem{border-top-color:#e67e22;}
+.ka-titel{font-size:.85rem;font-weight:700;color:#eee;margin-bottom:.35rem;}
+.ka-txt{font-size:.83rem;color:#bbb;line-height:1.65;}
+.ka-bsp{font-size:.78rem;color:#888;margin-top:.35rem;font-style:italic;}
+.ka-bsp::before{content:'Beispiele: ';}
+
+/* Kostenverteilungs-Balken */
+.kv-row{display:flex;height:38px;border-radius:5px;overflow:hidden;margin:.5rem 0;}
+.kv-seg{display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#000;}
+.kv-legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.6rem;}
+.kv-item{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:#bbb;}
+.kv-dot{width:12px;height:12px;border-radius:2px;flex-shrink:0;}
+
+/* Beispiel-Kostentabelle interaktiv */
+.kt-tabs{display:flex;gap:.4rem;margin-bottom:.75rem;flex-wrap:wrap;}
+.kt-tab{background:#252525;border:2px solid #333;border-radius:4px;color:#aaa;font-size:.8rem;font-weight:700;padding:.35rem .8rem;cursor:pointer;transition:.15s;}
+.kt-tab:hover,.kt-tab.ak{border-color:var(--gelb);color:var(--gelb);}
+.kt-display{background:#111;border-left:3px solid var(--gelb);padding:1rem 1.1rem;border-radius:0 5px 5px 0;}
+.kt-row{display:flex;justify-content:space-between;align-items:center;padding:.3rem 0;border-bottom:1px solid #252525;font-size:.86rem;}
+.kt-row:last-child{border-bottom:none;font-weight:700;color:var(--gelb);padding-top:.5rem;margin-top:.1rem;}
+.kt-pos{color:#ccc;}
+.kt-betrag{color:#eee;font-family:monospace;}
+.kt-art{font-size:.72rem;padding:1px 8px;border-radius:8px;margin-left:.5rem;}
+.fix-tag{background:#1a2244;color:#8888ee;}
+.var-tag{background:#0d2318;color:#80d080;}
+.gem-tag{background:#2a1f00;color:#f5a800;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Warum Kostenarten kennen?</h2>
+
+<p>Wer ein IT-Projekt plant oder eine IT-Lösung wirtschaftlich bewertet, muss alle entstehenden Kosten vollständig erfassen und richtig einordnen. Die Kostenrechnung unterscheidet dabei nach verschiedenen Kriterien: nach der Art der verbrauchten Ressourcen (Personal, Material, Lizenzen), nach dem Verhalten bei wachsender Leistungsmenge (fixe vs. variable Kosten) und nach der Zurechenbarkeit zu einem Produkt oder Projekt (Einzel- vs. Gemeinkosten).</p>
+
+<p>Diese Unterscheidungen sind nicht nur Theorie – sie bestimmen, welche Kosten in einem <a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/stundensatz-tagessatz/">Stundensatz</a> eingerechnet werden, wie ein <a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/break-even-analyse/">Break-Even</a> berechnet wird und wie eine Investitionsentscheidung getroffen wird.</p>
+
+<h2>2) Fixe, variable und sprungfixe Kosten</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Kostenverhalten bei steigender Auslastung</div>
+  <div class="ka-grid">
+    <div class="ka-card fix">
+      <div class="ka-titel">Fixe Kosten</div>
+      <div class="ka-txt">Entstehen unabhängig davon, ob und wie viel produziert oder geleistet wird. Sie sind im betrachteten Zeitraum unveränderlich – auch wenn kein einziger Auftrag hereinkommt.</div>
+      <div class="ka-bsp">Servermiete (Housing), Softwarelizenzen (Jahresgebühr), Gehälter fest angestellter Mitarbeiter, Büromiete, Versicherungen</div>
+    </div>
+    <div class="ka-card var">
+      <div class="ka-titel">Variable Kosten</div>
+      <div class="ka-txt">Verändern sich proportional zur erbrachten Leistungsmenge. Mehr Aufträge = mehr variable Kosten. Bei null Leistung = null variable Kosten.</div>
+      <div class="ka-bsp">Verbrauchsmaterial, Energiekosten pro Transaktion, Lizenzkosten pro User (nutzungsbasiert), externe Stundenhonorare</div>
+    </div>
+    <div class="ka-card gem" style="grid-column:1/-1;">
+      <div class="ka-titel">Sprungfixe Kosten</div>
+      <div class="ka-txt">In der Praxis häufig: Kosten, die bis zu einer bestimmten Kapazitätsgrenze fix sind, dann aber sprunghaft steigen. Ein Server reicht für 200 Nutzer – bei 201 Nutzern muss ein zweiter angeschafft werden.</div>
+      <div class="ka-bsp">Server-Hardware (ab Kapazitätsgrenze), IT-Personal (ab bestimmter Nutzerzahl), Datenbanklizenzen (pro Instanz)</div>
+    </div>
+  </div>
+
+  <!-- Kostenstruktur-Visualisierung -->
+  <p style="font-size:.85rem;color:#bbb;margin-bottom:.6rem;margin-top:1rem;">Typische Kostenstruktur eines mittelständischen IT-Dienstleisters:</p>
+  <div class="kv-row">
+    <div class="kv-seg" style="width:62%;background:#4f8ef7;">62 % fix</div>
+    <div class="kv-seg" style="width:23%;background:#27ae60;">23 % var</div>
+    <div class="kv-seg" style="width:15%;background:#e67e22;">15 % GK</div>
+  </div>
+  <div class="kv-legend">
+    <div class="kv-item"><div class="kv-dot" style="background:#4f8ef7"></div>Fixe Kosten (Gehälter, Miete, Lizenzen)</div>
+    <div class="kv-item"><div class="kv-dot" style="background:#27ae60"></div>Variable Kosten (Material, externe Honorare)</div>
+    <div class="kv-item"><div class="kv-dot" style="background:#e67e22"></div>Gemeinkosten (Verwaltung, Vertrieb)</div>
+  </div>
+  <div class="sim-note">IT-Unternehmen haben typischerweise einen hohen Fixkostenanteil – der Großteil der Kosten entsteht durch Personal und Infrastruktur, unabhängig vom Auftragsvolumen. Das macht die Auslastung zum entscheidenden Erfolgsfaktor.</div>
+</div>
+
+<h2>3) Einzelkosten vs. Gemeinkosten</h2>
+
+<p>Eine zweite wichtige Unterscheidung betrifft die <strong>Zurechenbarkeit</strong> zu einem Projekt oder Produkt:</p>
+
+<table>
+  <thead><tr><th>Kostenart</th><th>Merkmal</th><th>IT-Beispiele</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Einzelkosten</strong></td>
+      <td>Direkt und eindeutig einem Projekt oder Produkt zurechenbar. Entstehen nur, wenn das Projekt existiert.</td>
+      <td>Stunden des Projektteams (direkt erfasst), Lizenzen speziell für dieses Projekt, Hardware die nur für dieses Projekt beschafft wird</td>
+    </tr>
+    <tr>
+      <td><strong>Gemeinkosten</strong></td>
+      <td>Entstehen für das gesamte Unternehmen oder eine Abteilung. Können nicht direkt zugerechnet werden – werden über Umlageschlüssel verteilt.</td>
+      <td>Büromiete, Buchhaltung, Geschäftsführergehalt, allgemeine IT-Infrastruktur, Personalkosten Empfang/Verwaltung</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Gemeinkosten werden in der <strong>Kalkulation</strong> über einen prozentualen Zuschlag auf die Einzelkosten verteilt. Dieser Zuschlagssatz heißt <strong>Gemeinkostenzuschlag</strong>. Dazu mehr in der Lektion <a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/stundensatz-tagessatz/">Stundensatz berechnen</a>.</p>
+
+<h2>4) Personalkosten – der größte Kostenblock in IT-Projekten</h2>
+
+<p>In IT-Projekten und IT-Unternehmen sind Personalkosten mit Abstand der größte Kostenblock – oft 60–80 % der Gesamtkosten. Dabei ist zu beachten, dass der <strong>Bruttolohn nicht gleich den Personalkosten</strong> ist, die dem Arbeitgeber entstehen:</p>
+
+<table>
+  <thead><tr><th>Position</th><th>Betrag (Beispiel)</th><th>Erläuterung</th></tr></thead>
+  <tbody>
+    <tr><td>Bruttolohn Mitarbeiter</td><td>4.500 €/Monat</td><td>Was auf dem Gehaltszettel steht</td></tr>
+    <tr><td>Arbeitgeberanteil Sozialversicherung</td><td>ca. 900 € (~20 %)</td><td>Kranken-, Pflege-, Renten-, Arbeitslosenversicherung (je ~50 % des Gesamtbeitrags trägt der AG)</td></tr>
+    <tr><td>Urlaubs- und Feiertagskosten</td><td>ca. 540 € (~12 %)</td><td>Bezahlte Urlaubstage und gesetzliche Feiertage – Mitarbeiter arbeitet nicht, kostet aber</td></tr>
+    <tr><td>Sonstige Personalnebenkosten</td><td>ca. 270 € (~6 %)</td><td>Betriebliche Altersvorsorge, Fortbildungen, Berufskleidung</td></tr>
+    <tr><td><strong>Gesamte Personalkosten AG</strong></td><td><strong>ca. 6.210 €</strong></td><td>Tatsächliche Kosten für den Arbeitgeber (~138 % des Bruttolohns)</td></tr>
+  </tbody>
+</table>
+
+<h2>5) Projektkosten im Überblick – interaktives Beispiel</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Kostenplan – Server-Infrastruktur-Projekt (Beispiel)</div>
+  <div class="kt-tabs">
+    <button class="kt-tab ak" onclick="zeigKosten('alle',this)">Alle Kosten</button>
+    <button class="kt-tab" onclick="zeigKosten('fix',this)">Nur Fixkosten</button>
+    <button class="kt-tab" onclick="zeigKosten('var',this)">Nur Variable</button>
+    <button class="kt-tab" onclick="zeigKosten('gem',this)">Nur Gemeinkosten</button>
+  </div>
+  <div class="kt-display" id="kt-display"></div>
+  <div class="sim-note">In der Kalkulation müssen alle drei Kostenarten berücksichtigt werden – werden Gemeinkosten vergessen, wird das Projekt zu günstig angeboten und schreibt Verlust.</div>
+</div>
+
+<h2>6) Kostenarten in der IHK-Prüfung</h2>
+
+<p>In der IHK-Prüfung wird häufig gefragt, welche Kostenart in einem konkreten Szenario vorliegt, oder es werden Gesamtkosten aus gegebenen Einzelposten berechnet. Typische Fragestellungen:</p>
+
+<ul>
+  <li>„Ordnen Sie die folgenden Kostenpositionen als fix oder variabel ein: …"</li>
+  <li>„Berechnen Sie die Personalkosten des Arbeitgebers für einen Mitarbeiter mit Bruttogehalt X"</li>
+  <li>„Welche Kosten sind Einzelkosten, welche Gemeinkosten?"</li>
+  <li>Kombination mit <a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/stundensatz-tagessatz/">Stundensatz-Berechnung</a> oder <a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/break-even-analyse/">Break-Even-Analyse</a></li>
+</ul>
+
+<h2>Zusammenfassung</h2>
+
+<p>Kosten lassen sich nach zwei Dimensionen einteilen: nach dem Kostenverhalten (fix – entstehen unabhängig von der Auslastung; variabel – steigen proportional mit der Leistungsmenge; sprungfix – bleiben bis zu einer Kapazitätsgrenze konstant, steigen dann sprunghaft) und nach der Zurechenbarkeit (Einzelkosten – direkt einem Projekt zurechenbar; Gemeinkosten – werden über Umlageschlüssel verteilt). In IT-Projekten sind Personalkosten der größte Kostenblock. Die tatsächlichen Personalkosten für den Arbeitgeber liegen ca. 35–40 % über dem Bruttolohn des Mitarbeiters.</p>
+
+</div>
+<script>
+const kosten=[
+  {pos:'Projektleitung (80 h × 85 €/h)',b:6800,t:'fix'},
+  {pos:'Entwickler (120 h × 75 €/h)',b:9000,t:'fix'},
+  {pos:'Server-Hardware (3 Stück)',b:12000,t:'var'},
+  {pos:'Betriebssystem-Lizenzen',b:2400,t:'var'},
+  {pos:'Monitoring-Software (Jahresabo)',b:1200,t:'var'},
+  {pos:'Netzwerk-Equipment',b:3500,t:'var'},
+  {pos:'Gemeinkosten-Umlage (15 %)',b:null,t:'gem',pct:15},
+  {pos:'Reisekosten (pauschal)',b:800,t:'var'},
+];
+function zeigKosten(filter,btn){
+  document.querySelectorAll('.kt-tab').forEach(b=>b.classList.remove('ak'));
+  btn.classList.add('ak');
+  const basis=kosten.filter(k=>k.t!=='gem').reduce((s,k)=>s+(k.b||0),0);
+  const alle=kosten.map(k=>({...k,b:k.pct?Math.round(basis*k.pct/100):k.b}));
+  const gefiltert=filter==='alle'?alle:alle.filter(k=>k.t===filter);
+  const summe=gefiltert.reduce((s,k)=>s+(k.b||0),0);
+  const tagMap={'fix':'<span class="kt-art fix-tag">fix</span>','var':'<span class="kt-art var-tag">variabel</span>','gem':'<span class="kt-art gem-tag">Gemeinkosten</span>'};
+  let html=gefiltert.map(k=>`<div class="kt-row"><span class="kt-pos">${k.pos}${tagMap[k.t]}</span><span class="kt-betrag">${k.b.toLocaleString('de-DE')} €</span></div>`).join('');
+  if(filter==='alle')html+=`<div class="kt-row"><span class="kt-pos">GESAMTKOSTEN</span><span class="kt-betrag">${summe.toLocaleString('de-DE')} €</span></div>`;
+  document.getElementById('kt-display').innerHTML=html;
+}
+zeigKosten('alle',document.querySelector('.kt-tab'));
+</script>
+</body>
+</html>

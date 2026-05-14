@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Urheberrecht in der IT</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.hinweis{background:var(--gelb-bg);border-left:4px solid var(--gelb);padding:.85rem 1rem;border-radius:0 5px 5px 0;margin:1rem 0;font-size:.93rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was das Urheberrecht schützt – und was nicht</h2>
+
+<p>Das <strong>Urheberrechtsgesetz (UrhG)</strong> schützt geistige Schöpfungen – also persönliche, kreative Werke mit einem Mindestmaß an Originalität. In der IT fallen darunter vor allem Computerprogramme (§ 69a UrhG), Datenbankwerke (§ 4 UrhG) und Benutzeroberflächen, soweit sie als Werk einzuordnen sind. Technische Ideen, Konzepte und Algorithmen selbst sind allerdings nicht durch das Urheberrecht schützt – nur ihre konkrete Umsetzung als Code.</p>
+
+<p>Das bedeutet: Wer einen Algorithmus liest, versteht und in einer anderen Programmiersprache neu implementiert, verletzt kein Urheberrecht – weil er nicht den geschützten Code kopiert, sondern nur die dahinterliegende Idee umsetzt. Wer jedoch Code kopiert, ist an das Urheberrecht gebunden, selbst wenn er einzelne Variablennamen umbenennt. Die urheberrechtlich relevante Frage ist immer: Wurde der konkrete Code oder das konkrete Ausdrucksmittel übernommen?</p>
+
+<h2>2) Wer ist Urheber bei Software?</h2>
+
+<p>Urheber ist nach deutschem Recht immer eine natürliche Person – nie ein Unternehmen. Das Unternehmen kann Inhaber von Nutzungsrechten sein, aber der Schöpfer bleibt der Entwickler. Schreiben mehrere Personen gemeinsam an einem Programm, sind sie Miturheber (§ 8 UrhG) und können das Werk nur gemeinsam verwerten.</p>
+
+<p>Im Anstellungsverhältnis überträgt § 69b UrhG die ausschließlichen Nutzungsrechte an Programme, die ein Arbeitnehmer in Ausführung seiner Pflichten oder nach Weisung des Arbeitgebers schreibt, automatisch auf den Arbeitgeber. Der Arbeitnehmer behält das Urheberpersönlichkeitsrecht – er darf sich also als Schöpfer nennen – aber das Unternehmen darf die Software frei einsetzen, verändern und verbreiten, ohne den Entwickler fragen zu müssen.</p>
+
+<p>Bei Freelancern und externen Auftragnehmern ist das anders: Ohne ausdrückliche vertragliche Regelung behält der Auftragnehmer die Nutzungsrechte. Das Unternehmen hat zwar Besitz am übergebenen Code, aber nicht das Recht, ihn frei zu verändern oder weiterzugeben. Deshalb muss jeder IT-Dienstleistungsvertrag eine explizite Klausel zur Nutzungsrechtsübertragung enthalten.</p>
+
+<h2>3) Erlaubte und nicht erlaubte Handlungen</h2>
+
+<p>Das UrhG gewährt dem Urheber das ausschließliche Recht zu bestimmten Verwertungshandlungen: Vervielfältigung, Verbreitung, öffentliche Zugänglichmachung und Bearbeitung. Jede dieser Handlungen durch Dritte ist ohne Einwilligung grundsätzlich unzulässig – mit einigen gesetzlichen Ausnahmen, die für die IT besonders relevant sind:</p>
+
+<table>
+  <thead><tr><th>Handlung</th><th>Erlaubt ohne Zustimmung?</th><th>Rechtsgrundlage</th></tr></thead>
+  <tbody>
+    <tr><td>Software bestimmungsgemäß nutzen (starten, laden)</td><td>Ja – bei rechtmäßig erworbener Kopie</td><td>§ 69d UrhG</td></tr>
+    <tr><td>Sicherungskopie anlegen</td><td>Ja – eine Kopie für den bestimmungsgemäßen Betrieb</td><td>§ 69d Abs. 2 UrhG</td></tr>
+    <tr><td>Fehlerbehebung (Debugging)</td><td>Ja</td><td>§ 69d UrhG</td></tr>
+    <tr><td>Dekompilierung zum Zweck der Interoperabilität</td><td>Ja – unter engen Voraussetzungen</td><td>§ 69e UrhG</td></tr>
+    <tr><td>Weitergabe des erworbenen Originals (Erschöpfung)</td><td>Ja – nach erstmaligem Inverkehrbringen in der EU</td><td>§ 17 UrhG, EuGH-Rspr.</td></tr>
+    <tr><td>Software ohne Lizenz auf mehreren Geräten nutzen</td><td>Nein</td><td>Urheberrechtsverletzung</td></tr>
+    <tr><td>Code in eigenes Produkt kopieren ohne Lizenz</td><td>Nein</td><td>Vervielfältigung ohne Einwilligung</td></tr>
+  </tbody>
+</table>
+
+<h2>4) Datenbankrechte</h2>
+
+<p>Neben dem klassischen Urheberrecht schützt § 87a ff. UrhG <strong>Datenbankwerke</strong> und Datenbanken durch ein eigenes Leistungsschutzrecht. Wer eine Datenbank durch wesentliche Investition (Zeit, Geld, Personal) aufgebaut hat, darf verhindern, dass Dritte wesentliche Teile daraus entnehmen oder weiterverbreiten. Das Recht gilt unabhängig davon, ob die Daten selbst kreativ sind – auch rein faktische Sammlungen (Telefonbücher, Produktkataloge, Wetterdaten) können geschützt sein.</p>
+
+<p>Für IT-Fachleute relevant: Das Scrapen von Websites oder das Massenabrufen von Daten aus Datenbanken kann dieses Schutzrecht verletzen, auch wenn die einzelnen Datenpunkte nicht urheberrechtlich geschützt sind.</p>
+
+<h2>Zusammenfassung</h2>
+
+<p>Das Urheberrecht schützt die konkrete Ausdrucksform von Software – nicht Ideen oder Algorithmen. Urheber ist immer der Mensch, nicht das Unternehmen. Im Anstellungsverhältnis gehen Nutzungsrechte automatisch auf den Arbeitgeber über (§ 69b UrhG), bei Freiberuflern nur durch explizite Vertragsklausel. Erlaubt ohne Zustimmung: bestimmungsgemäße Nutzung, Sicherungskopie, Debugging, eingeschränkte Dekompilierung. Datenbankrechte (§ 87a UrhG) schützen Sammlungen auch ohne kreative Einzelelemente.</p>
+
+</div>
+</body>
+</html>

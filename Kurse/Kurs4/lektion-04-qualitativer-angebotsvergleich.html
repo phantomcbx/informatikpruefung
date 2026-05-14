@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qualitativer Angebotsvergleich – Nutzwertanalyse</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* NWA-Rechner */
+.nwa-table{width:100%;border-collapse:collapse;font-size:.84rem;}
+.nwa-table th{background:#252525;color:var(--gelb);padding:.45rem .65rem;border:1px solid #333;text-align:center;}
+.nwa-table th.links{text-align:left;}
+.nwa-table td{padding:.35rem .6rem;border:1px solid #2a2a2a;text-align:center;color:#ccc;}
+.nwa-table td.pos{text-align:left;color:#ccc;font-size:.82rem;}
+.nwa-table input[type=number]{width:55px;background:#1a1a1a;border:1px solid #444;border-radius:3px;padding:.25rem .35rem;color:#eee;font-family:monospace;font-size:.82rem;text-align:center;}
+.nwa-table input:focus{outline:none;border-color:var(--gelb);}
+.nwa-table .gewichtet{font-family:monospace;color:var(--gelb);font-size:.82rem;}
+.nwa-table tr.sum-row td{background:#2a2200;font-weight:700;color:var(--gelb);border-top:2px solid var(--gelb);}
+.nwa-table tr.sum-row td.winner{color:#80d080;background:#0d2318;}
+.gewicht-warn{color:#f08080;font-size:.8rem;margin-top:.4rem;display:none;}
+
+/* Ergebnis-Visualisierung */
+.ergebnis-bars{display:flex;flex-direction:column;gap:.5rem;margin:.75rem 0;}
+.eb-row{display:flex;align-items:center;gap:.75rem;}
+.eb-label{width:90px;font-size:.82rem;color:#ccc;flex-shrink:0;}
+.eb-track{flex:1;background:#252525;border-radius:4px;height:26px;overflow:hidden;}
+.eb-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:.6rem;font-size:.78rem;font-weight:700;transition:width .5s ease;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Wenn Zahlen allein nicht reichen</h2>
+
+<p>Der <a href="https://informatik-pruefung.de/kurse/angebotsvergleich-beschaffung/lektionen/quantitativer-angebotsvergleich/">quantitative Angebotsvergleich</a> bewertet nur den Preis. In der Realität spielen aber viele weitere Faktoren eine Rolle: Wie gut ist der Support? Wie einfach lässt sich das System in die bestehende IT integrieren? Ist der Anbieter <a href="https://informatik-pruefung.de/kurse/dsgvo-datenschutz/lektionen/grundprinzipien-dsgvo/">DSGVO-konform</a>? Wie solide ist das Unternehmen finanziell?</p>
+
+<p>Der <strong>qualitative Angebotsvergleich</strong> bewertet solche nicht-preislichen Faktoren systematisch – am häufigsten über eine <a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/nutzwertanalyse/">Nutzwertanalyse</a>. Damit werden weiche Kriterien in vergleichbare Zahlen überführt.</p>
+
+<h2>2) Interaktive Nutzwertanalyse – passe alles an</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Nutzwertanalyse – Softwarebeschaffung (editierbar)</div>
+  <p style="font-size:.83rem;color:#bbb;margin-bottom:.75rem;">Vergib Punkte von 1–10 und passe die Gewichte an (Summe muss 100 % ergeben):</p>
+  <div style="overflow-x:auto;">
+    <table class="nwa-table" id="nwa-tabelle">
+      <thead>
+        <tr>
+          <th class="links" style="min-width:140px;">Kriterium</th>
+          <th>Gewicht %</th>
+          <th colspan="2">Anbieter A</th>
+          <th colspan="2">Anbieter B</th>
+          <th colspan="2">Anbieter C</th>
+        </tr>
+        <tr>
+          <th class="links"></th><th></th>
+          <th>Pkt</th><th>Gew.</th>
+          <th>Pkt</th><th>Gew.</th>
+          <th>Pkt</th><th>Gew.</th>
+        </tr>
+      </thead>
+      <tbody id="nwa-body"></tbody>
+      <tfoot id="nwa-foot"></tfoot>
+    </table>
+  </div>
+  <div class="gewicht-warn" id="gw-warn">⚠ Die Gewichte summieren sich nicht auf 100 %!</div>
+  <div class="ergebnis-bars" id="ergebnis-bars" style="margin-top:1rem;"></div>
+  <div class="sim-note">Alle Felder sind editierbar. Die gewichteten Teilnutzwerte und der Gesamtnutzwert werden live berechnet.</div>
+</div>
+
+<h2>3) Kombinierter Vergleich: Preis + Qualität</h2>
+
+<p>In der Praxis wird oft ein kombinierter Ansatz gewählt: Der quantitative Preisvergleich und die qualitative Nutzwertanalyse werden zu einer Gesamtbewertung zusammengeführt. Dafür wird der normierte Preis (günstigster Anbieter = 10 Punkte, teurere erhalten weniger) in die Nutzwertanalyse als Kriterium mit aufgenommen.</p>
+
+<table>
+  <thead><tr><th>Ansatz</th><th>Vorteil</th><th>Nachteil</th></tr></thead>
+  <tbody>
+    <tr><td>Nur Preisvergleich</td><td>Einfach, objektiv, schnell</td><td>Ignoriert Qualität, Service, Risiken</td></tr>
+    <tr><td>Nur Nutzwertanalyse</td><td>Berücksichtigt alle relevanten Faktoren</td><td>Subjektiv bei Bewertungen und Gewichten</td></tr>
+    <tr><td>Kombiniert (Preis + NWA)</td><td>Vollständiges Bild: wirtschaftlich und qualitativ</td><td>Aufwändiger; Preis-Gewicht muss fair gesetzt werden</td></tr>
+  </tbody>
+</table>
+
+<h2>4) Typische Kriterien im IT-Angebotsvergleich</h2>
+
+<table>
+  <thead><tr><th>Kategorie</th><th>Kriterien</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Technisch</strong></td><td>Funktionsumfang, Performance, Skalierbarkeit, Integrationsmöglichkeiten, API-Qualität</td></tr>
+    <tr><td><strong>Service</strong></td><td>Support-Reaktionszeit, <a href="https://informatik-pruefung.de/kurse/it-recht-lizenzen/lektionen/service-level-agreement/">SLA</a>-Qualität, Schulungsangebot, Dokumentation</td></tr>
+    <tr><td><strong>Rechtlich/Compliance</strong></td><td><a href="https://informatik-pruefung.de/kurse/dsgvo-datenschutz/lektionen/technische-organisatorische-massnahmen/">DSGVO-Konformität</a>, Datenspeicherort, Zertifizierungen (ISO 27001)</td></tr>
+    <tr><td><strong>Anbieter</strong></td><td>Referenzen, Marktstellung, finanzielle Stabilität, Erfahrung in der Branche</td></tr>
+    <tr><td><strong>Preis (normiert)</strong></td><td><a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/total-cost-of-ownership/">TCO</a> über Nutzungsdauer, Lizenzmodell, Skalierungskosten</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Der qualitative Angebotsvergleich bewertet nicht-preisliche Faktoren systematisch über eine Nutzwertanalyse. Kriterien werden definiert und gewichtet (Summe 100 %), jeder Anbieter wird für jedes Kriterium mit Punkten bewertet. Gewichteter Teilnutzwert = Punkte × Gewicht. Der Anbieter mit dem höchsten Gesamtnutzwert wird empfohlen. In der Praxis wird der Preisvergleich mit der Nutzwertanalyse kombiniert, um eine vollständige Entscheidungsbasis zu haben.</p>
+
+</div>
+<script>
+const kriterien=[
+  {name:'Funktionsumfang',g:25,a:8,b:7,c:9},
+  {name:'Preis / TCO',g:25,a:6,b:9,c:5},
+  {name:'DSGVO-Konformität',g:20,a:7,b:8,c:9},
+  {name:'Support-Qualität',g:15,a:9,b:7,c:6},
+  {name:'Skalierbarkeit',g:10,a:8,b:6,c:8},
+  {name:'Referenzen',g:5,a:7,b:8,c:7},
+];
+
+function renderNWA(){
+  const tbody=document.getElementById('nwa-body');
+  tbody.innerHTML=kriterien.map((k,i)=>`
+    <tr>
+      <td class="pos">${k.name}</td>
+      <td><input type="number" min="0" max="100" id="g-${i}" value="${k.g}" oninput="updateNWA()"></td>
+      <td><input type="number" min="1" max="10" id="a-${i}" value="${k.a}" oninput="updateNWA()"></td>
+      <td class="gewichtet" id="ga-${i}">—</td>
+      <td><input type="number" min="1" max="10" id="b-${i}" value="${k.b}" oninput="updateNWA()"></td>
+      <td class="gewichtet" id="gb-${i}">—</td>
+      <td><input type="number" min="1" max="10" id="c-${i}" value="${k.c}" oninput="updateNWA()"></td>
+      <td class="gewichtet" id="gc-${i}">—</td>
+    </tr>`).join('');
+  updateNWA();
+}
+
+function updateNWA(){
+  let sumG=0,sumA=0,sumB=0,sumC=0;
+  kriterien.forEach((_,i)=>{
+    const g=+document.getElementById('g-'+i).value||0;
+    const a=+document.getElementById('a-'+i).value||0;
+    const b=+document.getElementById('b-'+i).value||0;
+    const c=+document.getElementById('c-'+i).value||0;
+    const ga=(a*g/100),gb=(b*g/100),gc=(c*g/100);
+    document.getElementById('ga-'+i).textContent=ga.toFixed(2);
+    document.getElementById('gb-'+i).textContent=gb.toFixed(2);
+    document.getElementById('gc-'+i).textContent=gc.toFixed(2);
+    sumG+=g;sumA+=ga;sumB+=gb;sumC+=gc;
+  });
+  const warn=document.getElementById('gw-warn');
+  warn.style.display=Math.abs(sumG-100)>0.5?'block':'none';
+  const vals=[sumA,sumB,sumC];
+  const max=Math.max(...vals);
+  const min=Math.min(...vals);
+  const foot=document.getElementById('nwa-foot');
+  foot.innerHTML=`<tr class="sum-row">
+    <td class="pos">Gesamtnutzwert</td>
+    <td>100 %</td>
+    <td colspan="2" class="${sumA===max?'winner':sumA===min?'':''}">${sumA.toFixed(2)}${sumA===max?' ✓':''}</td>
+    <td colspan="2" class="${sumB===max?'winner':sumB===min?'':''}">${sumB.toFixed(2)}${sumB===max?' ✓':''}</td>
+    <td colspan="2" class="${sumC===max?'winner':sumC===min?'':''}">${sumC.toFixed(2)}${sumC===max?' ✓':''}</td>
+  </tr>`;
+  const colors=['#f5a800','#4f8ef7','#27ae60'];
+  const names=['Anbieter A','Anbieter B','Anbieter C'];
+  const bars=document.getElementById('ergebnis-bars');
+  bars.innerHTML=vals.map((v,i)=>`
+    <div class="eb-row">
+      <div class="eb-label">${names[i]}${v===max?' ✓':''}</div>
+      <div class="eb-track"><div class="eb-fill" style="width:${(v/10)*100}%;background:${colors[i]};color:#000;">${v.toFixed(2)}</div></div>
+    </div>`).join('');
+}
+
+renderNWA();
+</script>
+</body>
+</html>

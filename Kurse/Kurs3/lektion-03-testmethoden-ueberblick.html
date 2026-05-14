@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Testmethoden: Black-Box, White-Box, Greybox</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+code{background:#f0f0f0;padding:1px 6px;border-radius:3px;font-size:.88em;font-family:monospace;}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Box-Visualisierung */
+.box-vergleich{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65rem;margin:.5rem 0;}
+.box-card{border-radius:6px;padding:1rem;text-align:center;}
+.box-card.black{background:#111;border:2px solid #555;}
+.box-card.grey{background:#1a1a2a;border:2px solid #4f8ef7;}
+.box-card.white{background:#1a2a1a;border:2px solid #27ae60;}
+.box-icon{font-size:2rem;margin-bottom:.5rem;}
+.box-name{font-size:.88rem;font-weight:700;margin-bottom:.4rem;}
+.black .box-name{color:#ccc;}
+.grey .box-name{color:#8ab4d4;}
+.white .box-name{color:#80d080;}
+.box-txt{font-size:.8rem;color:#bbb;line-height:1.6;}
+
+/* Äquivalenzklassen-Tabelle */
+.aeq-table{width:100%;border-collapse:collapse;font-size:.86rem;}
+.aeq-table th{background:#252525;color:var(--gelb);padding:.4rem .7rem;border:1px solid #333;}
+.aeq-table td{padding:.4rem .7rem;border:1px solid #2a2a2a;color:#ccc;}
+.aeq-table tr:nth-child(even) td{background:#1e1e1e;}
+.gueltig{color:#80d080;}
+.ungueltig{color:#f08080;}
+
+/* Überdeckungs-Tabs */
+.ub-btns{display:flex;gap:.4rem;margin-bottom:.75rem;flex-wrap:wrap;}
+.ub-btn{background:#252525;border:2px solid #333;border-radius:4px;color:#aaa;font-size:.8rem;font-weight:700;padding:.35rem .8rem;cursor:pointer;transition:.15s;}
+.ub-btn:hover,.ub-btn.ak{border-color:var(--gelb);color:var(--gelb);}
+.ub-display{background:#111;border-left:3px solid var(--gelb);padding:1rem 1.1rem;border-radius:0 5px 5px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Die drei Test-Perspektiven</h2>
+
+<p>Beim Testen kann man eine Software aus verschiedenen Perspektiven betrachten: Man kann ausschließlich beobachten, was hineingeht und herauskommt (Black-Box), man kann den Quellcode vollständig kennen und gezielt testen (White-Box), oder man kann beides kombinieren (Grey-Box).</p>
+
+<div class="sim">
+  <div class="sim-lbl">Black-Box vs. Grey-Box vs. White-Box</div>
+  <div class="box-vergleich">
+    <div class="box-card black">
+      <div class="box-icon">⬛</div>
+      <div class="box-name">Black-Box-Test</div>
+      <div class="box-txt">Keine Kenntnis der internen Struktur. Nur Eingaben und erwartete Ausgaben sind bekannt. Testet Funktionalität aus Nutzersicht.</div>
+    </div>
+    <div class="box-card grey">
+      <div class="box-icon">🔲</div>
+      <div class="box-name">Grey-Box-Test</div>
+      <div class="box-txt">Teilkenntnis der internen Struktur. Typisch bei Integrationstests: API-Struktur bekannt, Implementierung nicht.</div>
+    </div>
+    <div class="box-card white">
+      <div class="box-icon">⬜</div>
+      <div class="box-name">White-Box-Test</div>
+      <div class="box-txt">Vollständige Kenntnis des Quellcodes. Tests werden anhand der internen Logik und Pfade entworfen. Auch: Glass-Box oder Clear-Box.</div>
+    </div>
+  </div>
+  <div class="sim-note">In der Praxis werden beide Methoden kombiniert: Black-Box für Systemtests und Abnahmetests (aus Kundensicht), White-Box für Unit-Tests (aus Entwicklersicht).</div>
+</div>
+
+<h2>2) Black-Box-Test: Äquivalenzklassenanalyse</h2>
+
+<p>Da man nicht jeden möglichen Eingabewert testen kann, gruppiert man Eingaben in <strong>Äquivalenzklassen</strong>: Gruppen von Werten, bei denen man davon ausgeht, dass sie sich im Programm gleich verhalten. Aus jeder Klasse reicht dann ein Repräsentant als Testfall.</p>
+
+<p>Es gibt immer mindestens zwei Arten von Klassen: <strong>gültige Äquivalenzklassen</strong> (Eingaben, die das System akzeptieren soll) und <strong>ungültige Äquivalenzklassen</strong> (Eingaben, die abgelehnt werden sollen).</p>
+
+<div class="sim">
+  <div class="sim-lbl">Beispiel: Eingabefeld „Alter" (Wertebereich 0–120)</div>
+  <table class="aeq-table">
+    <thead><tr><th>Klasse</th><th>Typ</th><th>Wertebereich</th><th>Repräsentant</th><th>Erwartetes Ergebnis</th></tr></thead>
+    <tbody>
+      <tr><td>ÄK1</td><td class="gueltig">Gültig</td><td>0 bis 120</td><td>25</td><td class="gueltig">Akzeptiert</td></tr>
+      <tr><td>ÄK2</td><td class="ungueltig">Ungültig</td><td>Negative Zahlen (&lt; 0)</td><td>−5</td><td class="ungueltig">Fehlermeldung</td></tr>
+      <tr><td>ÄK3</td><td class="ungueltig">Ungültig</td><td>Zu groß (&gt; 120)</td><td>150</td><td class="ungueltig">Fehlermeldung</td></tr>
+      <tr><td>ÄK4</td><td class="ungueltig">Ungültig</td><td>Kein numerischer Wert</td><td>"abc"</td><td class="ungueltig">Fehlermeldung</td></tr>
+    </tbody>
+  </table>
+  <div class="sim-note">Statt hunderte Werte zu testen, reichen 4 Testfälle. ÄK1 repräsentiert alle gültigen Alterswerte – ob 1, 50 oder 119: das Verhalten ist das gleiche. Wichtig: Ungültige Klassen immer einzeln testen.</div>
+</div>
+
+<h2>3) Black-Box-Test: Grenzwertanalyse</h2>
+
+<p>Die Grenzwertanalyse ergänzt die Äquivalenzklassenanalyse. Erfahrung zeigt: Fehler entstehen besonders häufig an den <strong>Grenzen</strong> von Wertebereichen – durch off-by-one-Fehler (< statt <=, Array-Index etc.). Daher testet man gezielt die Grenzwerte und die direkt angrenzenden Werte.</p>
+
+<p>Für den Bereich 0–120:</p>
+<ul>
+  <li>Untere Grenze: −1 (ungültig), <strong>0</strong> (gültig, Grenze), <strong>1</strong> (gültig)</li>
+  <li>Obere Grenze: <strong>119</strong> (gültig), <strong>120</strong> (gültig, Grenze), <strong>121</strong> (ungültig)</li>
+</ul>
+
+<h2>4) White-Box-Test: Überdeckungsmaße</h2>
+
+<p>Bei White-Box-Tests entscheidet das <strong>Überdeckungsmaß</strong>, welche Teile des Codes durch Tests ausgeführt werden müssen. Wichtig für die IHK-Prüfung:</p>
+
+<div class="sim">
+  <div class="sim-lbl">Überdeckungsgrade – von einfach bis komplex</div>
+  <div class="ub-btns">
+    <button class="ub-btn ak" onclick="zeigUb('anw',this)">Anweisungsüberdeckung</button>
+    <button class="ub-btn" onclick="zeigUb('zweig',this)">Zweigüberdeckung</button>
+    <button class="ub-btn" onclick="zeigUb('pfad',this)">Pfadüberdeckung</button>
+  </div>
+  <div class="ub-display" id="ub-display"></div>
+  <div class="sim-note">In der Praxis ist Zweigüberdeckung der am häufigsten geforderte Standard (z.B. in medizinischer Software). 100 % Pfadüberdeckung ist bei komplexem Code kaum erreichbar.</div>
+</div>
+
+<h2>5) Vergleich: Black-Box vs. White-Box</h2>
+
+<table>
+  <thead><tr><th>Kriterium</th><th>Black-Box</th><th>White-Box</th></tr></thead>
+  <tbody>
+    <tr><td>Wissen über Interna</td><td>Nicht nötig</td><td>Vollständig (Quellcode)</td></tr>
+    <tr><td>Perspektive</td><td>Nutzer / Auftraggeber</td><td>Entwickler</td></tr>
+    <tr><td>Was wird getestet?</td><td>Funktionalität, Anforderungserfüllung</td><td>Code-Logik, Pfade, Zweige</td></tr>
+    <tr><td>Testdesign-Basis</td><td>Spezifikation, Anforderungen</td><td>Quellcode, Kontrollfluss</td></tr>
+    <tr><td>Findet</td><td>Fehlende Funktionen, falsche Ausgaben</td><td>Tote Code-Pfade, logische Fehler im Code</td></tr>
+    <tr><td>Findet nicht</td><td>Fehler in nicht-spezifizierten Pfaden</td><td>Fehlende Funktionen die nie kodiert wurden</td></tr>
+    <tr><td>Typische Teststufe</td><td>System-, Abnahmetest</td><td>Unit-Test, Integrationstest</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Black-Box-Tests prüfen das Verhalten eines Systems ohne Kenntnis der internen Implementierung – aus Nutzerperspektive. Wichtigste Techniken: Äquivalenzklassenanalyse (Eingaben in Gruppen mit gleichem Verhalten einteilen) und Grenzwertanalyse (Grenzen und angrenzende Werte testen, da dort Fehler häufig sind). White-Box-Tests nutzen Quellcode-Kenntnis und prüfen anhand von Überdeckungsmaßen: Anweisungsüberdeckung (jede Anweisung mindestens einmal), Zweigüberdeckung (jeder Zweig einer Bedingung) und Pfadüberdeckung (alle möglichen Ausführungspfade). Grey-Box kombiniert beide Ansätze.</p>
+
+</div>
+<script>
+const ub={
+  anw:{
+    t:'Anweisungsüberdeckung (C0)',
+    tx:'Jede ausführbare Anweisung im Code wird durch mindestens einen Testfall ausgeführt. Das ist das schwächste Überdeckungsmaß – es stellt nicht sicher, dass alle Zweige einer if-Bedingung getestet wurden.',
+    bsp:'if (x > 0) { doA(); } else { doB(); } → Testfall x=5 deckt nur doA() ab. Anweisungsüberdeckung = 50 %. Für 100 %: auch x=−1 testen.',
+    proz:'Einfach zu erreichen. Minimalanforderung vieler Teststandards.'
+  },
+  zweig:{
+    t:'Zweigüberdeckung (C1)',
+    tx:'Jeder mögliche Zweig einer Bedingung wird mindestens einmal ausgeführt. Bei einer if-else-Bedingung: sowohl der true-Zweig als auch der false-Zweig müssen getestet werden. Stärker als Anweisungsüberdeckung.',
+    bsp:'if (x > 0) { doA(); } else { doB(); } → Zwei Testfälle: x=5 (→ doA) und x=−1 (→ doB). Beide Zweige abgedeckt.',
+    proz:'Standard in vielen sicherheitskritischen Bereichen (Medizin, Automotive). Gutes Gleichgewicht zwischen Aufwand und Wirksamkeit.'
+  },
+  pfad:{
+    t:'Pfadüberdeckung (C2)',
+    tx:'Alle möglichen Ausführungspfade durch den Code werden getestet. Bei verschachtelten Bedingungen wächst die Anzahl der Pfade exponentiell. Vollständige Pfadüberdeckung ist in komplexem Code kaum erreichbar.',
+    bsp:'Zwei aufeinanderfolgende if-Bedingungen: 4 Pfade (TT, TF, FT, FF). Bei 10 verschachtelten Bedingungen: 1.024 Pfade.',
+    proz:'Theoretisch vollständig, praktisch oft unrealistisch. Nur für sehr kritische, einfache Codeabschnitte vollständig erreichbar.'
+  }
+};
+function zeigUb(id,btn){
+  document.querySelectorAll('.ub-btn').forEach(b=>b.classList.remove('ak'));btn.classList.add('ak');
+  const u=ub[id];
+  document.getElementById('ub-display').innerHTML=
+    '<div style="font-size:.9rem;font-weight:700;color:#eee;margin-bottom:.5rem;">'+u.t+'</div>'+
+    '<div style="font-size:.86rem;color:#bbb;margin-bottom:.5rem;line-height:1.65;">'+u.tx+'</div>'+
+    '<div style="font-size:.82rem;background:#252525;padding:.65rem .85rem;border-radius:4px;font-family:monospace;color:#ccc;margin-bottom:.4rem;">Beispiel: '+u.bsp+'</div>'+
+    '<div style="font-size:.8rem;color:var(--gelb);font-style:italic;">'+u.proz+'</div>';
+}
+zeigUb('anw',document.querySelector('.ub-btn'));
+</script>
+</body>
+</html>

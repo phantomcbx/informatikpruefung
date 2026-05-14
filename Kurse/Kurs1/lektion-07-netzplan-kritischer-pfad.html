@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Netzplan & Kritischer Pfad</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+h3{font-size:1.05rem;font-weight:700;margin:1.8rem 0 .4rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+code{background:#f0f0f0;padding:1px 6px;border-radius:3px;font-size:.88em;font-family:monospace;}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Vorgangsknoten */
+.vk-wrap{display:flex;justify-content:center;margin:1rem 0;}
+.vk{border:2px solid var(--gelb);border-radius:5px;background:#252525;font-size:.8rem;width:130px;display:inline-block;}
+.vk.krit{border-color:#c0392b;}
+.vk-name{background:#2a2200;padding:.3rem .5rem;text-align:center;font-weight:700;color:var(--gelb);font-size:.82rem;border-bottom:1px solid #3a3a3a;}
+.vk-name.krit{background:#2a0d0d;color:#f08080;}
+.vk-row{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid #333;}
+.vk-row:last-child{border-bottom:none;}
+.vk-cell{padding:.25rem .3rem;text-align:center;font-family:monospace;font-size:.78rem;}
+.vk-cell.faz{color:#80d080;}
+.vk-cell.fez{color:#f08080;}
+.vk-cell.saz{color:#80d080;}
+.vk-cell.sez{color:#f08080;}
+.vk-cell.gp{color:var(--gelb);font-weight:700;}
+.vk-cell.d{color:#eee;}
+.vk-label{padding:.15rem .3rem;text-align:center;font-size:.65rem;color:#666;border-top:1px solid #2a2a2a;}
+.vk-labels{display:grid;grid-template-columns:1fr 1fr 1fr;}
+
+/* Netzplan SVG */
+.netz-wrap{overflow-x:auto;margin:.75rem 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was ist ein Netzplan?</h2>
+
+<p>Ein <strong>Netzplan</strong> stellt alle Vorgänge eines Projekts, ihre Dauer und ihre <strong>Abhängigkeiten</strong> grafisch dar. Anders als das <a href="https://informatik-pruefung.de/kurse/projektmanagement-methoden/lektionen/gantt-diagramm/">Gantt-Diagramm</a>, das den zeitlichen Ablauf zeigt, macht der Netzplan die logischen Abhängigkeiten sichtbar und erlaubt die Berechnung des <strong>kritischen Pfades</strong>.</p>
+
+<p>Das verbreitete Format in Deutschland ist der <strong>Vorgangsknotenplan (VKN)</strong> nach DIN 69900. Jeder Vorgang ist ein Rechteck (Knoten), Pfeile zeigen die Reihenfolge.</p>
+
+<h2>2) Der Vorgangsknoten – Aufbau</h2>
+
+<p>Jeder Knoten enthält sechs Felder. Das folgende Beispiel zeigt einen unkritischen Vorgang (Puffer vorhanden) und einen kritischen (Puffer = 0):</p>
+
+<div class="sim">
+  <div class="sim-lbl">Vorgangsknoten – Erklärung aller Felder</div>
+  <div style="display:flex;gap:2.5rem;flex-wrap:wrap;align-items:flex-start;justify-content:center;">
+
+    <div>
+      <div style="text-align:center;font-size:.75rem;color:#888;margin-bottom:.4rem;">Unkritischer Vorgang (GP > 0)</div>
+      <div class="vk">
+        <div class="vk-name">Konfiguration</div>
+        <div class="vk-row">
+          <div class="vk-cell faz">3</div>
+          <div class="vk-cell d">4</div>
+          <div class="vk-cell fez">7</div>
+        </div>
+        <div class="vk-row">
+          <div class="vk-cell saz">6</div>
+          <div class="vk-cell gp">3</div>
+          <div class="vk-cell sez">10</div>
+        </div>
+        <div class="vk-labels">
+          <div class="vk-label">FAZ</div>
+          <div class="vk-label">GP</div>
+          <div class="vk-label">SEZ</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div style="text-align:center;font-size:.75rem;color:#f08080;margin-bottom:.4rem;">Kritischer Vorgang (GP = 0)</div>
+      <div class="vk krit">
+        <div class="vk-name krit">HW bestellen</div>
+        <div class="vk-row">
+          <div class="vk-cell faz">3</div>
+          <div class="vk-cell d">7</div>
+          <div class="vk-cell fez">10</div>
+        </div>
+        <div class="vk-row">
+          <div class="vk-cell saz">3</div>
+          <div class="vk-cell gp" style="color:#f08080;">0</div>
+          <div class="vk-cell sez">10</div>
+        </div>
+        <div class="vk-labels">
+          <div class="vk-label">FAZ</div>
+          <div class="vk-label">GP</div>
+          <div class="vk-label">SEZ</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:.82rem;color:#bbb;max-width:200px;line-height:1.7;">
+      <p style="margin-bottom:.4rem;"><span style="color:#80d080;font-weight:700;">FAZ</span> Frühester Anfangszeitpunkt</p>
+      <p style="margin-bottom:.4rem;"><span style="color:#eee;font-weight:700;">D</span> Dauer</p>
+      <p style="margin-bottom:.4rem;"><span style="color:#f08080;font-weight:700;">FEZ</span> = FAZ + D</p>
+      <p style="margin-bottom:.4rem;"><span style="color:#80d080;font-weight:700;">SAZ</span> Spätester Anfangszeitpunkt</p>
+      <p style="margin-bottom:.4rem;"><span style="color:var(--gelb);font-weight:700;">GP</span> Gesamtpuffer = SAZ − FAZ</p>
+      <p><span style="color:#f08080;font-weight:700;">SEZ</span> Spätester Endzeitpunkt</p>
+    </div>
+  </div>
+  <div class="sim-note">Kritische Vorgänge haben GP = 0: Sie können nicht verzögert werden, ohne das Projektende zu verschieben. Unkritische Vorgänge haben einen Puffer – hier: 3 Tage.</div>
+</div>
+
+<h2>3) Vorwärts- und Rückwärtsrechnung</h2>
+
+<table>
+  <thead><tr><th>Durchlauf</th><th>Richtung</th><th>Formeln</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Vorwärtsrechnung</strong></td>
+      <td>Links → rechts</td>
+      <td>FEZ = FAZ + D<br>FAZ Folgevorg. = <strong>Maximum</strong> aller FEZ der Vorgänger</td>
+    </tr>
+    <tr>
+      <td><strong>Rückwärtsrechnung</strong></td>
+      <td>Rechts → links</td>
+      <td>SAZ = SEZ − D<br>SEZ Vorgänger = <strong>Minimum</strong> aller SAZ der Nachfolger</td>
+    </tr>
+    <tr>
+      <td><strong>Puffer</strong></td>
+      <td>—</td>
+      <td>GP = SAZ − FAZ = SEZ − FEZ<br>Kritischer Pfad: alle Vorgänge mit GP = 0</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>4) Vollständiges Beispiel: Server-Migration</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Netzplan – Server-Migration (5 Vorgänge)</div>
+  <div class="netz-wrap">
+    <svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:500px;">
+      <defs>
+        <marker id="ar" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0,8 3,0 6" fill="#f5a800"/>
+        </marker>
+        <marker id="ar-r" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0,8 3,0 6" fill="#c0392b"/>
+        </marker>
+      </defs>
+
+      <!-- A: Anforderungen (kritisch) -->
+      <g transform="translate(20,110)">
+        <rect width="110" height="58" rx="4" fill="#252525" stroke="#c0392b" stroke-width="2"/>
+        <text x="55" y="13" text-anchor="middle" fill="#f08080" font-size="9" font-weight="bold">Anforderungen</text>
+        <line x1="0" y1="17" x2="110" y2="17" stroke="#333"/>
+        <text x="18" y="29" text-anchor="middle" fill="#80d080" font-size="9">0</text>
+        <text x="55" y="29" text-anchor="middle" fill="#eee" font-size="9">3</text>
+        <text x="92" y="29" text-anchor="middle" fill="#f08080" font-size="9">3</text>
+        <line x1="0" y1="33" x2="110" y2="33" stroke="#333"/>
+        <text x="18" y="46" text-anchor="middle" fill="#80d080" font-size="9">0</text>
+        <text x="55" y="46" text-anchor="middle" fill="#f5a800" font-size="9" font-weight="bold">0</text>
+        <text x="92" y="46" text-anchor="middle" fill="#f08080" font-size="9">3</text>
+        <text x="18" y="57" text-anchor="middle" fill="#666" font-size="7">FAZ</text>
+        <text x="55" y="57" text-anchor="middle" fill="#666" font-size="7">GP</text>
+        <text x="92" y="57" text-anchor="middle" fill="#666" font-size="7">SEZ</text>
+      </g>
+
+      <!-- B: HW bestellen (kritisch) -->
+      <g transform="translate(205,50)">
+        <rect width="110" height="58" rx="4" fill="#252525" stroke="#c0392b" stroke-width="2"/>
+        <text x="55" y="13" text-anchor="middle" fill="#f08080" font-size="9" font-weight="bold">HW bestellen</text>
+        <line x1="0" y1="17" x2="110" y2="17" stroke="#333"/>
+        <text x="18" y="29" text-anchor="middle" fill="#80d080" font-size="9">3</text>
+        <text x="55" y="29" text-anchor="middle" fill="#eee" font-size="9">7</text>
+        <text x="92" y="29" text-anchor="middle" fill="#f08080" font-size="9">10</text>
+        <line x1="0" y1="33" x2="110" y2="33" stroke="#333"/>
+        <text x="18" y="46" text-anchor="middle" fill="#80d080" font-size="9">3</text>
+        <text x="55" y="46" text-anchor="middle" fill="#f5a800" font-size="9" font-weight="bold">0</text>
+        <text x="92" y="46" text-anchor="middle" fill="#f08080" font-size="9">10</text>
+        <text x="18" y="57" text-anchor="middle" fill="#666" font-size="7">FAZ</text>
+        <text x="55" y="57" text-anchor="middle" fill="#666" font-size="7">GP</text>
+        <text x="92" y="57" text-anchor="middle" fill="#666" font-size="7">SEZ</text>
+      </g>
+
+      <!-- C: Konfiguration (Puffer) -->
+      <g transform="translate(205,180)">
+        <rect width="110" height="58" rx="4" fill="#252525" stroke="#444" stroke-width="2"/>
+        <text x="55" y="13" text-anchor="middle" fill="#ccc" font-size="9" font-weight="bold">Konfiguration</text>
+        <line x1="0" y1="17" x2="110" y2="17" stroke="#333"/>
+        <text x="18" y="29" text-anchor="middle" fill="#80d080" font-size="9">3</text>
+        <text x="55" y="29" text-anchor="middle" fill="#eee" font-size="9">4</text>
+        <text x="92" y="29" text-anchor="middle" fill="#f08080" font-size="9">7</text>
+        <line x1="0" y1="33" x2="110" y2="33" stroke="#333"/>
+        <text x="18" y="46" text-anchor="middle" fill="#80d080" font-size="9">6</text>
+        <text x="55" y="46" text-anchor="middle" fill="#f5a800" font-size="9" font-weight="bold">3</text>
+        <text x="92" y="46" text-anchor="middle" fill="#f08080" font-size="9">10</text>
+        <text x="18" y="57" text-anchor="middle" fill="#666" font-size="7">FAZ</text>
+        <text x="55" y="57" text-anchor="middle" fill="#666" font-size="7">GP</text>
+        <text x="92" y="57" text-anchor="middle" fill="#666" font-size="7">SEZ</text>
+      </g>
+
+      <!-- D: Installation (kritisch) -->
+      <g transform="translate(390,110)">
+        <rect width="110" height="58" rx="4" fill="#252525" stroke="#c0392b" stroke-width="2"/>
+        <text x="55" y="13" text-anchor="middle" fill="#f08080" font-size="9" font-weight="bold">Installation</text>
+        <line x1="0" y1="17" x2="110" y2="17" stroke="#333"/>
+        <text x="18" y="29" text-anchor="middle" fill="#80d080" font-size="9">10</text>
+        <text x="55" y="29" text-anchor="middle" fill="#eee" font-size="9">2</text>
+        <text x="92" y="29" text-anchor="middle" fill="#f08080" font-size="9">12</text>
+        <line x1="0" y1="33" x2="110" y2="33" stroke="#333"/>
+        <text x="18" y="46" text-anchor="middle" fill="#80d080" font-size="9">10</text>
+        <text x="55" y="46" text-anchor="middle" fill="#f5a800" font-size="9" font-weight="bold">0</text>
+        <text x="92" y="46" text-anchor="middle" fill="#f08080" font-size="9">12</text>
+        <text x="18" y="57" text-anchor="middle" fill="#666" font-size="7">FAZ</text>
+        <text x="55" y="57" text-anchor="middle" fill="#666" font-size="7">GP</text>
+        <text x="92" y="57" text-anchor="middle" fill="#666" font-size="7">SEZ</text>
+      </g>
+
+      <!-- E: Abnahme (kritisch) -->
+      <g transform="translate(570,110)">
+        <rect width="110" height="58" rx="4" fill="#252525" stroke="#c0392b" stroke-width="2"/>
+        <text x="55" y="13" text-anchor="middle" fill="#f08080" font-size="9" font-weight="bold">Abnahme</text>
+        <line x1="0" y1="17" x2="110" y2="17" stroke="#333"/>
+        <text x="18" y="29" text-anchor="middle" fill="#80d080" font-size="9">12</text>
+        <text x="55" y="29" text-anchor="middle" fill="#eee" font-size="9">3</text>
+        <text x="92" y="29" text-anchor="middle" fill="#f08080" font-size="9">15</text>
+        <line x1="0" y1="33" x2="110" y2="33" stroke="#333"/>
+        <text x="18" y="46" text-anchor="middle" fill="#80d080" font-size="9">12</text>
+        <text x="55" y="46" text-anchor="middle" fill="#f5a800" font-size="9" font-weight="bold">0</text>
+        <text x="92" y="46" text-anchor="middle" fill="#f08080" font-size="9">15</text>
+        <text x="18" y="57" text-anchor="middle" fill="#666" font-size="7">FAZ</text>
+        <text x="55" y="57" text-anchor="middle" fill="#666" font-size="7">GP</text>
+        <text x="92" y="57" text-anchor="middle" fill="#666" font-size="7">SEZ</text>
+      </g>
+
+      <!-- Pfeile kritischer Pfad -->
+      <line x1="130" y1="139" x2="205" y2="95"  stroke="#c0392b" stroke-width="2" marker-end="url(#ar-r)"/>
+      <line x1="315" y1="79"  x2="390" y2="139" stroke="#c0392b" stroke-width="2" marker-end="url(#ar-r)"/>
+      <line x1="500" y1="139" x2="570" y2="139" stroke="#c0392b" stroke-width="2" marker-end="url(#ar-r)"/>
+
+      <!-- Pfeil Puffer-Pfad (gestrichelt) -->
+      <line x1="130" y1="151" x2="205" y2="195" stroke="#f5a800" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ar)"/>
+      <line x1="315" y1="209" x2="390" y2="151" stroke="#f5a800" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ar)"/>
+
+      <!-- Legende -->
+      <rect x="20" y="260" width="14" height="3" fill="#c0392b" rx="1"/>
+      <text x="38" y="265" fill="#f08080" font-size="9">Kritischer Pfad (GP = 0)</text>
+      <rect x="210" y="260" width="14" height="3" fill="#f5a800" rx="1" opacity=".7"/>
+      <text x="228" y="265" fill="#999" font-size="9">Mit Puffer (GP = 3 Tage)</text>
+    </svg>
+  </div>
+  <div class="sim-note">Kritischer Pfad: A → B → D → E = 15 Tage Gesamtdauer. Vorgang C (Konfiguration) hat 3 Tage Puffer – er kann sich um 3 Tage verschieben, ohne das Projektende zu beeinflussen.</div>
+</div>
+
+<h2>5) Was der kritische Pfad bedeutet</h2>
+
+<p>Der kritische Pfad bestimmt die <strong>minimale Projektdauer</strong>. Jede Verzögerung eines Vorgangs auf dem kritischen Pfad verschiebt das gesamte Projektende um genau diese Zeit. Deshalb:</p>
+
+<ul>
+  <li>Der Projektleiter überwacht kritische Vorgänge besonders eng</li>
+  <li>Ressourcen werden bevorzugt für kritische Vorgänge bereitgestellt</li>
+  <li>Durch Verzögerungen kann sich der kritische Pfad verschieben – ein bisher unkritischer Vorgang kann kritisch werden</li>
+  <li>Wenn der Termin verkürzt werden soll: nur durch Verkürzung eines Vorgangs auf dem kritischen Pfad möglich (mehr Personal → <em>Crashing</em>, parallele Ausführung → <em>Fast Tracking</em>)</li>
+</ul>
+
+<h2>Zusammenfassung</h2>
+
+<p>Der Netzplan stellt Vorgänge als Knoten und Abhängigkeiten als Pfeile dar. Jeder Knoten enthält FAZ, FEZ, Dauer, SAZ, SEZ und Gesamtpuffer. Die Vorwärtsrechnung berechnet die frühesten Zeitpunkte (FAZ/FEZ), die Rückwärtsrechnung die spätesten (SAZ/SEZ). Der kritische Pfad verbindet alle Vorgänge mit GP = 0 – er bestimmt die Mindestprojektdauer. Verzögerungen auf dem kritischen Pfad verschieben das Projektende direkt. Unkritische Vorgänge haben Puffer und geben dem Projektleiter Flexibilität.</p>
+
+</div>
+</body>
+</html>

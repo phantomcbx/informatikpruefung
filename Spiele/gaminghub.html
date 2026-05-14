@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Adventure Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+#gw{display:flex;gap:0;border-radius:14px;overflow:hidden;border:1px solid #1e1e2e;font-family:'Nunito Sans',system-ui,sans-serif;background:#0a0a0f url('https://informatik-pruefung.de/wp-content/uploads/2026/05/hub-back.png') center/cover no-repeat;height:680px;position:relative}
+#gh{flex:1;height:100%;position:relative;cursor:grab;user-select:none;min-width:0}
+#gh:active{cursor:grabbing}
+#ghcv{position:absolute;inset:0;width:100%;height:100%}
+.hu{position:absolute;pointer-events:none;z-index:20}
+.hu *{pointer-events:all}
+.ht{top:0;left:0;right:0;padding:11px 15px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(10,10,15,.97) 0%,transparent 100%)}
+.htl{font-size:11px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:#f9b000;display:flex;align-items:center;gap:7px}
+.htld{width:5px;height:5px;border-radius:50%;background:#f9b000;animation:blink 2s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.hts{display:flex;gap:18px;align-items:center}
+.hsv{font-size:16px;font-weight:900;color:#f9b000;line-height:1}
+.hsl{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#2a2a3a;margin-top:2px}
+.xb{width:100px;height:3px;background:#181828;border-radius:99px;overflow:hidden;margin-top:3px}
+.xf{height:100%;background:linear-gradient(90deg,#f9b000,#ffd04d);border-radius:99px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.hc{top:50%;right:13px;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px}
+.hb{width:31px;height:31px;border-radius:7px;background:rgba(18,18,26,.95);border:1px solid #1e1e2e;color:#6a6580;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;font-family:inherit}
+.hb:hover{background:#1e1e2e;color:#f9b000;border-color:#2e2e3e}
+.tt{bottom:14px;left:50%;transform:translateX(-50%);background:rgba(9,9,17,.97);border:1px solid #252535;border-radius:12px;padding:11px 15px;min-width:230px;max-width:290px;opacity:0;transition:opacity .18s;pointer-events:none}
+.tt.on{opacity:1}
+.tth{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.tti{width:44px;height:44px;border-radius:8px;flex-shrink:0;overflow:hidden}
+.ttn{font-size:12px;font-weight:900;color:#e4dfd0;line-height:1.2}
+.tts{font-size:10px;color:#3a3555;margin-top:2px}
+.ttb{font-size:11px;color:#5a5575;line-height:1.55;border-top:1px solid #1e1e2e;padding-top:7px}
+.ttg{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.ttg span{font-size:9px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:99px;border:1px solid}
+.ttc{margin-top:8px;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.hbot{bottom:0;left:0;right:0;padding:9px 15px 11px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(0deg,rgba(10,10,15,.98) 0%,transparent 100%)}
+.leg{display:flex;gap:12px}
+.lg{display:flex;align-items:center;gap:5px;font-size:9px;color:#2e2e3e;font-weight:700;letter-spacing:.04em}
+.lgd{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.hnt{font-size:9px;color:#1e1e2e;font-weight:600;letter-spacing:.04em}
+.zoom-hint{top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(249,176,0,.12);border:1px solid rgba(249,176,0,.3);border-radius:8px;padding:5px 10px;font-size:10px;font-weight:900;color:#f9b000;letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+.zoom-hint.show{opacity:1}
+
+/* DASHBOARD */
+#dash{width:230px;flex-shrink:0;background:transparent;border-right:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;overflow-y:auto;padding:0;position:relative}
+#dash::before{content:'';position:absolute;inset:0;min-height:100%;background:rgba(6,6,12,0.32);pointer-events:none;z-index:0}
+#dash>*{position:relative;z-index:1}
+#dash::-webkit-scrollbar{width:3px}
+#dash::-webkit-scrollbar-thumb{background:#1e1e2e;border-radius:2px}
+.dash-banner{width:100%;flex-shrink:0;overflow:hidden;position:relative;border-bottom:none}
+.dash-banner img{width:100%;height:auto;display:block;object-fit:cover}
+/* Rank */
+.dash-rank{padding:12px 14px 10px;border-bottom:none;background:transparent;display:flex;align-items:center;gap:10px}
+.dash-rank-img{width:50px;height:50px;flex-shrink:0;object-fit:contain}
+.dash-rank-info{flex:1;min-width:0}
+.dash-rank-label{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6a6580;margin-bottom:2px}
+.dash-rank-name{font-size:13px;font-weight:900;line-height:1.1}
+.dash-rank-next{font-size:9px;color:#5a5575;margin-top:3px}
+.dash-rank-bar{height:2px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:5px}
+.dash-rank-fill{height:100%;border-radius:99px;transition:width .9s ease}
+/* Points */
+.dash-pts{padding:9px 14px;border-bottom:none;background:transparent;display:flex;align-items:center}
+.dash-pts-label{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6a6580}
+.dash-pts-val{font-size:18px;font-weight:900;color:#f9b000;line-height:1;font-variant-numeric:tabular-nums;margin-left:auto}
+/* Overall */
+.dash-prog{padding:9px 14px;border-bottom:none;background:transparent}
+.dash-prog-label{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6a6580;margin-bottom:5px;display:flex;justify-content:space-between}
+.dash-prog-bar{height:2px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.dash-prog-fill{height:100%;background:linear-gradient(90deg,#f9b000,#ffd04d);border-radius:99px;transition:width .8s ease}
+/* Lernpfad btn */
+.dash-lp-btn{margin:8px 14px 0;padding:7px 10px;background:rgba(249,176,0,.12);border:1px solid rgba(249,176,0,.28);border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .15s}
+.dash-lp-btn:hover{background:rgba(249,176,0,.20);border-color:rgba(249,176,0,.45)}
+.dash-lp-text{font-size:10px;font-weight:900;color:#e0a800;letter-spacing:.04em}
+.dash-lp-sub{font-size:9px;color:#8a7a30;margin-top:1px}
+/* Categories */
+.dash-cat{padding:9px 14px;border-bottom:none;background:transparent}
+.dash-cat-head{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.dash-cat-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.dash-cat-name{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.dash-cat-prog{margin-left:auto;font-size:9px;font-weight:700;color:#6a6580}
+.dash-cat-bar{height:2px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-bottom:6px}
+.dash-cat-bar-fill{height:100%;border-radius:99px;transition:width .8s ease}
+.dash-quest-row{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:6px;cursor:pointer;transition:background .15s,border-color .15s;border:1px solid transparent}
+.dash-quest-row:hover{background:rgba(249,176,0,.08);border-color:rgba(249,176,0,.18)}
+.dash-quest-row.active-focus{background:rgba(249,176,0,.12);border-color:rgba(249,176,0,.35)}
+.dash-quest-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-left:2px}
+.dash-quest-dot.done{background:#1D9E75;box-shadow:0 0 4px rgba(29,158,117,.5)}
+.dash-quest-dot.open{background:#f9b000;box-shadow:0 0 4px rgba(249,176,0,.4)}
+.dash-quest-dot.locked{background:#1e1e2e}
+.dash-quest-dot.coming{background:#141420;border:1px dashed #252535}
+.dash-quest-name{font-size:10px;font-weight:700;color:#7a7595;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.dash-quest-row.done-q .dash-quest-name{color:#3a9a65}
+.dash-quest-row.open-q .dash-quest-name{color:#d4a020}
+.dash-quest-row:hover .dash-quest-name{color:#e4dfd0}
+.dash-quest-zoom{font-size:9px;color:#4a4565;flex-shrink:0;opacity:0;transition:opacity .15s}
+.dash-quest-row:not(.locked-q):not(.coming-q):hover .dash-quest-zoom{opacity:1;color:#f9b000}
+.dash-quest-pts{font-size:9px;font-weight:700;color:#4a4565;flex-shrink:0}
+.dash-quest-pts.done{color:#1D9E75}
+.dash-foot{padding:10px 14px;margin-top:auto;background:transparent}
+.dash-foot-link{display:block;text-align:center;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#3a3555;text-decoration:none;padding:7px;border:1px solid #1e1e2e;border-radius:7px;transition:all .15s}
+.dash-foot-link:hover{color:#f9b000;border-color:#f9b000;background:rgba(249,176,0,.06)}
+
+/* Filter bar */
+.dash-filter{padding:8px 14px 0;background:transparent;display:flex;gap:5px}
+.dash-filter-btn{flex:1;font-size:9px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:5px 4px;border-radius:6px;border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.20);color:#5a5575;cursor:pointer;font-family:inherit;transition:all .15s;text-align:center}
+.dash-filter-btn:hover{border-color:rgba(255,255,255,.18);color:#a0a0b8}
+.dash-filter-btn.active-f{background:rgba(249,176,0,.14);border-color:rgba(249,176,0,.35);color:#f9b000}
+.dash-filter-btn.active-f.f-done{background:rgba(29,158,117,.12);border-color:rgba(29,158,117,.35);color:#1D9E75}
+.dash-filter-btn.active-f.f-coming{background:rgba(80,80,120,.15);border-color:rgba(100,100,180,.3);color:#7a7aaa}
+#tour-overlay{position:absolute;inset:0;z-index:100;pointer-events:none;display:none}
+#tour-overlay.active{pointer-events:all;display:block}
+.tour-backdrop{position:absolute;inset:0;background:rgba(4,4,10,.80);display:none}
+.tour-card{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(10,10,20,.97);border:1px solid #2a2a3e;border-radius:14px;padding:18px 18px 14px;width:260px}
+.tour-step-lbl{font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#3a3555;margin-bottom:6px}
+.tour-title{font-size:14px;font-weight:900;color:#f9b000;margin-bottom:7px;line-height:1.2}
+.tour-body{font-size:11px;color:#5a5575;line-height:1.6;margin-bottom:12px}
+.tour-nav{display:flex;align-items:center;gap:8px}
+.tour-btn{font-size:10px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;padding:6px 14px;border-radius:7px;border:none;cursor:pointer;font-family:inherit;transition:all .15s}
+.tour-skip{background:transparent;color:#2a2a3a;border:1px solid #1e1e2e}
+.tour-skip:hover{color:#5a5575}
+.tour-next{background:#f9b000;color:#0a0a0f}
+.tour-next:hover{background:#ffd04d}
+.tour-dots{display:flex;gap:5px;margin-left:auto}
+.tdot{width:5px;height:5px;border-radius:50%;background:#1e1e2e;transition:background .2s}
+.tdot.on{background:#f9b000}
+
+/* LERNPFAD MODAL */
+#lp-modal{position:absolute;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(4,4,10,.80)}
+#lp-modal.open{display:flex}
+.lp-box{background:rgba(10,10,20,.98);border:1px solid #252535;border-radius:16px;padding:20px 20px 16px;width:320px;max-width:90%}
+.lp-title{font-size:13px;font-weight:900;color:#f9b000;margin-bottom:3px}
+.lp-sub{font-size:10px;color:#3a3555;margin-bottom:14px}
+.lp-options{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.lp-opt{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:9px;border:1px solid #1e1e2e;background:rgba(255,255,255,.02);cursor:pointer;transition:all .15s}
+.lp-opt:hover{border-color:rgba(249,176,0,.3);background:rgba(249,176,0,.05)}
+.lp-opt.selected{border-color:#f9b000;background:rgba(249,176,0,.08)}
+.lp-opt-icon{font-size:20px;flex-shrink:0}
+.lp-opt-name{font-size:11px;font-weight:900;color:#c4bfc0;line-height:1.2}
+.lp-opt-desc{font-size:9px;color:#3a3555;margin-top:2px}
+.lp-result{display:none;margin-bottom:12px}
+.lp-result.show{display:block}
+.lp-result-title{font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#3a3555;margin-bottom:7px}
+.lp-result-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #1a1a28}
+.lp-result-item:last-child{border-bottom:none}
+.lp-result-num{font-size:9px;font-weight:900;color:#f9b000;width:14px;flex-shrink:0}
+.lp-result-name{font-size:10px;font-weight:700;color:#c4bfc0;flex:1}
+.lp-result-cat{font-size:9px;padding:2px 6px;border-radius:99px;border:1px solid;font-weight:700}
+.lp-actions{display:flex;gap:8px}
+.lp-btn{flex:1;font-size:10px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;padding:8px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;transition:all .15s}
+.lp-cancel{background:transparent;color:#3a3555;border:1px solid #1e1e2e}
+.lp-cancel:hover{color:#5a5575}
+.lp-start{background:#f9b000;color:#0a0a0f}
+.lp-start:hover{background:#ffd04d}
+</style>
+</head>
+<body>
+<div id="gw">
+
+  <!-- DASHBOARD -->
+  <div id="dash">
+    <div class="dash-banner">
+      <img src="https://informatik-pruefung.de/wp-content/uploads/2026/05/hub-logo.png" alt="Gaming Hub" crossorigin="anonymous"/>
+    </div>
+
+    <div class="dash-rank">
+      <img class="dash-rank-img" id="dash-rank-img" src="https://informatik-pruefung.de/wp-content/uploads/2026/05/char-level-1.png" alt="Rang" crossorigin="anonymous"/>
+      <div class="dash-rank-info">
+        <div class="dash-rank-label">Rang</div>
+        <div class="dash-rank-name" id="dash-rank-name">Rookie</div>
+        <div class="dash-rank-next" id="dash-rank-next">Nächster: Entdecker</div>
+        <div class="dash-rank-bar"><div class="dash-rank-fill" id="dash-rank-fill" style="width:0%;background:#f9b000"></div></div>
+      </div>
+    </div>
+
+    <div class="dash-pts">
+      <div class="dash-pts-label">Punkte</div>
+      <div class="dash-pts-val" id="dash-pts">–</div>
+    </div>
+
+    <div class="dash-prog">
+      <div class="dash-prog-label"><span>Gesamtfortschritt</span><span id="dash-prog-txt">0/6</span></div>
+      <div class="dash-prog-bar"><div class="dash-prog-fill" id="dash-prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="dash-lp-btn" id="lp-trigger">
+      <img src="https://informatik-pruefung.de/wp-content/uploads/2026/05/lernpfad.png" style="width:28px;height:28px;object-fit:contain;flex-shrink:0" crossorigin="anonymous"/>
+      <div>
+        <div class="dash-lp-text">Lernpfad finden</div>
+        <div class="dash-lp-sub">Welcher Weg passt zu dir?</div>
+      </div>
+    </div>
+
+    <div class="dash-filter">
+      <button class="dash-filter-btn active-f" data-filter="all">Alle</button>
+      <button class="dash-filter-btn f-done" data-filter="open">Verfügbar</button>
+      <button class="dash-filter-btn f-coming" data-filter="coming">Entwicklung</button>
+    </div>
+
+    <div id="dash-cats"></div>
+
+
+  </div>
+
+  <!-- ADVENTURE MAP -->
+  <div id="gh">
+    <canvas id="ghcv"></canvas>
+    <div class="hu ht">
+      <div class="htl"><div class="htld"></div>Adventure Map</div>
+      <div class="hts">
+        <div><div class="hsv" id="ghD">0/6</div><div class="hsl">Quests</div></div>
+        <div><div class="hsl" style="text-align:right;margin-bottom:3px">XP</div><div class="xb"><div class="xf" id="ghX" style="width:0%"></div></div></div>
+      </div>
+    </div>
+    <div class="hu hc">
+      <button class="hb" id="zin">+</button>
+      <button class="hb" id="zout">&#8722;</button>
+      <button class="hb" id="zrst" style="font-size:10px">&#8635;</button>
+    </div>
+    <div class="hu tt" id="ghTT">
+      <div class="tth"><div class="tti" id="ttI"></div><div><div class="ttn" id="ttN"></div><div class="tts" id="ttS"></div></div></div>
+      <div class="ttb" id="ttB"></div>
+      <div class="ttg" id="ttG"></div>
+      <div class="ttc" id="ttC"></div>
+    </div>
+    <div class="hu zoom-hint" id="zoomHint"></div>
+    <div class="hu hbot">
+      <div class="leg">
+        <div class="lg"><div class="lgd" style="background:#f9b000"></div>Verfügbar</div>
+        <div class="lg"><div class="lgd" style="background:#48b06e"></div>Abgeschlossen</div>
+        <div class="lg"><div class="lgd" style="background:#1e1e2e;border:1px solid #333"></div>Gesperrt</div>
+        <div class="lg"><div class="lgd" style="background:#111120;border:1px dashed #252535"></div>Bald</div>
+      </div>
+      <div class="hnt">Scroll = Zoom · Ziehen = Verschieben</div>
+    </div>
+  </div>
+
+  <!-- ONBOARDING TOUR -->
+  <div id="tour-overlay">
+    <div class="tour-backdrop" id="tour-backdrop"></div>
+    <div class="tour-card" id="tour-card">
+      <div class="tour-step-lbl" id="tour-step-lbl">Schritt 1 von 4</div>
+      <div class="tour-title" id="tour-title"></div>
+      <div class="tour-body" id="tour-body"></div>
+      <div class="tour-nav">
+        <button class="tour-btn tour-skip" id="tour-skip">Überspringen</button>
+        <button class="tour-btn tour-next" id="tour-next">Weiter →</button>
+        <div class="tour-dots" id="tour-dots"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LERNPFAD MODAL -->
+  <div id="lp-modal">
+    <div class="lp-box">
+      <div class="lp-title"><img src="https://informatik-pruefung.de/wp-content/uploads/2026/05/lernpfad.png" style="height:22px;vertical-align:middle;margin-right:7px;object-fit:contain" crossorigin="anonymous"/>Lernpfad-Empfehlung</div>
+      <div class="lp-sub">Wähle dein Ziel — wir empfehlen den besten Einstieg.</div>
+      <div class="lp-options">
+        <div class="lp-opt" data-path="netzwerk"><span class="lp-opt-icon">🌐</span><div><div class="lp-opt-name">Netzwerke</div><div class="lp-opt-desc">Topologien, Firewall &amp; Subnetting</div></div></div>
+        <div class="lp-opt" data-path="programmierung"><span class="lp-opt-icon">💻</span><div><div class="lp-opt-name">Programmierung</div><div class="lp-opt-desc">Datenbanken, Git &amp; Entwicklung</div></div></div>
+        <div class="lp-opt" data-path="support"><span class="lp-opt-icon">🎧</span><div><div class="lp-opt-name">IT-Support</div><div class="lp-opt-desc">Ticketing, AD &amp; ITSM</div></div></div>
+        <div class="lp-opt" data-path="security"><span class="lp-opt-icon">🔒</span><div><div class="lp-opt-name">Security</div><div class="lp-opt-desc">Phishing, Firewall &amp; Kryptografie</div></div></div>
+      </div>
+      <div class="lp-result" id="lp-result">
+        <div class="lp-result-title">Empfohlener Lernpfad</div>
+        <div id="lp-result-items"></div>
+      </div>
+      <div class="lp-actions">
+        <button class="lp-btn lp-cancel" id="lp-cancel">Schließen</button>
+        <button class="lp-btn lp-start" id="lp-start" style="display:none">Los geht's →</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+(function(){
+var cv=document.getElementById('ghcv'),ctx=cv.getContext('2d');
+var W,H,DPR=Math.min(window.devicePixelRatio||1,2);
+var sc=0.76,ox=0,oy=0,drag=false,ds={x:0,y:0},vs={x:0,y:0},hov=null,tick=0;
+var focusedNodeId=null;
+var pingNodes={};
+var anim={active:false,startSc:1,endSc:1,startOx:0,endOx:0,startOy:0,endOy:0,t:0,dur:45};
+
+function uid(){var n=document.querySelector('[data-user-id]');return(n&&n.dataset&&n.dataset.userId)||'guest';}
+var UID=uid();
+function isDoneLS(k){var ls=localStorage,u=UID;
+  if(k==='sql') return!!(ls.getItem('sql_done_'+u)||ls.getItem('sqlisland_l1_'+u));
+  if(k==='sql2')return!!(ls.getItem('sql2_done_'+u)||ls.getItem('sqlisland_l2_'+u));
+  if(k==='sql3')return!!(ls.getItem('sql3_done_'+u)||ls.getItem('sqlisland_l3_'+u));
+  if(k==='netz')return!!(ls.getItem('netz_done_'+u));
+  if(k==='fw')  return!!(ls.getItem('fw_done_'+u));
+  if(k==='tt')  return!!(ls.getItem('tt_done_'+u));
+  return false;}
+var DONE={sql:isDoneLS('sql'),sql2:isDoneLS('sql2'),sql3:isDoneLS('sql3'),netz:isDoneLS('netz'),fw:isDoneLS('fw'),tt:isDoneLS('tt')};
+
+var B='https://informatik-pruefung.de/wp-content/uploads/2026/05/';
+var IMAP={'start':B+'gamehub-start.png','hub-db':B+'gaminghub-database.png','sql':B+'sql-island-lvl1.png','sql2':B+'sql-island-lvl2.png','sql3':B+'sql-island-lvl3.png','hub-net':B+'gaminghub-netzwerk.png','netz':B+'gaminghub-netzwerksimulator.png','fw':B+'gaminghub-firewall.png','net-ph':B+'gaminghub-subnet.png','hub-sec':B+'gaminghub-security.png','ph-phish':B+'gaminghub-phishing.png','ph-crypto':B+'gaminghub-cryptovault.png','hub-sup':B+'gaminghub-tickettactician.png','tt':B+'gaminghub-tickettactician.png','ph-ad':B+'gaminghub-activedirectory.png','ph-itsm':B+'gaminghub-itsmpro.png','hub-dev':B+'gaminghub-entwicklung.png','ph-git':B+'gaminghub-gitexplorer.png','ph-osi':B+'gaminghub-isoosi.png'};
+var IC={};
+function loadImg(src){if(IC[src]!==undefined)return;IC[src]=false;var im=new Image();im.crossOrigin='anonymous';im.onload=function(){IC[src]=im;};im.onerror=function(){IC[src]=null;};im.src=src;}
+function preload(){Object.values(IMAP).forEach(loadImg);}
+
+var HC={start:{a:'#f9b000',b:'#7a5500',bg:'#1a1200'},db:{a:'#1D9E75',b:'#0F6E56',bg:'#041209'},net:{a:'#378ADD',b:'#185FA5',bg:'#030c18'},sec:{a:'#D85A30',b:'#993C1D',bg:'#140704'},sup:{a:'#7F77DD',b:'#534AB7',bg:'#0c0b1c'},dev:{a:'#D4537E',b:'#993556',bg:'#140510'}};
+var QI={sql:{desc:'SQL-Grundlagen: SELECT, WHERE, JOIN, GROUP BY',tags:['SQL','Basic']},sql2:{desc:'Fortgeschrittenes SQL: HAVING, LEFT JOIN, CASE WHEN',tags:['SQL','Advanced']},sql3:{desc:'Profi-SQL: CTEs, Window Functions, EXISTS, Self-JOIN',tags:['SQL','Expert']},netz:{desc:'Netzwerktopologien verstehen und konfigurieren',tags:['Netzwerk']},fw:{desc:'Firewall-Regeln und Paketfilterung konfigurieren',tags:['Security']},tt:{desc:'IT-Support Ticketmanagement simulieren',tags:['Support','ITIL']},'net-ph':{desc:'Subnetting und CIDR-Notation meistern',tags:['Netzwerk']},'ph-phish':{desc:'Phishing-Angriffe erkennen und abwehren',tags:['Security']},'ph-crypto':{desc:'Verschluesselungsverfahren und Hashing',tags:['Security']},'ph-ad':{desc:'Active Directory und Gruppenrichtlinien',tags:['Admin']},'ph-itsm':{desc:'IT Service Management nach ITIL',tags:['Support']},'ph-git':{desc:'Versionskontrolle und Branching mit Git',tags:['Dev']},'ph-osi':{desc:'OSI-Schichtenmodell interaktiv erkunden',tags:['Netzwerk']}};
+
+var NODES=[
+  {id:'start',x:500,y:370,r:42,label:'Start',type:'start',col:'start',url:null,locked:false,coming:false,key:null},
+  {id:'hub-db',x:500,y:115,r:34,label:'Datenbanken',type:'hub',col:'db',url:null,locked:false,coming:false,key:null},
+  {id:'sql',x:318,y:38,r:24,label:'SQL Island',sub:'Level 1',type:'quest',col:'db',url:'https://informatik-pruefung.de/sql-island/',locked:false,coming:false,key:'sql'},
+  {id:'sql2',x:495,y:16,r:24,label:'SQL Island',sub:'Level 2',type:'quest',col:'db',url:'https://informatik-pruefung.de/sql-island-2/',locked:!DONE.sql,coming:false,key:'sql2'},
+  {id:'sql3',x:670,y:38,r:24,label:'SQL Island',sub:'Level 3',type:'quest',col:'db',url:'https://informatik-pruefung.de/sql-island-3/',locked:!DONE.sql2,coming:false,key:'sql3'},
+  {id:'hub-net',x:755,y:260,r:34,label:'Netzwerk',type:'hub',col:'net',url:null,locked:false,coming:false,key:null},
+  {id:'netz',x:868,y:145,r:24,label:'Netzwerk-Sim',sub:'',type:'quest',col:'net',url:'https://informatik-pruefung.de/netzwerk-simulator/',locked:false,coming:false,key:'netz'},
+  {id:'fw',x:886,y:285,r:24,label:'Firewall',sub:'Trainer',type:'quest',col:'net',url:'https://informatik-pruefung.de/firewall-trainer/',locked:false,coming:false,key:'fw'},
+  {id:'net-ph',x:852,y:410,r:24,label:'Subnetting',sub:'Bald',type:'quest',col:'net',url:null,locked:false,coming:true,key:null},
+  {id:'hub-sec',x:695,y:525,r:34,label:'Security',type:'hub',col:'sec',url:null,locked:false,coming:false,key:null},
+  {id:'ph-phish',x:836,y:548,r:24,label:'Phishing Det.',sub:'Bald',type:'quest',col:'sec',url:null,locked:false,coming:true,key:null},
+  {id:'ph-crypto',x:798,y:622,r:24,label:'Crypto Vault',sub:'Bald',type:'quest',col:'sec',url:null,locked:false,coming:true,key:null},
+  {id:'hub-sup',x:282,y:540,r:34,label:'IT-Support',type:'hub',col:'sup',url:null,locked:false,coming:false,key:null},
+  {id:'tt',x:148,y:452,r:24,label:'Ticket',sub:'Tactician',type:'quest',col:'sup',url:'https://informatik-pruefung.de/ticket-tactician/',locked:false,coming:false,key:'tt'},
+  {id:'ph-ad',x:112,y:560,r:24,label:'Active Dir.',sub:'Bald',type:'quest',col:'sup',url:null,locked:false,coming:true,key:null},
+  {id:'ph-itsm',x:208,y:632,r:24,label:'ITSM Pro',sub:'Bald',type:'quest',col:'sup',url:null,locked:false,coming:true,key:null},
+  {id:'hub-dev',x:278,y:190,r:34,label:'Entwicklung',type:'hub',col:'dev',url:null,locked:false,coming:false,key:null},
+  {id:'ph-git',x:132,y:136,r:24,label:'Git Explorer',sub:'Bald',type:'quest',col:'dev',url:null,locked:false,coming:true,key:null},
+  {id:'ph-osi',x:128,y:260,r:24,label:'OSI Elevator',sub:'Bald',type:'quest',col:'dev',url:null,locked:false,coming:true,key:null}
+];
+var EDGES=[
+  {a:'start',b:'hub-db'},{a:'start',b:'hub-net'},{a:'start',b:'hub-sec'},{a:'start',b:'hub-sup'},{a:'start',b:'hub-dev'},
+  {a:'hub-db',b:'sql'},{a:'hub-db',b:'sql2'},{a:'hub-db',b:'sql3'},{a:'sql',b:'sql2',ch:1},{a:'sql2',b:'sql3',ch:1},
+  {a:'hub-net',b:'netz'},{a:'hub-net',b:'fw'},{a:'hub-net',b:'net-ph'},
+  {a:'hub-sec',b:'ph-phish'},{a:'hub-sec',b:'ph-crypto'},
+  {a:'hub-sup',b:'tt'},{a:'hub-sup',b:'ph-ad'},{a:'hub-sup',b:'ph-itsm'},
+  {a:'hub-dev',b:'ph-git'},{a:'hub-dev',b:'ph-osi'}
+];
+
+function nst(n){if(n.coming)return'c';if(n.type==='start')return'a';if(n.type==='hub'){var ch=NODES.filter(function(x){return x.type==='quest'&&EDGES.some(function(e){return(e.a===n.id&&e.b===x.id)||(e.b===n.id&&e.a===x.id);});});var d=ch.filter(function(x){return x.key&&DONE[x.key];}).length;return d===0?'a':d===ch.length?'d':'p';}if(n.key&&DONE[n.key])return'd';if(n.locked)return'l';return'a';}
+function hprog(n){var ch=NODES.filter(function(x){return x.type==='quest'&&!x.coming&&EDGES.some(function(e){return(e.a===n.id&&e.b===x.id)||(e.b===n.id&&e.a===x.id);});});return{d:ch.filter(function(x){return x.key&&DONE[x.key];}).length,t:ch.length};}
+function resize(){var gh=document.getElementById('gh');W=gh.offsetWidth;H=gh.offsetHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
+function ha(hex,a){var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return'rgba('+r+','+g+','+b+','+a+')';}
+
+/* ── PING ── */
+function triggerPing(nodeId,colHex){pingNodes[nodeId]={t:0,maxT:65,col:colHex||'#f9b000'};}
+
+/* ── ZOOM TO NODE ── */
+function easeInOut(t){return t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+function zoomToNode(nodeId){
+  var n=NODES.find(function(x){return x.id===nodeId;});if(!n)return;
+  var tsc=1.8,tox=W/2-n.x*tsc,toy=H/2-n.y*tsc;
+  anim.startSc=sc;anim.startOx=ox;anim.startOy=oy;
+  anim.endSc=tsc;anim.endOx=tox;anim.endOy=toy;anim.t=0;anim.active=true;
+  focusedNodeId=nodeId;
+  var col=HC[n.col]||HC.start;
+  setTimeout(function(){triggerPing(nodeId,col.a);},520);
+  var hint=document.getElementById('zoomHint');
+  hint.textContent='↗ '+n.label+(n.sub?' · '+n.sub:'');
+  hint.classList.add('show');clearTimeout(hint._t);
+  hint._t=setTimeout(function(){hint.classList.remove('show');},2200);
+  showTT(n);
+}
+window.zoomToNode=zoomToNode;
+
+function stepAnim(){
+  if(!anim.active)return;
+  anim.t++;var p=easeInOut(Math.min(anim.t/anim.dur,1));
+  sc=anim.startSc+(anim.endSc-anim.startSc)*p;
+  ox=anim.startOx+(anim.endOx-anim.startOx)*p;
+  oy=anim.startOy+(anim.endOy-anim.startOy)*p;
+  if(anim.t>=anim.dur)anim.active=false;
+}
+
+function drawBG(){ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(6,6,12,0.32)';ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(255,255,255,0.022)';ctx.lineWidth=0.5;for(var gx=-200;gx<1400;gx+=50){ctx.beginPath();ctx.moveTo(gx,-200);ctx.lineTo(gx,900);ctx.stroke();}for(var gy=-200;gy<900;gy+=50){ctx.beginPath();ctx.moveTo(-200,gy);ctx.lineTo(1400,gy);ctx.stroke();}}
+
+function drawEdges(t){
+  EDGES.forEach(function(e){
+    var na=NODES.find(function(x){return x.id===e.a;}),nb=NODES.find(function(x){return x.id===e.b;});
+    if(!na||!nb)return;
+    var sa=nst(na),sb=nst(nb),done=sa==='d'&&sb==='d',locked=sb==='l'||sb==='c';
+    var dx=nb.x-na.x,dy=nb.y-na.y,len=Math.sqrt(dx*dx+dy*dy);
+    ctx.save();
+    if(done){
+      // Base line
+      ctx.strokeStyle='rgba(29,158,117,0.50)';ctx.lineWidth=3;ctx.setLineDash([]);
+      ctx.beginPath();ctx.moveTo(na.x,na.y);ctx.lineTo(nb.x,nb.y);ctx.stroke();
+      // Three flowing particles
+      for(var p=0;p<3;p++){
+        var prog=((t*0.55+len/3*p+na.x*0.07))%len;
+        var px=na.x+dx/len*prog,py=na.y+dy/len*prog;
+        var g=ctx.createRadialGradient(px,py,0,px,py,8);
+        g.addColorStop(0,'rgba(100,255,170,0.9)');g.addColorStop(0.5,'rgba(29,158,117,0.4)');g.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,8,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='rgba(200,255,230,0.95)';ctx.beginPath();ctx.arc(px,py,2.2,0,Math.PI*2);ctx.fill();
+      }
+    }else if(locked){
+      ctx.strokeStyle='#1a1a28';ctx.lineWidth=1.5;ctx.setLineDash([4,5]);
+      ctx.beginPath();ctx.moveTo(na.x,na.y);ctx.lineTo(nb.x,nb.y);ctx.stroke();ctx.setLineDash([]);
+    }else if(e.ch){
+      ctx.strokeStyle='#222235';ctx.lineWidth=1.5;ctx.setLineDash([3,5]);
+      ctx.beginPath();ctx.moveTo(na.x,na.y);ctx.lineTo(nb.x,nb.y);ctx.stroke();ctx.setLineDash([]);
+      var prog2=((t*0.22)+na.x*0.1)%len;
+      var px2=na.x+dx/len*prog2,py2=na.y+dy/len*prog2;
+      ctx.fillStyle=ha((HC[na.col]||HC.start).a,0.35);ctx.beginPath();ctx.arc(px2,py2,1.5,0,Math.PI*2);ctx.fill();
+    }else{
+      ctx.strokeStyle='#1c1c2c';ctx.lineWidth=2;ctx.setLineDash([]);
+      ctx.beginPath();ctx.moveTo(na.x,na.y);ctx.lineTo(nb.x,nb.y);ctx.stroke();
+      var prog3=((t*0.25)+na.x*0.1)%len;
+      var px3=na.x+dx/len*prog3,py3=na.y+dy/len*prog3;
+      ctx.fillStyle=ha((HC[na.col]||HC.start).a,0.4);ctx.beginPath();ctx.arc(px3,py3,1.5,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+  });
+}
+
+function clipImg(nx,ny,r,key,dimmed){var src=IMAP[key],im=src?IC[src]:null;ctx.save();ctx.beginPath();ctx.arc(nx,ny,r,0,Math.PI*2);ctx.clip();if(im&&im!==false){ctx.drawImage(im,nx-r,ny-r,r*2,r*2);if(dimmed){ctx.fillStyle='rgba(8,8,18,0.7)';ctx.fillRect(nx-r,ny-r,r*2,r*2);}}else{ctx.fillStyle='#0c0c18';ctx.fillRect(nx-r,ny-r,r*2,r*2);}ctx.restore();}
+
+function drawFocusRing(n,t){
+  var col=HC[n.col]||HC.start,pulse=0.5+0.5*Math.sin(t*0.06);
+  ctx.save();ctx.beginPath();ctx.arc(n.x,n.y,n.r+10+pulse*4,0,Math.PI*2);
+  ctx.strokeStyle=ha(col.a,0.6+pulse*0.3);ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+}
+
+function drawPings(){
+  Object.keys(pingNodes).forEach(function(nid){
+    var p=pingNodes[nid];var n=NODES.find(function(x){return x.id===nid;});
+    if(!n){delete pingNodes[nid];return;}
+    var prog=p.t/p.maxT,alpha=1-prog,maxR=n.r+48;
+    ctx.save();
+    ctx.beginPath();ctx.arc(n.x,n.y,n.r+prog*maxR,0,Math.PI*2);
+    ctx.strokeStyle=ha(p.col,alpha*0.95);ctx.lineWidth=3.5*(1-prog)+0.5;ctx.stroke();
+    if(prog>0.18){
+      var p2=prog-0.18;
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r+p2*maxR,0,Math.PI*2);
+      ctx.strokeStyle=ha(p.col,(1-p2)*0.45);ctx.lineWidth=2*(1-p2)+0.3;ctx.stroke();
+    }
+    ctx.restore();
+    p.t++;if(p.t>=p.maxT)delete pingNodes[nid];
+  });
+}
+
+function drawHub(n,t){var col=HC[n.col]||HC.start,st=nst(n),isH=hov===n.id,r=n.r;var pulse=0.5+0.5*Math.sin(t*0.035+(n.x+n.y)*0.006);ctx.save();var gr=r+(isH?20:13)+(pulse*5);var g=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,gr);g.addColorStop(0,ha(col.a,isH?0.22:0.12));g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(n.x,n.y,gr,0,Math.PI*2);ctx.fill();if(st==='p'){var pr=hprog(n),sa=-Math.PI/2;ctx.beginPath();ctx.arc(n.x,n.y,r+6,sa,sa+Math.PI*2);ctx.strokeStyle='#181828';ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.arc(n.x,n.y,r+6,sa,sa+(pr.d/pr.t)*Math.PI*2);ctx.strokeStyle='#48b06e';ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();}for(var i=0;i<14;i++){var a1=((i/14)*Math.PI*2)+t*0.007,a2=(((i+0.62)/14)*Math.PI*2)+t*0.007;var al=st==='d'?0.85:(0.45+i%3*0.18);ctx.beginPath();ctx.arc(n.x,n.y,r+(isH?1.5:1),a1,a2);ctx.strokeStyle=st==='d'?ha('#48b06e',al):ha(col.a,al);ctx.lineWidth=isH?2.5:2;ctx.stroke();}clipImg(n.x,n.y,r,n.id,false);ctx.beginPath();ctx.arc(n.x,n.y,r,0,Math.PI*2);ctx.strokeStyle=ha(col.b,0.5);ctx.lineWidth=1;ctx.stroke();var ly=n.y+r+14;ctx.font='700 10px "Nunito Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle=st==='d'?'#5DCAA5':col.a;ctx.fillText(n.label,n.x,ly);if(st==='p'){var pr2=hprog(n);ctx.font='600 9px "Nunito Sans",sans-serif';ctx.fillStyle='#2a2a3a';ctx.fillText(pr2.d+'/'+pr2.t+' Quests',n.x,ly+12);}ctx.restore();}
+function drawQuest(n,t){var col=HC[n.col]||HC.db,st=nst(n),isH=hov===n.id,r=n.r;ctx.save();if(st==='a'){var pulse2=0.5+0.5*Math.sin(t*0.05+n.x*0.03+n.y*0.02);var gr2=r+5+pulse2*4;var g2=ctx.createRadialGradient(n.x,n.y,r*0.4,n.x,n.y,gr2);g2.addColorStop(0,ha(col.a,0.18));g2.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g2;ctx.beginPath();ctx.arc(n.x,n.y,gr2,0,Math.PI*2);ctx.fill();}clipImg(n.x,n.y,r,n.key||n.id,(st==='l'||st==='c'));if(st==='l'||st==='c'){ctx.setLineDash([3,4]);}ctx.strokeStyle=st==='d'?'#1D9E75':st==='a'?(isH?col.a:ha(col.a,0.7)):st==='l'?'#1c1c2c':'#181824';ctx.lineWidth=(st==='d'||isH)?2:1.5;ctx.beginPath();ctx.arc(n.x,n.y,r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);if(st==='l'){ctx.font='11px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('\uD83D\uDD12',n.x,n.y);}if(st==='d'){ctx.font='800 9px "Nunito Sans",sans-serif';ctx.fillStyle='#1D9E75';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('\u2713',n.x,n.y+r-2);}var ly2=n.y+r+13;ctx.font='700 9px "Nunito Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle=st==='d'?'#2a8a55':st==='c'?'#222232':st==='l'?'#1e1e2e':ha(col.a,0.9);ctx.fillText(n.label,n.x,ly2);if(n.sub){ctx.font='600 8px "Nunito Sans",sans-serif';ctx.fillStyle=st==='d'?'#1D9E75':st==='c'?'#1a1a28':st==='l'?'#181826':ha(col.a,0.55);ctx.fillText(n.sub,n.x,ly2+11);}if(st==='a'&&isH){ctx.font='700 8px "Nunito Sans",sans-serif';ctx.fillStyle='#f9b000';ctx.textBaseline='top';ctx.fillText('\u25B6 STARTEN',n.x,ly2+(n.sub?22:11));}ctx.restore();}
+
+function draw(t){
+  ctx.save();ctx.scale(DPR,DPR);drawBG();
+  ctx.save();ctx.translate(ox,oy);ctx.scale(sc,sc);
+  stepAnim();drawEdges(t);
+  if(focusedNodeId){var fn=NODES.find(function(x){return x.id===focusedNodeId;});if(fn)drawFocusRing(fn,t);}
+  drawPings();
+  NODES.forEach(function(n){if(n.type==='hub'||n.type==='start')drawHub(n,t);else drawQuest(n,t);});
+  ctx.restore();ctx.restore();
+}
+function loop(){tick++;draw(tick);requestAnimationFrame(loop);}
+function s2w(sx,sy){return{x:(sx-ox)/sc,y:(sy-oy)/sc};}
+function hitN(sx,sy){var w=s2w(sx,sy);for(var i=NODES.length-1;i>=0;i--){var n=NODES[i],ex=(n.type==='hub'||n.type==='start')?6:0;if((w.x-n.x)*(w.x-n.x)+(w.y-n.y)*(w.y-n.y)<=(n.r+ex)*(n.r+ex))return n;}return null;}
+function showTT(n){var tt=document.getElementById('ghTT');if(!n){tt.classList.remove('on');return;}var st=nst(n),col=HC[n.col]||HC.db,qi=QI[n.key||n.id]||{desc:'IT-Wissensbereich',tags:[]};var ic=document.getElementById('ttI');var src=IMAP[n.key||n.id];if(src){ic.style.cssText='width:44px;height:44px;border-radius:8px;overflow:hidden;flex-shrink:0;background:'+col.bg+';border:1px solid '+ha(col.b,0.35);ic.innerHTML='<img src="'+src+'" style="width:100%;height:100%;object-fit:cover;display:block" crossorigin="anonymous"/>';}else{ic.style.cssText='width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:'+col.bg+';border:1px solid '+ha(col.b,0.4);ic.innerHTML='&#127758;';}document.getElementById('ttN').textContent=n.label+(n.sub?' \u2013 '+n.sub:'');var sub;if(n.type==='start'){sub='Dein Ausgangspunkt';}else if(n.type==='hub'){var pr=hprog(n);sub='Wissensbereich \u00B7 '+pr.d+'/'+pr.t+' abgeschlossen';}else if(st==='d'){sub='Quest abgeschlossen \u2713';}else if(st==='l'){sub='Gesperrt \u2013 vorherige Quest zuerst';}else if(st==='c'){sub='Freischaltung in Arbeit';}else{sub='Quest verf\u00FCgbar';}document.getElementById('ttS').textContent=sub;document.getElementById('ttB').textContent=qi.desc||'';document.getElementById('ttG').innerHTML=(qi.tags||[]).map(function(tg){return'<span style="color:'+col.a+';border-color:'+ha(col.b,0.4)+';background:'+col.bg+'">'+tg+'</span>';}).join('');var cta=document.getElementById('ttC');if(st==='d'){cta.textContent='Nochmal spielen';cta.style.color='#48b06e';}else if(st==='a'&&n.url){cta.textContent='\u25B6 Quest starten';cta.style.color='#f9b000';}else if(st==='l'){cta.textContent='\uD83D\uDD12 Vorherige Quest abschlie\u00DFen';cta.style.color='#2a2a3a';}else if(st==='c'){cta.textContent='\u23F3 Bald verf\u00FCgbar';cta.style.color='#2a2a3a';}else{cta.textContent='';}tt.classList.add('on');}
+
+cv.addEventListener('mousemove',function(e){var r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;if(drag){ox=vs.x+(sx-ds.x);oy=vs.y+(sy-ds.y);return;}var n=hitN(sx,sy),ni=n?n.id:null;if(ni!==hov){hov=ni;showTT(n);cv.style.cursor=n&&nst(n)!=='l'&&!n.coming?'pointer':'grab';}});
+cv.addEventListener('mousedown',function(e){var r=cv.getBoundingClientRect();ds={x:e.clientX-r.left,y:e.clientY-r.top};vs={x:ox,y:oy};drag=true;});
+cv.addEventListener('mouseup',function(e){var r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;if(Math.abs(sx-ds.x)<5&&Math.abs(sy-ds.y)<5){var n=hitN(sx,sy);if(n){focusedNodeId=n.id;if(n.url&&nst(n)!=='l')window.location.href=n.url;}}drag=false;});
+cv.addEventListener('mouseleave',function(){drag=false;hov=null;showTT(null);});
+cv.addEventListener('wheel',function(e){e.preventDefault();var r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;var ns=Math.max(0.28,Math.min(3.5,sc*(e.deltaY>0?0.88:1.14)));ox=mx-(mx-ox)*ns/sc;oy=my-(my-oy)*ns/sc;sc=ns;},{passive:false});
+function center(){var xs=NODES.map(function(n){return n.x;}),ys=NODES.map(function(n){return n.y;});var pad=80,mnX=Math.min.apply(null,xs),mxX=Math.max.apply(null,xs),mnY=Math.min.apply(null,ys),mxY=Math.max.apply(null,ys);sc=Math.min((W-pad*2)/(mxX-mnX),(H-pad*2)/(mxY-mnY),0.88);ox=W/2-((mnX+mxX)/2)*sc;oy=H/2-((mnY+mxY)/2)*sc;}
+document.getElementById('zin').onclick=function(){var cx=W/2,cy=H/2,ns=Math.min(3.5,sc*1.25);ox=cx-(cx-ox)*ns/sc;oy=cy-(cy-oy)*ns/sc;sc=ns;};
+document.getElementById('zout').onclick=function(){var cx=W/2,cy=H/2,ns=Math.max(0.28,sc/1.25);ox=cx-(cx-ox)*ns/sc;oy=cy-(cy-oy)*ns/sc;sc=ns;};
+document.getElementById('zrst').onclick=function(){focusedNodeId=null;center();showTT(null);};
+function updateHUD(){var keys=['sql','sql2','sql3','netz','fw','tt'],d=keys.filter(function(k){return DONE[k];}).length;document.getElementById('ghD').textContent=d+'/'+keys.length;document.getElementById('ghX').style.width=Math.round(d/keys.length*100)+'%';}
+window.addEventListener('resize',function(){resize();center();});
+preload();resize();center();updateHUD();loop();
+
+/* ── RANK SYSTEM ── */
+var RANKS=[
+  {name:'Rookie',    img:B+'char-level-1.png',min:0,  max:300, next:'Entdecker', col:'#f9b000'},
+  {name:'Entdecker', img:B+'char-level-2.png',min:300,max:800, next:'Profi',     col:'#378ADD'},
+  {name:'Profi',     img:B+'char-level-3.png',min:800,max:9999,next:'Legende',   col:'#1D9E75'}
+];
+function updateRank(pts){
+  var rank=RANKS[0];
+  for(var i=0;i<RANKS.length;i++){if(pts>=RANKS[i].min)rank=RANKS[i];}
+  document.getElementById('dash-rank-name').textContent=rank.name;
+  document.getElementById('dash-rank-name').style.color=rank.col;
+  document.getElementById('dash-rank-img').src=rank.img;
+  var fill=document.getElementById('dash-rank-fill');fill.style.background=rank.col;
+  var pct=rank.max<9999?Math.min(100,Math.round((pts-rank.min)/(rank.max-rank.min)*100)):100;
+  fill.style.width=pct+'%';
+  document.getElementById('dash-rank-next').textContent=rank.max<9999?'Nächster: '+rank.next+' ('+rank.max+' P)':'Höchster Rang erreicht!';
+}
+
+/* ── DASHBOARD ── */
+var DASH_CATS=[
+  {id:'db',label:'Datenbanken',col:'#1D9E75',quests:[
+    {key:'sql', label:'SQL Island L1',url:'https://informatik-pruefung.de/sql-island/',pts:300,nodeId:'sql'},
+    {key:'sql2',label:'SQL Island L2',url:'https://informatik-pruefung.de/sql-island-2/',pts:300,lockedBy:'sql',nodeId:'sql2'},
+    {key:'sql3',label:'SQL Island L3',url:'https://informatik-pruefung.de/sql-island-3/',pts:300,lockedBy:'sql2',nodeId:'sql3'}
+  ]},
+  {id:'net',label:'Netzwerk',col:'#378ADD',quests:[
+    {key:'netz',label:'Netzwerk-Simulator',url:'https://informatik-pruefung.de/netzwerk-simulator/',pts:280,nodeId:'netz'},
+    {key:'fw',  label:'Firewall-Trainer',  url:'https://informatik-pruefung.de/firewall-trainer/',pts:150,nodeId:'fw'},
+    {key:null,  label:'Subnetting Pro',    url:null,pts:150,coming:true,nodeId:'net-ph'}
+  ]},
+  {id:'sup',label:'IT-Support',col:'#7F77DD',quests:[
+    {key:'tt',  label:'Ticket Tactician',url:'https://informatik-pruefung.de/ticket-tactician/',pts:100,nodeId:'tt'},
+    {key:null,  label:'Active Directory',url:null,pts:150,coming:true,nodeId:'ph-ad'},
+    {key:null,  label:'ITSM Pro',        url:null,pts:150,coming:true,nodeId:'ph-itsm'}
+  ]},
+  {id:'sec',label:'Security',col:'#D85A30',quests:[
+    {key:null,label:'Phishing Detective',url:null,pts:150,coming:true,nodeId:'ph-phish'},
+    {key:null,label:'Crypto Vault',      url:null,pts:150,coming:true,nodeId:'ph-crypto'}
+  ]},
+  {id:'dev',label:'Entwicklung',col:'#D4537E',quests:[
+    {key:null,label:'Git Explorer', url:null,pts:100,coming:true,nodeId:'ph-git'},
+    {key:null,label:'OSI Elevator', url:null,pts:100,coming:true,nodeId:'ph-osi'}
+  ]}
+];
+function getQSt(q){if(q.coming||!q.key)return'coming';if(q.lockedBy&&!DONE[q.lockedBy])return'locked';if(DONE[q.key])return'done';return'open';}
+
+function buildDash(){
+  var totalDone=0,totalAvail=0,html='';
+  DASH_CATS.forEach(function(cat){
+    var catDone=0,catAvail=0,qhtml='';
+    cat.quests.forEach(function(q){
+      var st=getQSt(q);
+      if(q.key){catAvail++;totalAvail++;}
+      if(st==='done'){catDone++;totalDone++;}
+      var pts=st==='done'?'+'+q.pts+' P':st==='coming'?'bald':'+'+q.pts+' P';
+      qhtml+='<div class="dash-quest-row '+st+'-q" data-node="'+q.nodeId+'" style="'+(st==='locked'||st==='coming'?'cursor:default':'')+'">'
+        +'<div class="dash-quest-dot '+st+'"></div>'
+        +'<span class="dash-quest-name">'+q.label+'</span>'
+        +'<span class="dash-quest-zoom">&#8599;</span>'
+        +'<span class="dash-quest-pts '+(st==='done'?'done':'')+' ">'+pts+'</span>'
+        +'</div>';
+    });
+    var barPct=catAvail>0?Math.round(catDone/catAvail*100):0;
+    html+='<div class="dash-cat">'
+      +'<div class="dash-cat-head"><div class="dash-cat-dot" style="background:'+cat.col+'"></div><div class="dash-cat-name" style="color:'+cat.col+'">'+cat.label+'</div><div class="dash-cat-prog">'+catDone+'/'+catAvail+'</div></div>'
+      +'<div class="dash-cat-bar"><div class="dash-cat-bar-fill" style="width:'+barPct+'%;background:'+cat.col+'"></div></div>'
+      +qhtml+'</div>';
+  });
+  document.getElementById('dash-cats').innerHTML=html;
+  document.querySelectorAll('.dash-quest-row[data-node]').forEach(function(row){
+    row.addEventListener('click',function(){
+      var nid=row.getAttribute('data-node');if(!nid)return;
+      document.querySelectorAll('.dash-quest-row.active-focus').forEach(function(r){r.classList.remove('active-focus');});
+      row.classList.add('active-focus');zoomToNode(nid);
+    });
+  });
+  var pct=totalAvail?Math.round(totalDone/totalAvail*100):0;
+  document.getElementById('dash-prog-fill').style.width=pct+'%';
+  document.getElementById('dash-prog-txt').textContent=totalDone+'/'+totalAvail;
+  if(typeof activeFilter!=='undefined')applyFilter();
+}
+
+function loadGamiPressPoints(){
+  var n=document.querySelector('[data-nonce][data-user-id]');
+  if(!n||!n.dataset.nonce){document.getElementById('dash-pts').textContent='–';updateRank(0);return;}
+  fetch('/wp-admin/admin-ajax.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams({action:'skilltree_get_status',nonce:n.dataset.nonce}).toString()
+  }).then(function(r){return r.json();}).then(function(d){
+    if(d&&d.success&&d.data){
+      if(d.data.sql_done) DONE.sql=true;if(d.data.sql2_done)DONE.sql2=true;if(d.data.sql3_done)DONE.sql3=true;
+      if(d.data.netz_done)DONE.netz=true;if(d.data.fw_done)DONE.fw=true;if(d.data.tt_done)DONE.tt=true;
+      var pts=d.data.points||0;
+      document.getElementById('dash-pts').textContent=pts.toLocaleString('de-DE')+' P';
+      updateRank(pts);buildDash();updateHUD();
+    }
+  }).catch(function(){document.getElementById('dash-pts').textContent='–';});
+}
+buildDash();updateRank(0);loadGamiPressPoints();
+
+/* ── FILTER ── */
+var activeFilter='all';
+document.querySelectorAll('.dash-filter-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.dash-filter-btn').forEach(function(b){b.classList.remove('active-f');});
+    btn.classList.add('active-f');
+    activeFilter=btn.getAttribute('data-filter');
+    applyFilter();
+  });
+});
+
+function applyFilter(){
+  document.querySelectorAll('.dash-quest-row').forEach(function(row){
+    var st=row.classList.contains('done-q')?'done'
+          :row.classList.contains('open-q')?'open'
+          :row.classList.contains('locked-q')?'locked'
+          :'coming';
+    var show=false;
+    if(activeFilter==='all') show=true;
+    else if(activeFilter==='open') show=(st==='open'||st==='done'||st==='locked');
+    else if(activeFilter==='coming') show=(st==='coming');
+    row.style.display=show?'flex':'none';
+  });
+  // hide category blocks that have no visible quests
+  document.querySelectorAll('.dash-cat').forEach(function(cat){
+    var rows=cat.querySelectorAll('.dash-quest-row');
+    var anyVisible=false;
+    rows.forEach(function(r){if(r.style.display!=='none')anyVisible=true;});
+    cat.style.display=anyVisible?'block':'none';
+  });
+}
+
+/* ── ONBOARDING TOUR ── */
+var TOUR=[
+  {title:'Willkommen im Gaming Hub!',body:'Hier findest du alle verfügbaren Spiele auf einen Blick. Jeder Knoten auf der Karte ist ein spielbares Lernspiel.'},
+  {title:'Karte erkunden',body:'Scroll-Rad zum Zoomen, klicken und ziehen zum Verschieben. Die + / − Buttons rechts helfen ebenfalls.'},
+  {title:'Spiel starten',body:'Klicke auf einen leuchtenden Knoten um ein Spiel zu starten. Manche Spiele schalten sich nach dem Abschluss eines Vorgängers frei.'},
+  {title:'Dein Fortschritt',body:'Im Dashboard links siehst du deinen Rang, deine Punkte und alle Spiele nach Thema sortiert. Klick auf ein Spiel — die Karte springt direkt hin.'}
+];
+var tourStep=0;
+var TOUR_KEY='gaminghub_tour_v2';
+
+function showTourStep(i){
+  var s=TOUR[i];
+  document.getElementById('tour-step-lbl').textContent='Schritt '+(i+1)+' von '+TOUR.length;
+  document.getElementById('tour-title').textContent=s.title;
+  document.getElementById('tour-body').textContent=s.body;
+  var dots=document.getElementById('tour-dots');
+  dots.innerHTML=TOUR.map(function(_,j){return'<div class="tdot'+(j===i?' on':'')+'"></div>';}).join('');
+  document.getElementById('tour-next').textContent=i===TOUR.length-1?'Los geht\'s!':'Weiter →';
+}
+function startTour(){
+  tourStep=0;
+  var ov=document.getElementById('tour-overlay');
+  ov.style.display='block';
+  ov.classList.add('active');
+  document.getElementById('tour-backdrop').style.display='block';
+  showTourStep(0);
+}
+function endTour(){
+  var ov=document.getElementById('tour-overlay');
+  ov.classList.remove('active');
+  ov.style.display='none';
+  try{localStorage.setItem(TOUR_KEY,'1');}catch(e){}
+}
+document.getElementById('tour-next').addEventListener('click',function(){
+  tourStep++;if(tourStep>=TOUR.length)endTour();else showTourStep(tourStep);
+});
+document.getElementById('tour-skip').addEventListener('click',endTour);
+try{if(!localStorage.getItem(TOUR_KEY))setTimeout(startTour,700);}catch(e){}
+
+/* ── LERNPFAD ── */
+var LP={
+  netzwerk:[ {nodeId:'netz',label:'Netzwerk-Sim',cat:'Netzwerk',col:'#378ADD'},{nodeId:'fw',label:'Firewall-Trainer',cat:'Netzwerk',col:'#378ADD'},{nodeId:'sql',label:'SQL Island L1',cat:'Datenbanken',col:'#1D9E75'} ],
+  programmierung:[ {nodeId:'sql',label:'SQL Island L1',cat:'Datenbanken',col:'#1D9E75'},{nodeId:'sql2',label:'SQL Island L2',cat:'Datenbanken',col:'#1D9E75'},{nodeId:'sql3',label:'SQL Island L3',cat:'Datenbanken',col:'#1D9E75'} ],
+  support:[ {nodeId:'tt',label:'Ticket Tactician',cat:'IT-Support',col:'#7F77DD'},{nodeId:'netz',label:'Netzwerk-Sim',cat:'Netzwerk',col:'#378ADD'},{nodeId:'fw',label:'Firewall-Trainer',cat:'Netzwerk',col:'#378ADD'} ],
+  security:[ {nodeId:'fw',label:'Firewall-Trainer',cat:'Netzwerk',col:'#378ADD'},{nodeId:'netz',label:'Netzwerk-Sim',cat:'Netzwerk',col:'#378ADD'},{nodeId:'tt',label:'Ticket Tactician',cat:'IT-Support',col:'#7F77DD'} ]
+};
+var selPath=null;
+document.getElementById('lp-trigger').addEventListener('click',function(){
+  var modal=document.getElementById('lp-modal');modal.classList.add('open');
+  document.getElementById('lp-result').classList.remove('show');
+  document.getElementById('lp-start').style.display='none';
+  document.querySelectorAll('.lp-opt').forEach(function(o){o.classList.remove('selected');});selPath=null;
+});
+document.getElementById('lp-cancel').addEventListener('click',function(){document.getElementById('lp-modal').classList.remove('open');});
+document.getElementById('lp-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+document.querySelectorAll('.lp-opt').forEach(function(opt){
+  opt.addEventListener('click',function(){
+    document.querySelectorAll('.lp-opt').forEach(function(o){o.classList.remove('selected');});
+    opt.classList.add('selected');selPath=opt.getAttribute('data-path');
+    var path=LP[selPath]||[];
+    document.getElementById('lp-result-items').innerHTML=path.map(function(item,i){
+      return'<div class="lp-result-item"><span class="lp-result-num">'+(i+1)+'.</span><span class="lp-result-name">'+item.label+'</span><span class="lp-result-cat" style="color:'+item.col+';border-color:'+item.col+'33;background:'+item.col+'11">'+item.cat+'</span></div>';
+    }).join('');
+    document.getElementById('lp-result').classList.add('show');
+    document.getElementById('lp-start').style.display='block';
+  });
+});
+document.getElementById('lp-start').addEventListener('click',function(){
+  document.getElementById('lp-modal').classList.remove('open');
+  var path=LP[selPath]||[];if(path.length)zoomToNode(path[0].nodeId);
+});
+})();
+</script>
+</body>
+</html>

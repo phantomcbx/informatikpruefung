@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IHK-Aufgaben – Verschlüsselung und Kryptografie</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.quiz-meta{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;}
+.quiz-meta span{background:#252525;border-radius:4px;padding:.25rem .75rem;font-size:.82rem;color:#bbb;}
+.quiz-meta strong{color:var(--gelb);}
+.qcard{border:2px solid #2e2e2e;border-radius:6px;padding:1.1rem 1.2rem;margin:.65rem 0;}
+.qcard.correct{border-color:#4a8a4a;}
+.qcard.wrong{border-color:#8a3a3a;}
+.q-nr{font-size:.7rem;color:#666;margin-bottom:.4rem;}
+.q-text{font-size:.9rem;font-weight:600;color:#eee;margin-bottom:.8rem;line-height:1.5;}
+.q-opts{display:flex;flex-direction:column;gap:.3rem;}
+.q-opt{border:1px solid #333;border-radius:4px;padding:.5rem .85rem;cursor:pointer;font-size:.88rem;color:#ccc;display:flex;gap:.6rem;background:#1a1a1a;transition:.12s;}
+.q-opt:hover:not(.locked){border-color:var(--gelb);color:#eee;}
+.q-opt.richtig{border-color:#4a8a4a!important;background:#0d2318!important;color:#80d080!important;}
+.q-opt.falsch{border-color:#8a3a3a!important;background:#2a0d0d!important;color:#f08080!important;}
+.q-opt.locked{cursor:default;}
+.opt-l{font-weight:700;color:#555;flex-shrink:0;}
+.q-btn{background:var(--gelb);color:#000;border:none;border-radius:4px;padding:.4rem 1rem;font-size:.85rem;font-weight:700;cursor:pointer;margin-top:.7rem;}
+.q-btn:disabled{background:#333;color:#555;cursor:not-allowed;}
+.q-fb{margin-top:.6rem;padding:.65rem .9rem;border-radius:4px;font-size:.84rem;display:none;line-height:1.6;}
+.q-fb.show{display:block;}
+.q-fb.ok{background:#0d2318;border:1px solid #4a8a4a;color:#80d080;}
+.q-fb.fail{background:#2a0d0d;border:1px solid #8a3a3a;color:#ccc;}
+.fb-lbl{font-weight:700;margin-bottom:.25rem;}
+.score-box{background:#252525;border:2px solid var(--gelb);border-radius:6px;padding:1.5rem;text-align:center;margin:.5rem 0;display:none;}
+.score-box.show{display:block;}
+.score-zahl{font-size:2.2rem;font-weight:700;color:var(--gelb);}
+.score-sub{font-size:.9rem;color:#bbb;margin-top:.25rem;}
+.score-msg{font-size:.88rem;color:#ccc;margin-top:.75rem;}
+.reset-btn{background:var(--gelb);color:#000;border:none;border-radius:4px;padding:.5rem 1.4rem;font-size:.88rem;font-weight:700;cursor:pointer;margin-top:.9rem;}
+.gp-note{font-size:.75rem;color:#555;margin-top:.75rem;font-style:italic;}
+.aufgabe{margin:1rem 0;padding:1rem 1.25rem;border-left:4px solid var(--gelb);background:var(--gelb-bg);border-radius:0 5px 5px 0;}
+.aufg-kopf{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem;}
+.aufg-titel{font-weight:700;font-size:.95rem;}
+.aufg-pts{font-size:.82rem;color:#555;}
+.muster-btn{background:none;border:1px solid var(--orange);color:var(--orange);border-radius:4px;padding:.25rem .75rem;font-size:.82rem;font-weight:700;cursor:pointer;margin-top:.65rem;}
+.muster-btn:hover{background:var(--gelb);color:#000;border-color:var(--gelb);}
+.musterloesung{display:none;margin-top:.75rem;padding:.9rem 1rem;background:#fff;border:1px solid #ddd;border-radius:4px;font-size:.9rem;line-height:1.7;}
+.musterloesung.show{display:block;}
+.musterloesung h4{font-size:.82rem;color:var(--orange);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.5rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p>Themenübersicht: <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/grundbegriffe-kryptografie/">Grundbegriffe</a> · <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/symmetrische-verschluesselung/">Symmetrisch (AES)</a> · <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/asymmetrische-verschluesselung/">Asymmetrisch (RSA/ECC)</a> · <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/hybridverschluesselung/">Hybrid + PFS</a> · <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/hash-funktionen/">Hash-Funktionen</a> · <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/digitale-signatur-zertifikate/">Digitale Signatur</a> · <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/public-key-infrastructure/">PKI</a> · <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/tls-ssl-https-handshake/">TLS-Handshake</a> · <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/ende-zu-ende-verschluesselung/">E2EE</a></p>
+
+<!-- WordPress: [krypto_quiz_nonce] hier einfügen -->
+
+<h2>Teil A – Multiple Choice</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Quiz – Kryptografie</div>
+  <div class="quiz-meta">
+    <span>Richtig: <strong>+5 Punkte</strong></span>
+    <span>Falsch: <strong>−2 Punkte</strong></span>
+    <span>Verdient: <strong id="krypto-pkt">0</strong></span>
+  </div>
+  <div id="krypto-quiz"></div>
+  <div class="score-box" id="krypto-score">
+    <div class="score-zahl" id="krypto-sz"></div>
+    <div class="score-sub">von 8 Fragen richtig</div>
+    <div class="score-msg" id="krypto-sm"></div>
+    <button class="reset-btn" onclick="kryptoReset()">Nochmal versuchen</button>
+    <div class="gp-note">Punkte werden nur beim ersten Beantworten vergeben.</div>
+  </div>
+</div>
+
+<h2>Teil B – Offene Aufgaben</h2>
+
+<div class="aufgabe">
+  <div class="aufg-kopf">
+    <div class="aufg-titel">B1 – <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/hybridverschluesselung/">Hybridverschlüsselung</a> und <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/tls-ssl-https-handshake/">TLS</a></div>
+    <div class="aufg-pts">10 Punkte</div>
+  </div>
+  <ol type="a" style="margin-left:1.5rem;">
+    <li>Erklären Sie das Prinzip der Hybridverschlüsselung. Warum kombiniert man symmetrische und asymmetrische Kryptografie? (3 Punkte)</li>
+    <li>Was ist Perfect Forward Secrecy (PFS) und warum ist es in TLS 1.3 Pflicht? (3 Punkte)</li>
+    <li>Beschreiben Sie, was eine Zertifikatskette ist und warum ein Browser ihr vertraut. (4 Punkte)</li>
+  </ol>
+  <button class="muster-btn" onclick="kryptoToggle('b1',this)">Musterlösung anzeigen</button>
+  <div class="musterloesung" id="krypto-muster-b1">
+    <h4>Musterlösung B1</h4>
+    <p><strong>a)</strong> Hybridverschlüsselung kombiniert: (1) Asymmetrische Kryptografie (RSA/ECDHE) für den sicheren Schlüsselaustausch – löst das Schlüsselverteilungsproblem der symmetrischen Kryptografie. (2) Symmetrische Kryptografie (AES) für die schnelle Datenverschlüsselung – da asymmetrische Verfahren zu langsam für große Datenmengen sind. Ablauf: Session Key zufällig erzeugen → mit Public Key des Empfängers asymmetrisch verschlüsseln → Nutzdaten mit Session Key symmetrisch verschlüsseln.</p>
+    <p><strong>b)</strong> PFS: Für jede TLS-Sitzung wird ein einmaliger, ephemeral generierter Session Key (via ECDHE) verwendet, der danach verworfen wird. Vorteil: Wenn ein Angreifer später den Private Key des Servers erbeutet, kann er damit keine aufgezeichneten vergangenen Sitzungen entschlüsseln – die Session Keys sind nicht aus dem Server-Schlüssel ableitbar. TLS 1.3 erzwingt PFS, indem es nur noch ECDHE für den Schlüsselaustausch erlaubt – RSA-Schlüsselaustausch (kein PFS) wurde gestrichen.</p>
+    <p><strong>c)</strong> Eine Zertifikatskette besteht aus: (1) Server-Zertifikat (z.B. www.musterbank.de), (2) Intermediate CA-Zertifikat (z.B. DigiCert), (3) Root CA (im Browser/OS vorinstalliert). Der Browser prüft: Ist das Serverzertifikat von der Intermediate CA signiert? Ist die Intermediate CA von der Root CA signiert? Ist die Root CA im Trust Store? Wenn alle drei Prüfungen bestehen: Verbindung vertrauenswürdig. Die Root CA ist der Vertrauensanker.</p>
+  </div>
+</div>
+
+<div class="aufgabe">
+  <div class="aufg-kopf">
+    <div class="aufg-titel">B2 – <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/hash-funktionen/">Hashing</a> und Passwort-Speicherung</div>
+    <div class="aufg-pts">8 Punkte</div>
+  </div>
+  <ol type="a" style="margin-left:1.5rem;">
+    <li>Was ist der Unterschied zwischen einer Hash-Funktion und einer Verschlüsselung? (2 Punkte)</li>
+    <li>Ein System speichert Passwörter als SHA-256-Hash ohne Salt. Welche zwei Angriffsmethoden werden möglich und wie behebt man das Problem? (4 Punkte)</li>
+    <li>Warum ist MD5 für Sicherheitsanwendungen nicht mehr geeignet? (2 Punkte)</li>
+  </ol>
+  <button class="muster-btn" onclick="kryptoToggle('b2',this)">Musterlösung anzeigen</button>
+  <div class="musterloesung" id="krypto-muster-b2">
+    <h4>Musterlösung B2</h4>
+    <p><strong>a)</strong> Hash-Funktion: Einwegfunktion – kein Schlüssel, nicht umkehrbar. Aus dem Hashwert kann die Eingabe nicht berechnet werden. Verwendung: Integritätsprüfung, Passwort-Speicherung. Verschlüsselung: Umkehrbare Transformation mit Schlüssel – der Empfänger mit dem richtigen Schlüssel kann den Klartext wiederherstellen. Verwendung: Vertraulichkeit.</p>
+    <p><strong>b)</strong> Angriff 1: <strong>Brute Force / Dictionary Attack</strong> – SHA-256 ist schnell; GPUs berechnen Milliarden Hashes/Sekunde. Häufige Passwörter in Wörterbüchern werden sofort gefunden. Angriff 2: <strong>Rainbow-Table</strong> – vorgefertigte Tabellen von Klartext→Hash-Zuordnungen ermöglichen sofortiges Nachschlagen. Ohne Salt: gleiche Passwörter = gleiche Hashes. Lösung: (1) Salt (zufälliger einmaliger Wert pro Nutzer) macht Rainbow Tables wirkungslos. (2) Slow Hash Function (Argon2 oder bcrypt) macht Brute Force durch absichtlich hohe Rechenzeit prohibitiv.</p>
+    <p><strong>c)</strong> Für MD5 wurden praktisch ausnutzbare Kollisionen gefunden – zwei verschiedene Eingaben können denselben MD5-Hash ergeben. Das macht MD5 für Signaturen, Zertifikate und Integritätsprüfungen unbrauchbar. 2008 wurden mit MD5 gefälschte HTTPS-Zertifikate erzeugt.</p>
+  </div>
+</div>
+
+</div>
+<script>
+(function(){
+const fragen=[
+  {q:"Was ist der Hauptunterschied zwischen symmetrischer und asymmetrischer Verschlüsselung?",opts:["Symmetrisch ist sicherer","Symmetrisch: ein gemeinsamer Schlüssel. Asymmetrisch: Schlüsselpaar aus öffentlichem und privatem Schlüssel","Asymmetrisch ist schneller","Symmetrisch verwendet nur Buchstaben"],r:1,e:"Symmetrisch: Ein geheimer Schlüssel für beide Seiten – schnell, aber Schlüsselverteilungsproblem. Asymmetrisch: Public Key zum Verschlüsseln, Private Key zum Entschlüsseln – kein Verteilungsproblem, aber langsamer. → L2 und L3"},
+  {q:"Welchen aktuellen Verschlüsselungsstandard sollte man für symmetrische Verschlüsselung verwenden?",opts:["DES mit 56-Bit-Schlüssel","3DES","AES mit mindestens 128 Bit","RC4"],r:2,e:"AES ist der Weltstandard seit 2001 (NIST). DES (56 Bit) gebrochen, 3DES seit 2023 zurückgezogen. AES-128 gilt als sicher, AES-256 auch post-quantum. → L2"},
+  {q:"Was beschreibt das Kerckhoffs-Prinzip?",opts:["Alle Verfahren müssen geheim gehalten werden","Sicherheit darf nur vom Schlüssel abhängen, nicht vom Geheimhalten des Algorithmus","Jeder Schlüssel muss 256 Bit lang sein","Symmetrisch ist sicherer als asymmetrisch"],r:1,e:"Kerckhoffs-Prinzip: Das Kryptosystem soll sicher sein, auch wenn der Algorithmus öffentlich bekannt ist – Sicherheit liegt allein im Schlüssel. Deshalb sind AES und RSA vollständig dokumentiert. → L1"},
+  {q:"Für welchen Zweck wird der private Schlüssel bei einer digitalen Signatur verwendet?",opts:["Zum Verschlüsseln von Daten für den Empfänger","Zum Entschlüsseln von Nachrichten","Zum Erstellen der Signatur","Zum Prüfen einer empfangenen Signatur"],r:2,e:"Beim Signieren wird der private Schlüssel des Absenders verwendet (SHA-256-Hash des Dokuments wird damit verschlüsselt). Zum Prüfen wird der öffentliche Schlüssel verwendet. Merkhilfe: signieren = privat, prüfen = öffentlich. → L6"},
+  {q:"Was ist eine Hash-Kollision?",opts:["Zwei gleiche Eingaben mit verschiedenen Hashes","Zwei verschiedene Eingaben mit gleichem Hashwert","Ein Übertragungsfehler","Ein Brute-Force-Angriff"],r:1,e:"Kollision: zwei verschiedene Eingaben ergeben denselben Hash. Für MD5 praktisch erzeugbar → unsicher für Signaturen. SHA-256 gilt als kollisionsresistent. → L5"},
+  {q:"Was ermöglicht Perfect Forward Secrecy (PFS)?",opts:["Verschlüsselung nach Zertifikatsablauf","Vergangene Sitzungen bleiben sicher, auch wenn der Server-Schlüssel später kompromittiert wird","E-Mails bleiben dauerhaft verschlüsselt","Zertifikate müssen nicht erneuert werden"],r:1,e:"PFS: Für jede Sitzung wird ein einmaliger ephemerer Session Key (via ECDHE) generiert und danach verworfen. Gestohlener Server-Schlüssel gibt aufgezeichnete Sitzungen nicht preis. TLS 1.3 erzwingt PFS. → L4 + L8"},
+  {q:"Was ist der Unterschied zwischen TLS-Transportverschlüsselung und Ende-zu-Ende-Verschlüsselung?",opts:["Beide identisch","TLS schützt den Transportweg; Server kann Klartext lesen. E2EE verschlüsselt auf dem Endgerät – Server sieht nur Geheimtext","E2EE ist schwächer als TLS","TLS für Web, E2EE für E-Mail"],r:1,e:"TLS: Server entschlüsselt und verarbeitet Klartext. E2EE: Entschlüsselung nur auf dem Empfänger-Gerät – der Server hat keinen Schlüssel. Beispiele E2EE: Signal, WhatsApp, PGP. → L8 + L9"},
+  {q:"Welche Hash-Algorithmen gelten für Sicherheitsanwendungen als sicher?",opts:["MD5 und SHA-1","SHA-1 und SHA-256","SHA-256 und SHA-512","MD5 und SHA-512"],r:2,e:"MD5 (Kollisionen erzeugbar) und SHA-1 (SHAttered-Angriff 2017) sind gebrochen. Für Sicherheitsanwendungen: SHA-256 oder besser (SHA-384, SHA-512, SHA-3). → L5"}
+];
+let ant=new Array(fragen.length).fill(null),abg=new Array(fragen.length).fill(false),ric=0,pkt=0;
+function gpReq(p,n){const el=document.getElementById('krypto-quiz-nonce');if(!el)return;const fd=new FormData();fd.append('action','krypto_quiz_reward');fd.append('nonce',el.dataset.nonce);fd.append('frage',n);fd.append('punkte',p);fetch(window.ajaxurl||'/wp-admin/admin-ajax.php',{method:'POST',credentials:'same-origin',body:fd}).catch(()=>{});}
+function build(){document.getElementById('krypto-quiz').innerHTML=fragen.map((f,i)=>'<div class="qcard" id="krypto-qc-'+i+'"><div class="q-nr">Frage '+(i+1)+' von '+fragen.length+'</div><div class="q-text">'+f.q+'</div><div class="q-opts">'+f.opts.map((o,j)=>'<div class="q-opt" id="krypto-o-'+i+'-'+j+'" onclick="kryptoW('+i+','+j+')">'+'<span class="opt-l">'+['A','B','C','D'][j]+')</span>'+o+'</div>').join('')+'</div><button class="q-btn" id="krypto-b-'+i+'" onclick="kryptoP('+i+')" disabled>Antwort prüfen</button><div class="q-fb" id="krypto-f-'+i+'"></div></div>').join('');}
+window.kryptoW=function(qi,oi){if(abg[qi])return;document.querySelectorAll('#krypto-qc-'+qi+' .q-opt').forEach(o=>o.classList.remove('sel'));document.getElementById('krypto-o-'+qi+'-'+oi).classList.add('sel');ant[qi]=oi;document.getElementById('krypto-b-'+qi).disabled=false;};
+window.kryptoP=function(qi){if(abg[qi])return;abg[qi]=true;const f=fragen[qi],u=ant[qi],ok=u===f.r,p=ok?5:-2;if(ok)ric++;pkt+=p;document.getElementById('krypto-pkt').textContent=pkt;document.querySelectorAll('#krypto-qc-'+qi+' .q-opt').forEach((o,j)=>{o.classList.add('locked');if(j===f.r)o.classList.add('richtig');else if(j===u&&!ok)o.classList.add('falsch');});document.getElementById('krypto-qc-'+qi).classList.add(ok?'correct':'wrong');document.getElementById('krypto-b-'+qi).disabled=true;const fb=document.getElementById('krypto-f-'+qi);fb.className='q-fb show '+(ok?'ok':'fail');fb.innerHTML='<div class="fb-lbl">'+(ok?'Richtig!':'Falsch.')+'</div>'+f.e;gpReq(p,qi+1);if(abg.every(Boolean)){const box=document.getElementById('krypto-score');box.classList.add('show');document.getElementById('krypto-sz').textContent=ric+'/'+fragen.length;document.getElementById('krypto-sm').textContent=ric===fragen.length?'Perfekt!':ric>=6?'Sehr gut.':ric>=4?'Gut – einzelne Themen wiederholen.':'Noch Übungsbedarf.';}};
+window.kryptoReset=function(){ant=new Array(fragen.length).fill(null);abg=new Array(fragen.length).fill(false);ric=0;pkt=0;document.getElementById('krypto-score').classList.remove('show');document.getElementById('krypto-pkt').textContent='0';build();};
+window.kryptoToggle=function(id,btn){const el=document.getElementById('krypto-muster-'+id);const open=el.classList.toggle('show');btn.textContent=open?'Musterlösung ausblenden':'Musterlösung anzeigen';};
+build();
+})();
+</script>
+<!--
+PHP für gamipress-funktionen.php:
+add_shortcode('krypto_quiz_nonce', function() {
+    if (!is_user_logged_in()) return '';
+    return '<span id="krypto-quiz-nonce" data-nonce="' . esc_attr(wp_create_nonce('krypto_quiz_reward')) . '" style="display:none"></span>';
+});
+add_action('wp_ajax_krypto_quiz_reward', function() {
+    $user_id = ip_ajax_require_login();
+    ip_ajax_verify_nonce_field('nonce', 'krypto_quiz_reward');
+    $frage = ip_post_int('frage', 0);
+    $punkte = ip_post_int('punkte', 0);
+    if ($frage < 1 || $frage > 8) wp_send_json_error(['message' => 'Ungültig'], 400);
+    if ($punkte !== 5 && $punkte !== -2) wp_send_json_error(['message' => 'Ungültig'], 400);
+    ip_points_apply_once($user_id, 'krypto_quiz_frage_' . $frage . '_rewarded', $punkte, 'Krypto-Quiz Frage ' . $frage);
+    wp_send_json_success(['message' => $punkte . ' P']);
+});
+add_action('wp_ajax_nopriv_krypto_quiz_reward', function() { wp_send_json_error(['message' => 'Nicht eingeloggt'], 401); });
+-->
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Der Beschaffungsprozess</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Interaktive Prozess-Schritte */
+.prozess-flow{display:flex;flex-direction:column;gap:.4rem;}
+.pf-step{border-radius:6px;overflow:hidden;cursor:pointer;transition:.15s;border:2px solid #2e2e2e;}
+.pf-step:hover,.pf-step.open{border-color:var(--gelb);}
+.pf-head{display:flex;align-items:center;gap:.85rem;padding:.75rem 1rem;background:#252525;user-select:none;}
+.pf-nr{width:28px;height:28px;border-radius:50%;background:var(--gelb);color:#000;font-weight:700;font-size:.82rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pf-titel{font-size:.92rem;font-weight:700;color:#eee;flex:1;}
+.pf-dokument{font-size:.75rem;color:var(--gelb);background:#2a2200;padding:2px 10px;border-radius:8px;white-space:nowrap;}
+.pf-arrow{color:#888;font-size:.8rem;transition:transform .2s;}
+.pf-step.open .pf-arrow{transform:rotate(90deg);}
+.pf-body{display:none;padding:1rem 1.1rem;background:#1f1f1f;font-size:.87rem;color:#bbb;line-height:1.7;border-top:1px solid #2e2e2e;}
+.pf-step.open .pf-body{display:block;}
+.pf-body strong{color:#eee;}
+
+/* Fehler-Spiel */
+.fehler-spiel{margin:.5rem 0;}
+.fs-szenario{background:#252525;border-radius:6px;padding:1.1rem;margin-bottom:.75rem;}
+.fs-frage{font-size:.9rem;color:#eee;margin-bottom:.75rem;font-weight:600;}
+.fs-opts{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
+.fs-opt{background:#1f1f1f;border:2px solid #333;border-radius:5px;padding:.6rem .85rem;cursor:pointer;font-size:.84rem;color:#ccc;transition:.15s;text-align:center;}
+.fs-opt:hover:not(.locked){border-color:var(--gelb);color:#eee;}
+.fs-opt.richtig{border-color:#27ae60;background:#0d2318;color:#80d080;}
+.fs-opt.falsch{border-color:#c0392b;background:#2a0d0d;color:#f08080;}
+.fs-opt.locked{cursor:default;}
+.fs-feedback{font-size:.84rem;margin-top:.6rem;padding:.6rem .9rem;border-radius:4px;display:none;line-height:1.6;}
+.fs-feedback.show.ok{display:block;background:#0d2318;border:1px solid #4a8a4a;color:#80d080;}
+.fs-feedback.show.fail{display:block;background:#2a0d0d;border:1px solid #8a3a3a;color:#ccc;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was ist Beschaffung?</h2>
+
+<p>Beschaffung (auch: Einkauf oder Procurement) umfasst alle Aktivitäten, die nötig sind, um ein Unternehmen mit den benötigten Gütern und Dienstleistungen zu versorgen – von der Bedarfsermittlung bis zur Lieferung. In der IT betrifft das Hardware, Software, Cloud-Dienste, externe Entwickler oder ganze IT-Projekte.</p>
+
+<p>Ein strukturierter Beschaffungsprozess verhindert Fehlkäufe, stellt sicher dass rechtliche Anforderungen erfüllt werden (z.B. <a href="https://informatik-pruefung.de/kurse/dsgvo-datenschutz/lektionen/grundprinzipien-dsgvo/">DSGVO</a>-konforme Anbieter) und schützt das Unternehmen vor überhöhten Preisen. Ohne Prozess wird oft das Erstbeste gekauft – und erst im Betrieb merkt man, dass es nicht passt.</p>
+
+<h2>2) Der Beschaffungsprozess – klicke auf jeden Schritt</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Beschaffungsprozess – Schritt für Schritt</div>
+  <div class="prozess-flow" id="prozess">
+
+    <div class="pf-step" onclick="toggleStep(this)">
+      <div class="pf-head">
+        <div class="pf-nr">1</div>
+        <div class="pf-titel">Bedarfsermittlung</div>
+        <div class="pf-dokument">Bedarfsanforderung</div>
+        <div class="pf-arrow">›</div>
+      </div>
+      <div class="pf-body">
+        <strong>Was brauchen wir, warum und wann?</strong><br>
+        Der Prozess beginnt in der Fachabteilung oder der IT: Es wird ein Bedarf festgestellt – neuer Server, neue Lizenzen, externer Entwickler. Die Bedarfsanforderung (intern) beschreibt grob was benötigt wird und warum. Sie muss von einer berechtigten Stelle (Teamleiter, IT-Leiter) genehmigt werden. Ohne Genehmigung keine Beschaffung – das verhindert unkontrollierten Einkauf.
+      </div>
+    </div>
+
+    <div class="pf-step" onclick="toggleStep(this)">
+      <div class="pf-head">
+        <div class="pf-nr">2</div>
+        <div class="pf-titel">Anforderungsdefinition</div>
+        <div class="pf-dokument">Lastenheft</div>
+        <div class="pf-arrow">›</div>
+      </div>
+      <div class="pf-body">
+        <strong>Was genau muss es können?</strong><br>
+        Das <a href="https://informatik-pruefung.de/kurse/angebotsvergleich-beschaffung/lektionen/lastenheft-pflichtenheft/" style="color:var(--gelb)">Lastenheft</a> beschreibt aus Sicht des Auftraggebers, was das beschaffte System oder die Dienstleistung leisten muss. Funktionale Anforderungen (Was soll es tun?), nicht-funktionale Anforderungen (<a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/was-ist-qualitaet/" style="color:var(--gelb)">ISO 25010</a>: Performance, Sicherheit, Skalierbarkeit) und Rahmenbedingungen (Budget, Zeitplan, DSGVO). Je präziser das Lastenheft, desto besser die eingehenden Angebote.
+      </div>
+    </div>
+
+    <div class="pf-step" onclick="toggleStep(this)">
+      <div class="pf-head">
+        <div class="pf-nr">3</div>
+        <div class="pf-titel">Marktrecherche & Lieferantensuche</div>
+        <div class="pf-dokument">Lieferantenliste</div>
+        <div class="pf-arrow">›</div>
+      </div>
+      <div class="pf-body">
+        <strong>Wer kommt als Lieferant infrage?</strong><br>
+        Vor dem Einholen von Angeboten wird der Markt erkundet: Welche Anbieter gibt es? Welche erfüllen grundlegende Kriterien (Zertifizierungen, Referenzen, Finanzkraft)? Bei öffentlichen Aufträgen ab bestimmten Wertgrenzen ist eine EU-weite Ausschreibung (Vergaberecht) vorgeschrieben. In Unternehmen gibt es oft eine <strong>Lieferantenliste</strong> (approved vendor list) mit bereits geprüften Lieferanten.
+      </div>
+    </div>
+
+    <div class="pf-step" onclick="toggleStep(this)">
+      <div class="pf-head">
+        <div class="pf-nr">4</div>
+        <div class="pf-titel">Anfrage & Angebote einholen</div>
+        <div class="pf-dokument">RFQ / RFP</div>
+        <div class="pf-arrow">›</div>
+      </div>
+      <div class="pf-body">
+        <strong>Angebote auf Basis des Lastenhefts anfordern</strong><br>
+        Das Lastenheft wird an ausgewählte Lieferanten gesendet mit der Bitte um ein Angebot. Zwei Formate: <strong>RFQ (Request for Quotation)</strong> – Preisanfrage für klar definierte Produkte. <strong>RFP (Request for Proposal)</strong> – Lösungsvorschlag und Preisangebot für komplexe Projekte. Alle Lieferanten erhalten identische Informationen, damit die Angebote vergleichbar sind. Mindestens <strong>3 Angebote</strong> sollten eingeholt werden.
+      </div>
+    </div>
+
+    <div class="pf-step" onclick="toggleStep(this)">
+      <div class="pf-head">
+        <div class="pf-nr">5</div>
+        <div class="pf-titel">Angebotsvergleich & Auswahl</div>
+        <div class="pf-dokument">Vergleichsmatrix</div>
+        <div class="pf-arrow">›</div>
+      </div>
+      <div class="pf-body">
+        <strong>Preise und Qualität objektiv vergleichen</strong><br>
+        Die eingegangenen Angebote werden systematisch verglichen – quantitativ (Preisvergleich, <a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/total-cost-of-ownership/" style="color:var(--gelb)">TCO</a>) und qualitativ (<a href="https://informatik-pruefung.de/kurse/angebotsvergleich-beschaffung/lektionen/qualitativer-angebotsvergleich/" style="color:var(--gelb)">Nutzwertanalyse</a>). Das Ergebnis ist eine nachvollziehbare, dokumentierte Entscheidung. Beliebtes IHK-Prüfungsthema: quantitativer und qualitativer Angebotsvergleich.
+      </div>
+    </div>
+
+    <div class="pf-step" onclick="toggleStep(this)">
+      <div class="pf-head">
+        <div class="pf-nr">6</div>
+        <div class="pf-titel">Vertragsverhandlung & Bestellung</div>
+        <div class="pf-dokument">Vertrag / Bestellung</div>
+        <div class="pf-arrow">›</div>
+      </div>
+      <div class="pf-body">
+        <strong>Konditionen aushandeln und verbindlich beauftragen</strong><br>
+        Vor Vertragsschluss können Konditionen verhandelt werden: Preis, Liefertermin, Zahlungsziele, Garantie, <a href="https://informatik-pruefung.de/kurse/it-recht-lizenzen/lektionen/service-level-agreement/" style="color:var(--gelb)">SLA</a>. Der unterzeichnete Vertrag ist bindend. Wichtig: Den <a href="https://informatik-pruefung.de/kurse/angebotsvergleich-beschaffung/lektionen/vertragsarten-it/" style="color:var(--gelb)">richtigen Vertragstyp</a> wählen (Kauf, Werk, Dienst, Miete).
+      </div>
+    </div>
+
+    <div class="pf-step" onclick="toggleStep(this)">
+      <div class="pf-head">
+        <div class="pf-nr">7</div>
+        <div class="pf-titel">Wareneingang & Prüfung</div>
+        <div class="pf-dokument">Lieferschein / Abnahmeprotokoll</div>
+        <div class="pf-arrow">›</div>
+      </div>
+      <div class="pf-body">
+        <strong>Lieferung prüfen, Mängel sofort rügen</strong><br>
+        Bei Wareneingang wird geprüft: Stimmt die Lieferung mit der Bestellung überein? Keine sichtbaren Mängel? Bei Kaufverträgen gilt die <strong>Rügepflicht</strong>: Mängel müssen unverzüglich (bei offensichtlichen Mängeln sofort, bei versteckten Mängeln nach Entdeckung) angezeigt werden – sonst erlischt der Gewährleistungsanspruch.
+      </div>
+    </div>
+
+    <div class="pf-step" onclick="toggleStep(this)">
+      <div class="pf-head">
+        <div class="pf-nr">8</div>
+        <div class="pf-titel">Rechnungsprüfung & Zahlung</div>
+        <div class="pf-dokument">Rechnung / Buchungsbeleg</div>
+        <div class="pf-arrow">›</div>
+      </div>
+      <div class="pf-body">
+        <strong>Rechnung auf Richtigkeit prüfen, dann zahlen</strong><br>
+        Die Rechnung wird gegen Bestellung und Lieferschein abgeglichen: Stimmen Menge, Preis und Artikel? Ist die gesetzliche Mehrwertsteuer korrekt ausgewiesen? Skonto nutzen wenn wirtschaftlich sinnvoll. Erst nach positiver Prüfung wird die Zahlung freigegeben. Die Rechnung muss als Buchungsbeleg archiviert werden (GoBD: 10 Jahre Aufbewahrungspflicht).
+      </div>
+    </div>
+
+  </div>
+  <div class="sim-note">Klicke auf jeden Schritt, um Details zu sehen. In der IHK-Prüfung werden Szenarien beschrieben und gefragt, in welcher Phase des Beschaffungsprozesses man sich befindet.</div>
+</div>
+
+<h2>3) Typische Fehler im Beschaffungsprozess – erkennst du sie?</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Szenarien-Quiz – Welcher Fehler steckt dahinter?</div>
+
+  <div class="fehler-spiel">
+    <div class="fs-szenario" id="fq1">
+      <div class="fs-frage">🖥 Das IT-Team kauft direkt drei neue Server, ohne den Einkauf oder das Management zu informieren. Was fehlt im Prozess?</div>
+      <div class="fs-opts">
+        <div class="fs-opt" onclick="checkFq('fq1','a')">Kein Angebotsvergleich</div>
+        <div class="fs-opt" data-richtig onclick="checkFq('fq1','b')">Keine Bedarfsgenehmigung</div>
+        <div class="fs-opt" onclick="checkFq('fq1','c')">Kein Lastenheft</div>
+        <div class="fs-opt" onclick="checkFq('fq1','d')">Kein Lieferant</div>
+      </div>
+      <div class="fs-feedback" id="fq1-fb"></div>
+    </div>
+
+    <div class="fs-szenario" id="fq2">
+      <div class="fs-frage">📋 Ein Unternehmen fordert Angebote an, ohne den Lieferanten zu sagen was das System leisten muss. Die Angebote sind völlig unterschiedlich und nicht vergleichbar. Was wurde versäumt?</div>
+      <div class="fs-opts">
+        <div class="fs-opt" onclick="checkFq('fq2','a')">Lieferantenbewertung</div>
+        <div class="fs-opt" onclick="checkFq('fq2','b')">Vertragsverhandlung</div>
+        <div class="fs-opt" data-richtig onclick="checkFq('fq2','c')">Erstellen eines Lastenhefts</div>
+        <div class="fs-opt" onclick="checkFq('fq2','d')">Rechnungsprüfung</div>
+      </div>
+      <div class="fs-feedback" id="fq2-fb"></div>
+    </div>
+
+    <div class="fs-szenario" id="fq3">
+      <div class="fs-frage">📦 Neue Laptops werden geliefert. Drei Geräte haben sichtbare Kratzer auf dem Gehäuse. Das IT-Team nimmt die Geräte trotzdem an und meldet den Schaden erst zwei Wochen später. Was ist das rechtliche Problem?</div>
+      <div class="fs-opts">
+        <div class="fs-opt" onclick="checkFq('fq3','a')">Fehlender Lieferschein</div>
+        <div class="fs-opt" data-richtig onclick="checkFq('fq3','b')">Versäumte Rügepflicht – Gewährleistungsanspruch möglicherweise erloschen</div>
+        <div class="fs-opt" onclick="checkFq('fq3','c')">Falsches Zahlungsziel</div>
+        <div class="fs-opt" onclick="checkFq('fq3','d')">Kein SLA vereinbart</div>
+      </div>
+      <div class="fs-feedback" id="fq3-fb"></div>
+    </div>
+  </div>
+</div>
+
+<h2>4) Beschaffungsarten im Überblick</h2>
+
+<table>
+  <thead><tr><th>Art</th><th>Beschreibung</th><th>Wann?</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Einzelbeschaffung</strong></td><td>Ware wird erst bestellt, wenn konkreter Bedarf besteht</td><td>Günstig bei teuren, seltenen oder individuellen Produkten</td></tr>
+    <tr><td><strong>Vorratsbeschaffung</strong></td><td>Regelmäßig größere Mengen auf Lager kaufen</td><td>Bei günstigen Preisen bei Großmengen, Verbrauchsmaterial</td></tr>
+    <tr><td><strong>Just-in-Time</strong></td><td>Lieferung exakt dann, wenn Bedarf entsteht – kein Lager</td><td>Schlanke Prozesse, hohe Zuverlässigkeit des Lieferanten nötig</td></tr>
+    <tr><td><strong>Rahmenvertrag</strong></td><td>Feste Konditionen für wiederkehrende Beschaffungen vereinbaren</td><td>Günstige Preise bei regelmäßigem Bedarf, z.B. Verbrauchsmaterial</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Der Beschaffungsprozess läuft in acht Schritten: Bedarfsermittlung → Anforderungsdefinition (Lastenheft) → Marktrecherche → Angebote einholen (RFQ/RFP) → Angebotsvergleich → Vertragsschluss → Wareneingang mit Prüfung → Rechnungsprüfung. Jeder Schritt produziert ein Dokument. Häufige Fehler: Genehmigung überspringen, kein Lastenheft erstellen, Mängel nicht sofort rügen. Bei Kaufverträgen gilt Rügepflicht – sichtbare Mängel müssen sofort gemeldet werden.</p>
+
+</div>
+<script>
+function toggleStep(el){el.classList.toggle('open');}
+const fqTexts={
+  fq1:{richtig:'b',ok:'Genau! Ohne Genehmigung der Bedarfsanforderung läuft der Einkauf unkontrolliert. Unternehmen haben klare Beschaffungsrichtlinien, wer was bis zu welchem Betrag genehmigen darf.',fail:'Nicht ganz. Das Kernproblem ist fehlende Genehmigung: Das IT-Team hat selbst entschieden und gekauft, ohne den vorgeschriebenen Freigabeprozess zu durchlaufen.'},
+  fq2:{richtig:'c',ok:'Richtig! Ohne Lastenheft wissen Lieferanten nicht, was gefordert wird – und jeder interpretiert die Anforderungen anders. Die Angebote sind dann nicht vergleichbar.',fail:'Nicht korrekt. Das Problem liegt früher: Ohne präzises Lastenheft können Lieferanten keine vergleichbaren Angebote machen.'},
+  fq3:{richtig:'b',ok:'Korrekt! Bei sichtbaren Mängeln gilt die Rügepflicht: Sie müssen sofort (unverzüglich) angezeigt werden. Wer zwei Wochen wartet, riskiert, dass der Gewährleistungsanspruch erlischt.',fail:'Nicht richtig. Das rechtliche Problem ist die Rügepflicht: Sichtbare Mängel müssen bei Kaufverträgen sofort gemeldet werden – sonst kann man sich später nicht mehr darauf berufen.'}
+};
+function checkFq(id,opt){
+  const box=document.getElementById(id);
+  if(box.dataset.done)return;
+  box.dataset.done='1';
+  const opts=box.querySelectorAll('.fs-opt');
+  const richtig=fqTexts[id].richtig;
+  const letters=['a','b','c','d'];
+  opts.forEach((o,i)=>{
+    o.classList.add('locked');
+    if(letters[i]===richtig)o.classList.add('richtig');
+    else if(letters[i]===opt&&opt!==richtig)o.classList.add('falsch');
+  });
+  const fb=document.getElementById(id+'-fb');
+  const ok=opt===richtig;
+  fb.className='fs-feedback show '+(ok?'ok':'fail');
+  fb.textContent=ok?fqTexts[id].ok:fqTexts[id].fail;
+}
+</script>
+</body>
+</html>

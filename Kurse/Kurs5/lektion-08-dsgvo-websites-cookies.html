@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSGVO auf Websites – Cookies, Tracking und Datenschutzerklärung</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Cookie-Typen */
+.cookie-typen{display:flex;flex-direction:column;gap:.45rem;}
+.ct-item{display:flex;gap:.85rem;padding:.65rem .9rem;border-radius:5px;}
+.ct-item.nötig{background:#0d2318;border-left:3px solid #27ae60;}
+.ct-item.analyse{background:#2a2200;border-left:3px solid var(--gelb);}
+.ct-item.marketing{background:#2a0d0d;border-left:3px solid #c0392b;}
+.ct-badge{font-size:.7rem;font-weight:700;white-space:nowrap;padding:2px 8px;border-radius:8px;margin-top:.25rem;height:fit-content;}
+.nötig .ct-badge{background:#27ae60;color:#fff;}
+.analyse .ct-badge{background:var(--gelb);color:#000;}
+.marketing .ct-badge{background:#c0392b;color:#fff;}
+.ct-txt{font-size:.85rem;line-height:1.65;}
+.nötig .ct-txt{color:#80d080;}
+.analyse .ct-txt{color:#ccc;}
+.marketing .ct-txt{color:#ccc;}
+.ct-txt strong{color:#eee;}
+
+/* Banner Mockup */
+.banner-mockup{background:#1f1f1f;border:1px solid #333;border-radius:6px;padding:1.1rem 1.25rem;}
+.bm-titel{font-size:.9rem;font-weight:700;color:#eee;margin-bottom:.35rem;}
+.bm-txt{font-size:.82rem;color:#bbb;margin-bottom:.75rem;line-height:1.6;}
+.bm-buttons{display:flex;gap:.5rem;flex-wrap:wrap;}
+.bm-btn{border-radius:4px;padding:.4rem .85rem;font-size:.82rem;font-weight:700;cursor:pointer;border:none;}
+.bm-btn.alle{background:var(--gelb);color:#000;}
+.bm-btn.nötig{background:#1a1a1a;border:1px solid #555;color:#aaa;}
+.bm-btn.einst{background:#252525;border:1px solid #444;color:#ccc;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Warum ist DSGVO bei Websites so relevant?</h2>
+
+<p>Praktisch jede Website, die für EU-Nutzer erreichbar ist, verarbeitet personenbezogene Daten – allein durch das Aufrufen der Seite werden IP-Adresse und Zeitpunkt im Serverlog gespeichert. Sobald Kontaktformulare, Nutzerkonten, Newsletter, Analyse-Tools oder Werbung hinzukommen, wird die Datenverarbeitung umfangreicher. Für IT-Fachleute, die Websites entwickeln, betreiben oder beraten, ist das Verständnis der datenschutzrechtlichen Anforderungen deshalb unverzichtbar.</p>
+
+<p>Gerade das Thema Cookies ist in den letzten Jahren durch eine Welle behördlicher Verfahren und Abmahnungen in den Fokus gerückt. Die Grundregel, die sich durch Rechtsprechung und Aufsichtsbehörden etabliert hat, ist klar: Nicht notwendige Cookies dürfen erst nach einer aktiven Einwilligung gesetzt werden.</p>
+
+<h2>2) Cookie-Typen und ihre datenschutzrechtliche Einordnung</h2>
+
+<p>Cookies sind kleine Textdateien, die im Browser des Nutzers gespeichert werden. Sie dienen ganz unterschiedlichen Zwecken – und je nach Zweck gelten unterschiedliche rechtliche Anforderungen. Das Telemediendatenschutzgesetz (TDDDG, bis 2021: TTDSG) regelt in Deutschland den Einsatz von Cookies ergänzend zur DSGVO.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Cookie-Typen im Überblick</div>
+  <div class="cookie-typen">
+    <div class="ct-item nötig">
+      <div class="ct-badge">Ohne Einwilligung zulässig</div>
+      <div class="ct-txt"><strong>Technisch notwendige Cookies</strong> sind unerlässlich für die Grundfunktion der Website. Ohne sie kann die Website nicht korrekt genutzt werden. Beispiele: Session-Cookie für den Warenkorb, Login-Cookie, CSRF-Token für Formularsicherheit, Cookie zum Speichern von Cookieeinstellungen selbst. Diese dürfen ohne Einwilligung gesetzt werden – aber die Nutzer müssen trotzdem darüber informiert werden.</div>
+    </div>
+    <div class="ct-item analyse">
+      <div class="ct-badge">Einwilligung nötig</div>
+      <div class="ct-txt"><strong>Analyse- und Statistik-Cookies</strong> messen, wie Nutzer die Website verwenden – Seitenaufrufe, Verweildauer, Absprungraten. Typisches Beispiel: Google Analytics, Matomo (wenn nicht anonymisiert konfiguriert). Auch wenn die erhobenen Daten primär dem Websitebetreiber dienen, ist eine Einwilligung erforderlich, da personenbezogene Daten (IP-Adressen, Nutzungsprofile) verarbeitet werden.</div>
+    </div>
+    <div class="ct-item marketing">
+      <div class="ct-badge">Einwilligung nötig</div>
+      <div class="ct-txt"><strong>Marketing- und Tracking-Cookies</strong> erstellen Nutzerprofile für gezielte Werbung. Sie verfolgen Nutzer über mehrere Websites hinweg und ermöglichen verhaltensbasiertes Targeting. Beispiele: Facebook Pixel, Google Ads Conversion Tracking, Retargeting-Pixel. Diese Cookies dürfen keinesfalls ohne explizite, vorherige Einwilligung gesetzt werden. Die Einwilligung muss granular sein: Nutzer müssen jeden Zweck separat erlauben können.</div>
+    </div>
+  </div>
+</div>
+
+<h2>3) Das Cookie-Banner – was rechtlich notwendig ist</h2>
+
+<p>Cookie-Banner sind mittlerweile auf fast jeder Website zu finden – aber viele davon sind DSGVO-widrig gestaltet. Die Aufsichtsbehörden haben in zahlreichen Verfahren klargestellt, was ein rechtskonformes Banner können muss.</p>
+
+<p>Ein wirksames Cookie-Banner muss einen <strong>gleichwertigen Ablehnen-Button</strong> bieten: Es darf nicht so gestaltet sein, dass „Alle akzeptieren" prominent in gelb-orange leuchtet, während „Nur notwendige" grau und klein in der Ecke versteckt ist. Die Wahlmöglichkeiten müssen optisch gleichwertig gestaltet sein. Außerdem muss die Einwilligung vor dem Setzen der Cookies erfolgen – nicht erst danach.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Beispiel eines rechtskonformen Cookie-Banners</div>
+  <div class="banner-mockup">
+    <div class="bm-titel">🍪 Diese Website verwendet Cookies</div>
+    <div class="bm-txt">Wir nutzen Cookies, um diese Website zu betreiben und – mit Ihrer Einwilligung – um die Nutzung zu analysieren und Ihnen relevante Inhalte anzuzeigen. Sie können Ihre Einwilligung jederzeit in unseren Einstellungen widerrufen. Mehr in unserer <a href="#" style="color:var(--gelb);">Datenschutzerklärung</a>.</div>
+    <div class="bm-buttons">
+      <button class="bm-btn alle">Alle akzeptieren</button>
+      <button class="bm-btn einst">Einstellungen</button>
+      <button class="bm-btn nötig">Nur notwendige</button>
+    </div>
+  </div>
+  <div class="sim-note">Alle drei Buttons sind optisch klar erkennbar und vergleichbar prominent. „Nur notwendige" darf nicht versteckt oder als Nebenlink gestaltet sein. Das „X-zum-Schließen" gilt als unzureichende Ablehnung und wurde von Behörden beanstandet.</div>
+</div>
+
+<h2>4) Die Datenschutzerklärung</h2>
+
+<p>Jede Website, die personenbezogene Daten verarbeitet, braucht eine <strong>Datenschutzerklärung</strong>. Sie ist die Umsetzung des Informationsrechts (Art. 13/14 DSGVO) und muss vollständig, klar verständlich und in der Sprache der Nutzer verfasst sein. Datenschutzerkärungen in Juristendeutsch, die niemand versteht, erfüllen nicht die Anforderung der „einfachen Sprache".</p>
+
+<p>Die Datenschutzerklärung muss für jeden Datenverarbeitungsvorgang angeben: wer verarbeitet (Verantwortlicher mit Kontaktdaten), welche Daten, zu welchem Zweck, auf welcher Rechtsgrundlage, wie lange und welche Rechte die Nutzer haben. Bei Einbindung externer Dienste (Google Fonts, YouTube-Videos, Kontaktformulare mit Drittanbietern) müssen auch diese aufgeführt werden – inklusive Hinweis auf mögliche Drittlandübertragungen.</p>
+
+<table>
+  <thead><tr><th>Pflichtinhalt der Datenschutzerklärung</th><th>Typischer Fehler</th></tr></thead>
+  <tbody>
+    <tr><td>Name und Kontaktdaten des Verantwortlichen</td><td>Nur Firmenname ohne Postanschrift und E-Mail</td></tr>
+    <tr><td>Kontaktdaten des DSB (falls vorhanden)</td><td>DSB nicht erwähnt, obwohl bestellt</td></tr>
+    <tr><td>Zweck und Rechtsgrundlage jeder Verarbeitung</td><td>Nur „zur Verbesserung unserer Dienste" ohne Rechtsgrundlage</td></tr>
+    <tr><td>Empfänger und Auftragsverarbeiter</td><td>Eingebettete Google-Dienste nicht erwähnt</td></tr>
+    <tr><td>Speicherdauer oder Kriterien für die Festlegung</td><td>Fehlt komplett</td></tr>
+    <tr><td>Alle Betroffenenrechte inkl. Beschwerderecht bei Behörde</td><td>Beschwerderecht bei Aufsichtsbehörde fehlt</td></tr>
+    <tr><td>Drittlandübertragungen mit Rechtsgrundlage</td><td>US-Dienste eingebunden ohne Erwähnung</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Technisch notwendige Cookies dürfen ohne Einwilligung gesetzt werden, Analyse- und Marketing-Cookies nicht. Cookie-Banner müssen Ablehnen und Akzeptieren gleichwertig gestalten. Die Datenschutzerklärung muss für jede Datenverarbeitung Verantwortlichen, Zweck, Rechtsgrundlage, Empfänger, Speicherdauer, Betroffenenrechte und Beschwerderecht enthalten. Externe Dienste wie Google Analytics, YouTube-Einbettungen oder Google Fonts müssen in der Datenschutzerklärung aufgeführt werden, da sie eigene Datenverarbeitungen auslösen.</p>
+
+</div>
+</body>
+</html>

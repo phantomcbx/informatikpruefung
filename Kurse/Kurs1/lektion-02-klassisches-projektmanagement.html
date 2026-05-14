@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klassisches Projektmanagement – Phasen, Meilensteine, Projektauftrag</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+h3{font-size:1.05rem;font-weight:700;margin:1.8rem 0 .4rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Phasenschritte */
+.schritte{list-style:none;padding:0;margin:.25rem 0;}
+.schritt{display:flex;gap:1rem;padding:.8rem 0;border-bottom:1px solid #252525;}
+.schritt:last-child{border-bottom:none;}
+.s-num{flex-shrink:0;width:32px;height:32px;border-radius:50%;background:var(--gelb);color:#000;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center;margin-top:.1rem;}
+.s-body strong{display:block;font-size:.93rem;color:#eee;margin-bottom:.2rem;}
+.s-body span{font-size:.86rem;color:#bbb;line-height:1.65;}
+.s-out{display:block;font-size:.8rem;color:var(--gelb);margin-top:.3rem;}
+.s-out::before{content:'→ ';}
+
+/* Meilenstein-Timeline */
+.tl{position:relative;padding-left:2.2rem;margin:.5rem 0;}
+.tl::before{content:'';position:absolute;left:.65rem;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--gelb),#333);}
+.tl-item{position:relative;padding:.5rem 0 .5rem .5rem;margin-bottom:.3rem;}
+.tl-dot{position:absolute;left:-1.85rem;top:.7rem;width:14px;height:14px;border-radius:50%;background:var(--gelb);border:2px solid #1a1a1a;}
+.tl-dot.krit{background:#c0392b;}
+.tl-label{font-size:.87rem;color:#eee;font-weight:600;}
+.tl-sub{font-size:.8rem;color:#888;margin-top:.1rem;}
+
+/* Projektauftrag-Formular */
+.pa{background:#1f1f1f;border:1px solid #333;border-radius:6px;overflow:hidden;}
+.pa-row{display:grid;grid-template-columns:160px 1fr;border-bottom:1px solid #2a2a2a;}
+.pa-row:last-child{border-bottom:none;}
+.pa-key{padding:.55rem .85rem;font-size:.83rem;font-weight:700;color:var(--gelb);background:#252525;}
+.pa-val{padding:.55rem .85rem;font-size:.83rem;color:#ccc;line-height:1.6;}
+
+/* Rollen-Grid */
+.rollen-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:.5rem 0;}
+.rolle{background:#252525;border-radius:6px;padding:.9rem 1rem;}
+.rolle-titel{font-size:.82rem;font-weight:700;color:var(--gelb);margin-bottom:.3rem;}
+.rolle-txt{font-size:.84rem;color:#bbb;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Klassisch vs. agil – die grundlegende Unterscheidung</h2>
+
+<p>Es gibt zwei grundlegende Denkschulen im Projektmanagement. Das <strong>klassische (plangetriebene) PM</strong> setzt voraus, dass ein Projekt vollständig im Voraus geplant werden kann. Alle Anforderungen werden zu Beginn definiert, ein detaillierter Plan erstellt und anschließend umgesetzt. Das <a href="https://informatik-pruefung.de/kurse/projektmanagement-methoden/lektionen/scrum-rollen-events-artefakte/">agile PM</a> akzeptiert hingegen, dass sich Anforderungen ändern, und arbeitet in kurzen Zyklen mit regelmäßigem Feedback.</p>
+
+<p>Klassisches PM ist sinnvoll, wenn die Anforderungen <strong>stabil und vollständig bekannt</strong> sind – z.B. bei einer Netzwerkverkabelung, einem Server-Rollout oder einer Rechenzentrumsumzug. Es ist weniger geeignet, wenn sich Anforderungen während des Projekts ändern werden.</p>
+
+<h2>2) Die fünf Phasen im Detail</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Projektphasen – klassisches PM nach DIN 69901</div>
+  <ul class="schritte">
+    <li class="schritt">
+      <div class="s-num">1</div>
+      <div class="s-body">
+        <strong>Initiierung</strong>
+        <span>Ist das Projekt sinnvoll und machbar? Machbarkeitsanalyse, Zieldefinition, erste Ressourcenabschätzung. Das Ergebnis ist der unterschriebene Projektauftrag – ohne ihn ist das Projekt nicht offiziell freigegeben.</span>
+        <span class="s-out">Projektauftrag, Machbarkeitsanalyse</span>
+      </div>
+    </li>
+    <li class="schritt">
+      <div class="s-num">2</div>
+      <div class="s-body">
+        <strong>Planung</strong>
+        <span>Die aufwändigste Phase. Alle Planungsartefakte entstehen: <a href="https://informatik-pruefung.de/kurse/projektmanagement-methoden/lektionen/projektstrukturplan/" style="color:var(--gelb)">PSP</a>, <a href="https://informatik-pruefung.de/kurse/projektmanagement-methoden/lektionen/netzplan-kritischer-pfad/" style="color:var(--gelb)">Netzplan</a>, <a href="https://informatik-pruefung.de/kurse/projektmanagement-methoden/lektionen/gantt-diagramm/" style="color:var(--gelb)">Gantt-Diagramm</a>, <a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/kostenarten/" style="color:var(--gelb)">Kostenplan</a>, Risikoregister. Fehler in dieser Phase werden in allen späteren Phasen teuer.</span>
+        <span class="s-out">PSP, Netzplan, Gantt, Ressourcenplan, Kostenplan, Risikoregister</span>
+      </div>
+    </li>
+    <li class="schritt">
+      <div class="s-num">3</div>
+      <div class="s-body">
+        <strong>Durchführung</strong>
+        <span>Die eigentliche Arbeit: Arbeitspakete werden abgearbeitet, das Team koordiniert, Lieferanten gesteuert. Regelmäßige Statusberichte informieren Auftraggeber und Stakeholder.</span>
+        <span class="s-out">Lauffähige Ergebnisse, Statusberichte, Protokolle</span>
+      </div>
+    </li>
+    <li class="schritt">
+      <div class="s-num">4</div>
+      <div class="s-body">
+        <strong>Überwachung & Steuerung</strong>
+        <span>Läuft <em>parallel</em> zur Durchführung. Kontinuierlicher <a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/soll-ist-vergleich/" style="color:var(--gelb)">Soll-Ist-Vergleich</a> in drei Dimensionen: Termin, Budget, Qualität. Bei Abweichungen werden Steuermaßnahmen eingeleitet.</span>
+        <span class="s-out">Abweichungsanalysen, Change Requests, aktualisierter Plan</span>
+      </div>
+    </li>
+    <li class="schritt">
+      <div class="s-num">5</div>
+      <div class="s-body">
+        <strong>Abschluss</strong>
+        <span>Formale Abnahme durch den Auftraggeber (schriftlich). Ressourcenfreigabe, Abschlussdokumentation, Lessons Learned. Das Projekt ist erst dann offiziell beendet.</span>
+        <span class="s-out">Abnahmeprotokoll, Abschlussdokumentation, Lessons-Learned-Bericht</span>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<h2>3) Meilensteine</h2>
+
+<p>Ein <strong>Meilenstein</strong> ist ein definierter, messbarer Zwischenzustand im Projektverlauf – kein Zeitraum, sondern ein Punkt. Er ist entweder erreicht oder nicht. „80 % fertig" ist kein Meilenstein.</p>
+
+<p>Merkmale: binär (erreicht/nicht erreicht), objektiv prüfbar, mit konkretem Datum versehen. Meilensteine dienen als Kontrollpunkte: Hat das Projekt diesen Stand erreicht, kann es planmäßig weitergehen.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Meilensteinplan – Server-Migration (Beispiel)</div>
+  <div class="tl">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-label">M1 – Projektauftrag genehmigt</div>
+      <div class="tl-sub">Woche 1 · Formale Freigabe durch IT-Leiter und Geschäftsführung</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-label">M2 – Anforderungen vollständig dokumentiert</div>
+      <div class="tl-sub">Woche 2 · <a href="https://informatik-pruefung.de/kurse/angebotsvergleich-beschaffung/lektionen/lastenheft-pflichtenheft/" style="color:var(--gelb)">Lastenheft</a> vom Auftraggeber abgenommen</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-label">M3 – Hardware bestellt und geliefert</div>
+      <div class="tl-sub">Woche 5 · Lieferbestätigung liegt vor</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot krit"></div>
+      <div class="tl-label">M4 – Testmigration erfolgreich</div>
+      <div class="tl-sub">Woche 7 · Testprotokoll erstellt, alle Systeme im Testnetz funktionsfähig (kritischer Meilenstein)</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot krit"></div>
+      <div class="tl-label">M5 – Produktivmigration abgeschlossen</div>
+      <div class="tl-sub">Woche 9 · Alle Dienste wieder verfügbar, kein Datenverlust (kritischer Meilenstein)</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-label">M6 – Projekt formell abgenommen</div>
+      <div class="tl-sub">Woche 10 · Abnahmeprotokoll unterschrieben</div>
+    </div>
+  </div>
+  <div class="sim-note">Rote Punkte = kritische Meilensteine. Werden sie nicht erreicht, ist das Projektende gefährdet.</div>
+</div>
+
+<h2>4) Der Projektauftrag</h2>
+
+<p>Der Projektauftrag (englisch: Project Charter) ist das wichtigste Dokument der Initiierungsphase. Er genehmigt das Projekt offiziell und gibt dem Projektleiter die Befugnis, Ressourcen einzusetzen. Ohne unterschriebenen Projektauftrag kann das Projekt jederzeit ohne formale Konsequenzen gestoppt werden.</p>
+
+<p>Besonders wichtig ist der <strong>„Out of Scope"-Abschnitt</strong>: Er hält schriftlich fest, was das Projekt <em>nicht</em> liefert – und schützt damit vor <a href="https://informatik-pruefung.de/kurse/projektmanagement-methoden/lektionen/warum-projekte-scheitern/">Scope Creep</a>.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Musteraufbau Projektauftrag</div>
+  <div class="pa">
+    <div class="pa-row"><div class="pa-key">Projektname</div><div class="pa-val">Migration Dateiserver auf neue Hardware</div></div>
+    <div class="pa-row"><div class="pa-key">Auftraggeber</div><div class="pa-val">Max Müller, IT-Leiter, Muster GmbH</div></div>
+    <div class="pa-row"><div class="pa-key">Projektleiter</div><div class="pa-val">Anna Schmidt, Senior-Systemadministratorin</div></div>
+    <div class="pa-row"><div class="pa-key">Projektziel</div><div class="pa-val">Migration des primären Dateiservers auf neue Hardware bis 30.06. Ausfallzeit max. 4 Stunden. Alle Berechtigungen bleiben identisch.</div></div>
+    <div class="pa-row"><div class="pa-key">Out of Scope</div><div class="pa-val">Keine Änderung der Verzeichnisstruktur. Kein OS-Upgrade. Keine Neugestaltung des Berechtigungskonzepts.</div></div>
+    <div class="pa-row"><div class="pa-key">Budget</div><div class="pa-val">12.500 € (Hardware 8.000 €, Dienstleistung 3.500 €, Puffer 1.000 €)</div></div>
+    <div class="pa-row"><div class="pa-key">Laufzeit</div><div class="pa-val">15.05. – 30.06. (6 Wochen)</div></div>
+    <div class="pa-row"><div class="pa-key">Risiken</div><div class="pa-val">Lieferverzögerung Hardware → frühzeitig bestellen. Datenverlust → vollständiges <a href="https://informatik-pruefung.de/kurse/backup-strategien/lektionen/backup-arten/" style="color:var(--gelb)">Backup</a> vor Migrationsbeginn.</div></div>
+    <div class="pa-row"><div class="pa-key">Unterschriften</div><div class="pa-val">Auftraggeber: __________ · Projektleiter: __________ · Datum: __________</div></div>
+  </div>
+  <div class="sim-note">Der Out-of-Scope-Abschnitt ist entscheidend: Er legt schriftlich fest, was das Projekt nicht leistet – und verhindert Scope Creep durch nachträgliche Erweiterungswünsche.</div>
+</div>
+
+<h2>5) Rollen im klassischen PM</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Projektrollen und ihre Verantwortlichkeiten</div>
+  <div class="rollen-grid">
+    <div class="rolle">
+      <div class="rolle-titel">Auftraggeber / Sponsor</div>
+      <div class="rolle-txt">Genehmigt das Projekt, stellt Budget und Ressourcen bereit, nimmt das Ergebnis formal ab. Hat das größte Interesse am Projekterfolg.</div>
+    </div>
+    <div class="rolle">
+      <div class="rolle-titel">Projektleiter</div>
+      <div class="rolle-txt">Plant, koordiniert, überwacht und berichtet. Eskaliert Probleme an den Lenkungsausschuss. Hat keine disziplinarische Weisungsbefugnis.</div>
+    </div>
+    <div class="rolle">
+      <div class="rolle-titel">Projektteam</div>
+      <div class="rolle-txt">Führt Arbeitspakete aus, meldet Fortschritt und Probleme. Cross-funktional besetzt – alle nötigen Fähigkeiten im Team.</div>
+    </div>
+    <div class="rolle">
+      <div class="rolle-titel">Lenkungsausschuss</div>
+      <div class="rolle-txt">Strategische Entscheidungsinstanz. Wird bei Abweichungen eingeschaltet, die der Projektleiter nicht selbst lösen kann.</div>
+    </div>
+  </div>
+</div>
+
+<h2>6) Soll-Ist-Vergleich und Steuerung</h2>
+
+<p>Das Herzstück der Überwachungsphase ist der regelmäßige <strong><a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/soll-ist-vergleich/">Soll-Ist-Vergleich</a></strong> in drei Dimensionen:</p>
+
+<table>
+  <thead><tr><th>Dimension</th><th>Abweichung</th><th>Typische Gegenmaßnahmen</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Termin</strong></td><td>Aufgaben dauern länger als geplant</td><td>Puffer nutzen, Parallelisieren, Scope reduzieren</td></tr>
+    <tr><td><strong>Budget</strong></td><td>Kosten werden überschritten</td><td>Ressourceneinsatz prüfen, Scope oder Qualität reduzieren</td></tr>
+    <tr><td><strong>Qualität</strong></td><td>Ergebnisse entsprechen nicht den Anforderungen</td><td>Nacharbeit einplanen, Abnahmekriterien prüfen</td></tr>
+  </tbody>
+</table>
+
+<p>Ein fortgeschrittenes Werkzeug ist die <a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/earned-value-methode/">Earned-Value-Methode</a>, die alle drei Dimensionen in einer einzigen Kennzahl vereint.</p>
+
+<h2>Zusammenfassung</h2>
+
+<p>Klassisches PM arbeitet plangetrieben: Anforderungen werden vollständig zu Beginn definiert, ein detaillierter Plan erstellt und umgesetzt. Die fünf Phasen nach DIN 69901 sind Initiierung, Planung, Durchführung, Überwachung und Abschluss – wobei die letzten beiden parallel laufen. Meilensteine sind binäre Kontrollpunkte. Der Projektauftrag genehmigt das Projekt offiziell; sein Out-of-Scope-Abschnitt schützt vor Scope Creep. Der Soll-Ist-Vergleich in den Dimensionen Termin, Budget und Qualität ist das zentrale Überwachungswerkzeug.</p>
+
+</div>
+</body>
+</html>

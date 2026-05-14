@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auftragsverarbeitung und Auftragsverarbeitungsvertrag (AVV)</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.hinweis{background:var(--gelb-bg);border-left:4px solid var(--gelb);padding:.85rem 1rem;border-radius:0 5px 5px 0;margin:1rem 0;font-size:.93rem;}
+
+/* AVV-Inhalt */
+.avv-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;}
+.avv-item{background:#252525;border-radius:5px;padding:.8rem 1rem;border-left:3px solid var(--gelb);}
+.avv-titel{font-size:.84rem;font-weight:700;color:#eee;margin-bottom:.25rem;}
+.avv-txt{font-size:.82rem;color:#bbb;line-height:1.6;}
+
+/* Flussdiagramm-ähnliche Darstellung */
+.fluss{display:flex;flex-direction:column;gap:.35rem;}
+.fluss-item{display:flex;align-items:flex-start;gap:.85rem;padding:.6rem .85rem;background:#252525;border-radius:5px;}
+.fluss-nr{width:26px;height:26px;border-radius:50%;background:var(--gelb);color:#000;font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.15rem;}
+.fluss-txt{font-size:.87rem;color:#ccc;line-height:1.65;}
+.fluss-txt strong{color:#eee;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was ist Auftragsverarbeitung?</h2>
+
+<p>In modernen IT-Infrastrukturen verarbeiten Unternehmen personenbezogene Daten selten vollständig selbst. Stattdessen beauftragen sie externe Dienstleister: ein Cloud-Anbieter hostet die Datenbank, ein E-Mail-Marketing-Tool versendet Newsletter, ein IT-Dienstleister führt Systemwartung durch. In all diesen Fällen verarbeitet ein Dritter personenbezogene Daten – aber nicht für eigene Zwecke, sondern im Auftrag und nach Weisung des Unternehmens.</p>
+
+<p>Dieses Verhältnis nennt die DSGVO <strong>Auftragsverarbeitung</strong>. Das Unternehmen, das den Auftrag erteilt, bleibt der <strong>Verantwortliche</strong> – es bestimmt weiterhin Zweck und Mittel der Datenverarbeitung. Der externe Dienstleister wird zum <strong>Auftragsverarbeiter</strong> (AV). Er darf Daten nur nach den Weisungen des Verantwortlichen verarbeiten, nicht für eigene Zwecke.</p>
+
+<p>Wichtig: Die Verantwortung bleibt beim Auftraggeber. Wenn der Cloud-Anbieter Kundendaten leaked, haftet gegenüber den Betroffenen in erster Linie das Unternehmen – das dann seinerseits Ansprüche gegen den Auftragsverarbeiter geltend machen kann. Deshalb ist die sorgfältige Auswahl und Überwachung von Auftragsverarbeitern eine datenschutzrechtliche Kernpflicht.</p>
+
+<h2>2) Wann liegt Auftragsverarbeitung vor – und wann nicht?</h2>
+
+<p>Nicht jeder externe Dienstleister ist automatisch ein Auftragsverarbeiter. Entscheidend ist, ob der Dienstleister im eigenen oder im fremden Auftrag handelt und ob er Weisungen unterliegt.</p>
+
+<table>
+  <thead><tr><th>Situation</th><th>Einordnung</th><th>Begründung</th></tr></thead>
+  <tbody>
+    <tr><td>Cloud-Anbieter hostet Datenbank nach Weisung des Kunden</td><td>Auftragsverarbeitung ✓</td><td>Verarbeitung erfolgt ausschließlich nach Weisung, für fremden Zweck</td></tr>
+    <tr><td>Steuerberater empfängt Lohnlisten und erstellt Abrechnungen</td><td>Auftragsverarbeitung ✓</td><td>Weisungsgebunden, eigene Daten des Auftraggebers</td></tr>
+    <tr><td>Anwalt erhält Vertragsdaten für Rechtsberatung</td><td>Eigenständige Verarbeitung – kein AVV nötig</td><td>Berufsgeheimnis, eigene Verantwortung, eigener Zweck</td></tr>
+    <tr><td>Kreditinstitut wickelt Zahlung ab</td><td>Eigenständige Verarbeitung – kein AVV nötig</td><td>Handelt nach eigenem gesetzlichem Auftrag</td></tr>
+    <tr><td>E-Mail-Marketing-Anbieter versendet Newsletter</td><td>Auftragsverarbeitung ✓</td><td>Reine Dienstleistung, keine eigenen Zwecke</td></tr>
+  </tbody>
+</table>
+
+<h2>3) Der Auftragsverarbeitungsvertrag (AVV)</h2>
+
+<p>Liegt Auftragsverarbeitung vor, ist ein schriftlicher <strong>Auftragsverarbeitungsvertrag (AVV)</strong> nach Art. 28 DSGVO zwingend vorgeschrieben. Es gibt kein Ermessen, keine Ausnahme und keine Übergangsfrist – fehlt der AVV, ist die Datenübermittlung an den Dienstleister rechtlich eine unzulässige Weitergabe von personenbezogenen Daten an einen Dritten ohne Rechtsgrundlage.</p>
+
+<p>In der Praxis bieten viele Cloud-Anbieter standardisierte AVV-Formulare an, die der Kunde akzeptieren kann. Für maßgeschneiderte IT-Dienstleistungen muss ein individueller AVV abgeschlossen werden. Auch wenn ein Unternehmen mehrere Dienstleister hat – z.B. einen für E-Mail-Hosting, einen für Backup, einen für CRM – ist für jeden ein separater AVV notwendig.</p>
+
+<p>Der AVV muss bestimmte Mindestinhalte nach Art. 28 Abs. 3 DSGVO enthalten. Diese sind nicht optional – ein AVV ohne einen dieser Punkte ist unvollständig und kann im Zweifelsfall unwirksam sein.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Pflichtinhalte eines Auftragsverarbeitungsvertrags (Art. 28 DSGVO)</div>
+  <div class="avv-grid">
+    <div class="avv-item">
+      <div class="avv-titel">Gegenstand, Dauer, Art und Zweck</div>
+      <div class="avv-txt">Was wird verarbeitet, wie lange, warum und auf welche Weise – z.B. „Verarbeitung von Kundendaten zum Zweck des E-Mail-Versands für 12 Monate".</div>
+    </div>
+    <div class="avv-item">
+      <div class="avv-titel">Art der personenbezogenen Daten</div>
+      <div class="avv-txt">Welche Datenkategorien werden verarbeitet – z.B. Name, E-Mail, Geburtsdatum. Besondere Kategorien (Art. 9) müssen explizit genannt werden.</div>
+    </div>
+    <div class="avv-item">
+      <div class="avv-titel">Kategorien betroffener Personen</div>
+      <div class="avv-txt">Wessen Daten werden verarbeitet – z.B. Kunden, Mitarbeiter, Interessenten, Minderjährige.</div>
+    </div>
+    <div class="avv-item">
+      <div class="avv-titel">Weisungsbefugnis des Verantwortlichen</div>
+      <div class="avv-txt">Der Auftragsverarbeiter darf nur nach dokumentierten Weisungen des Verantwortlichen handeln. Eigeninitiative ist unzulässig.</div>
+    </div>
+    <div class="avv-item">
+      <div class="avv-titel">Geheimhaltungs- und Vertraulichkeitspflichten</div>
+      <div class="avv-txt">Mitarbeiter des Auftragsverarbeiters, die auf die Daten zugreifen, müssen zur Vertraulichkeit verpflichtet sein.</div>
+    </div>
+    <div class="avv-item">
+      <div class="avv-titel">Technische und organisatorische Maßnahmen</div>
+      <div class="avv-txt">Der Auftragsverarbeiter muss geeignete <a href="https://informatik-pruefung.de/kurse/dsgvo-datenschutz/lektionen/technische-organisatorische-massnahmen/" style="color:var(--gelb)">TOMs</a> nachweisen. Oft als Anlage beigefügt.</div>
+    </div>
+    <div class="avv-item">
+      <div class="avv-titel">Unterauftragsverarbeiter (Sub-AV)</div>
+      <div class="avv-txt">Der Auftragsverarbeiter darf weitere Dienstleister nur mit Genehmigung des Verantwortlichen einschalten. Diese unterliegen denselben Pflichten.</div>
+    </div>
+    <div class="avv-item">
+      <div class="avv-titel">Unterstützungspflichten und Löschung</div>
+      <div class="avv-txt">Der AV muss den Verantwortlichen bei Betroffenenrechten und Datenschutzverletzungen unterstützen und Daten nach Vertragsende löschen oder zurückgeben.</div>
+    </div>
+  </div>
+  <div class="sim-note">Viele bekannte SaaS-Anbieter bieten standardisierte AVV als Teil ihrer Nutzungsbedingungen an – oft unter dem Menüpunkt „DPA" (Data Processing Agreement). Trotzdem muss das Unternehmen prüfen, ob der AVV DSGVO-konform ist.</div>
+</div>
+
+<h2>4) Datenübermittlung in Drittländer</h2>
+
+<p>Besondere Vorsicht ist geboten, wenn der Auftragsverarbeiter Daten in ein Land außerhalb der EU/EWR übermittelt oder dort verarbeitet. Die DSGVO erlaubt das nur unter bestimmten Voraussetzungen, weil in vielen Nicht-EU-Ländern kein vergleichbares Datenschutzniveau besteht.</p>
+
+<ul>
+  <li><strong>Angemessenheitsbeschluss:</strong> Die EU-Kommission hat festgestellt, dass das Drittland ein angemessenes Schutzniveau bietet (z.B. Großbritannien nach dem Brexit, Japan, Südkorea, seit 2023 USA unter dem EU-US Data Privacy Framework).</li>
+  <li><strong>Standardvertragsklauseln (SCC):</strong> Standardisierte Vertragsklauseln der EU-Kommission, die zwischen Verantwortlichem und Auftragsverarbeiter vereinbart werden.</li>
+  <li><strong>Verbindliche interne Datenschutzvorschriften (BCR):</strong> Konzernweite Datenschutzregeln, die von einer Aufsichtsbehörde genehmigt wurden – nur für konzerninterne Übertragungen.</li>
+</ul>
+
+<p>In der Praxis ist das besonders relevant bei US-amerikanischen Cloud-Anbietern. Nach dem Schrems-II-Urteil des EuGH (2020) wurde das frühere Privacy-Shield-Abkommen für ungültig erklärt. Seitdem hat der EU-US Data Privacy Framework (2023) eine neue Grundlage geschaffen – allerdings laufen bereits neue Klagen. Für IT-Fachleute ist das wichtig: Amerikanische Cloud-Dienste ohne gültige Übertragungsgrundlage zu nutzen, ist ein Datenschutzverstoß.</p>
+
+<h2>Zusammenfassung</h2>
+
+<p>Auftragsverarbeitung liegt vor, wenn ein externer Dienstleister personenbezogene Daten im Auftrag und nach Weisung eines Unternehmens verarbeitet. Der Verantwortliche bleibt das Unternehmen – der Dienstleister wird zum Auftragsverarbeiter. Ein AVV nach Art. 28 DSGVO ist zwingend vorgeschrieben und muss acht Mindestinhalte enthalten: Gegenstand, Dauer, Datenarten, Kategorien Betroffener, Weisungsbefugnis, Geheimhaltung, TOMs, Sub-AV-Regelung und Unterstützungspflichten. Datenübermittlungen in Drittländer benötigen zusätzliche Übertragungsinstrumente wie Angemessenheitsbeschlüsse oder Standardvertragsklauseln.</p>
+
+</div>
+</body>
+</html>

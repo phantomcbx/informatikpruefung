@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lizenzmodelle – proprietär, Open Source, SaaS, OEM</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Lizenz-Karten Grid */
+.liz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.65rem;}
+.liz-card{background:#252525;border-radius:6px;padding:1rem 1.1rem;cursor:pointer;border:2px solid #333;transition:.15s;}
+.liz-card:hover,.liz-card.aktiv{border-color:var(--gelb);}
+.liz-icon{font-size:1.5rem;margin-bottom:.4rem;}
+.liz-name{font-size:.9rem;font-weight:700;color:#eee;margin-bottom:.25rem;}
+.liz-kurz{font-size:.8rem;color:#888;}
+.liz-detail{display:none;margin-top:.65rem;padding-top:.65rem;border-top:1px solid #333;}
+.liz-card.aktiv .liz-detail{display:block;}
+.liz-zeile{display:flex;gap:.5rem;font-size:.82rem;margin-bottom:.3rem;}
+.liz-key{color:#888;width:80px;flex-shrink:0;}
+.liz-val{color:#ccc;}
+.liz-pro{color:#80d080;font-size:.78rem;}
+.liz-con{color:#f08080;font-size:.78rem;}
+
+/* Quiz Lizenztyp */
+.liz-quiz{display:flex;flex-direction:column;gap:.6rem;}
+.lq-item{background:#252525;border-radius:6px;padding:.9rem 1rem;}
+.lq-frage{font-size:.87rem;color:#eee;margin-bottom:.5rem;}
+.lq-opts{display:flex;gap:.4rem;flex-wrap:wrap;}
+.lq-opt{background:#1a1a1a;border:2px solid #333;border-radius:4px;padding:.3rem .75rem;cursor:pointer;font-size:.8rem;color:#ccc;transition:.12s;}
+.lq-opt:hover:not(.locked){border-color:var(--gelb);color:#eee;}
+.lq-opt.richtig{border-color:#27ae60;background:#0d2318;color:#80d080;}
+.lq-opt.falsch{border-color:#c0392b;background:#2a0d0d;color:#f08080;}
+.lq-opt.locked{cursor:default;}
+.lq-fb{font-size:.8rem;margin-top:.35rem;display:none;color:#bbb;}
+.lq-fb.show{display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Warum Lizenzmodelle verstehen?</h2>
+
+<p>Software wird nicht gekauft – sie wird lizenziert. Der Käufer erwirbt nicht das Eigentum an der Software, sondern das <strong>Recht, sie unter bestimmten Bedingungen zu nutzen</strong>. Diese Bedingungen (Lizenz) definieren: Wie viele Nutzer? Auf wie vielen Geräten? Darf man den Code sehen und verändern? Darf man sie weitergeben? Darf man sie in eigene Produkte integrieren?</p>
+
+<p>Falsch eingesetzte Lizenzen können teuer werden: Zu wenige Lizenzen für die Mitarbeiterzahl, Verwendung von GPL-Code in proprietären Produkten ohne Offenlegung, oder der Einsatz von Server-Lizenzen auf mehr CPUs als erlaubt. Die Übersicht ist also nicht nur akademisch – sie ist Compliance-Pflicht.</p>
+
+<h2>2) Lizenzmodelle im Detail – klicke auf eine Karte</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Software-Lizenzmodelle</div>
+  <div class="liz-grid">
+    <div class="liz-card" onclick="toggleLiz(this)">
+      <div class="liz-icon">🔒</div>
+      <div class="liz-name">Proprietär</div>
+      <div class="liz-kurz">Closed Source, kommerziell</div>
+      <div class="liz-detail">
+        <div class="liz-zeile"><div class="liz-key">Quellcode</div><div class="liz-val">Nicht einsehbar</div></div>
+        <div class="liz-zeile"><div class="liz-key">Kosten</div><div class="liz-val">Einmalkauf oder Abo</div></div>
+        <div class="liz-zeile"><div class="liz-key">Modifikation</div><div class="liz-val">Nicht erlaubt</div></div>
+        <div class="liz-zeile"><div class="liz-key">Weitergabe</div><div class="liz-val">Nur über Hersteller</div></div>
+        <div class="liz-pro">✓ Support, Stabilität, rechtliche Klarheit</div>
+        <div class="liz-con">✗ Vendor Lock-in, Kosten, kein Einblick in den Code</div>
+        <div class="liz-zeile" style="margin-top:.4rem;"><div class="liz-key">Beispiele</div><div class="liz-val">Microsoft Windows, Adobe, SAP</div></div>
+      </div>
+    </div>
+    <div class="liz-card" onclick="toggleLiz(this)">
+      <div class="liz-icon">🔓</div>
+      <div class="liz-name">Open Source (GPL)</div>
+      <div class="liz-kurz">Copyleft-Lizenz</div>
+      <div class="liz-detail">
+        <div class="liz-zeile"><div class="liz-key">Quellcode</div><div class="liz-val">Offen, einsehbar</div></div>
+        <div class="liz-zeile"><div class="liz-key">Kosten</div><div class="liz-val">Kostenlos (Support kostenpflichtig)</div></div>
+        <div class="liz-zeile"><div class="liz-key">Modifikation</div><div class="liz-val">Erlaubt, aber: Änderungen müssen ebenfalls unter GPL veröffentlicht werden (Copyleft!)</div></div>
+        <div class="liz-pro">✓ Kostenlos, Einblick in Code, große Community</div>
+        <div class="liz-con">✗ Copyleft-Pflicht kann kommerzielle Nutzung einschränken</div>
+        <div class="liz-zeile" style="margin-top:.4rem;"><div class="liz-key">Beispiele</div><div class="liz-val">Linux, VLC, WordPress</div></div>
+      </div>
+    </div>
+    <div class="liz-card" onclick="toggleLiz(this)">
+      <div class="liz-icon">📦</div>
+      <div class="liz-name">Open Source (MIT/Apache)</div>
+      <div class="liz-kurz">Permissive Lizenzen</div>
+      <div class="liz-detail">
+        <div class="liz-zeile"><div class="liz-key">Quellcode</div><div class="liz-val">Offen, einsehbar</div></div>
+        <div class="liz-zeile"><div class="liz-key">Modifikation</div><div class="liz-val">Erlaubt – auch in proprietären Produkten verwendbar, ohne eigenen Code offenlegen zu müssen</div></div>
+        <div class="liz-pro">✓ Maximale Freiheit, kein Copyleft, ideal für Bibliotheken</div>
+        <div class="liz-con">✗ Kein garantierter Support, keine Haftung des Autors</div>
+        <div class="liz-zeile" style="margin-top:.4rem;"><div class="liz-key">Beispiele</div><div class="liz-val">React, Bootstrap, jQuery, Flask</div></div>
+      </div>
+    </div>
+    <div class="liz-card" onclick="toggleLiz(this)">
+      <div class="liz-icon">☁️</div>
+      <div class="liz-name">SaaS</div>
+      <div class="liz-kurz">Software as a Service</div>
+      <div class="liz-detail">
+        <div class="liz-zeile"><div class="liz-key">Modell</div><div class="liz-val">Abo-basiert, Nutzung über Browser/API</div></div>
+        <div class="liz-zeile"><div class="liz-key">Installation</div><div class="liz-val">Keine – läuft beim Anbieter</div></div>
+        <div class="liz-zeile"><div class="liz-key">Updates</div><div class="liz-val">Automatisch durch Anbieter</div></div>
+        <div class="liz-pro">✓ Keine Installation, immer aktuell, skalierbar</div>
+        <div class="liz-con">✗ Daten beim Anbieter (DSGVO!), laufende Kosten, Abhängigkeit</div>
+        <div class="liz-zeile" style="margin-top:.4rem;"><div class="liz-key">Beispiele</div><div class="liz-val">Salesforce, Microsoft 365, GitHub</div></div>
+      </div>
+    </div>
+    <div class="liz-card" onclick="toggleLiz(this)">
+      <div class="liz-icon">💾</div>
+      <div class="liz-name">Freeware</div>
+      <div class="liz-kurz">Kostenlos, kein Quellcode</div>
+      <div class="liz-detail">
+        <div class="liz-zeile"><div class="liz-key">Kosten</div><div class="liz-val">Kostenlos zur Nutzung</div></div>
+        <div class="liz-zeile"><div class="liz-key">Quellcode</div><div class="liz-val">Meist nicht offen</div></div>
+        <div class="liz-zeile"><div class="liz-key">Modifikation</div><div class="liz-val">Nicht erlaubt</div></div>
+        <div class="liz-pro">✓ Keine Lizenzkosten</div>
+        <div class="liz-con">✗ Kein Support, kein Quellcode, oft nur privat erlaubt</div>
+        <div class="liz-zeile" style="margin-top:.4rem;"><div class="liz-key">Beispiele</div><div class="liz-val">7-Zip, IrfanView, früher Acrobat Reader</div></div>
+      </div>
+    </div>
+    <div class="liz-card" onclick="toggleLiz(this)">
+      <div class="liz-icon">🔧</div>
+      <div class="liz-name">OEM-Lizenz</div>
+      <div class="liz-kurz">Original Equipment Manufacturer</div>
+      <div class="liz-detail">
+        <div class="liz-zeile"><div class="liz-key">Besonderheit</div><div class="liz-val">Lizenz ist an ein spezifisches Gerät gebunden – darf nicht auf andere Hardware übertragen werden</div></div>
+        <div class="liz-zeile"><div class="liz-key">Preis</div><div class="liz-val">Günstiger als Retail-Lizenz</div></div>
+        <div class="liz-pro">✓ Günstiger, direkt beim Gerätekauf</div>
+        <div class="liz-con">✗ Gerätebindung, kein Transfer, Hersteller-Support eingeschränkt</div>
+        <div class="liz-zeile" style="margin-top:.4rem;"><div class="liz-key">Beispiele</div><div class="liz-val">Windows auf neu gekauftem Laptop, vorinstallierte Software</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="sim-note">Klicke auf eine Karte um Details zu sehen. Für die IHK-Prüfung wichtig: GPL (Copyleft-Pflicht), MIT/Apache (permissiv), SaaS (Abo, DSGVO beachten), OEM (Gerätebindung).</div>
+</div>
+
+<h2>3) Lizenztyp-Quiz</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Welcher Lizenztyp ist das?</div>
+  <div class="liz-quiz" id="liz-quiz"></div>
+</div>
+
+<h2>4) Lizenzmanagement und Compliance</h2>
+
+<p>Unternehmen müssen sicherstellen, dass sie für jede eingesetzte Software die korrekten Lizenzen haben. Ein <strong>Softwarelizenz-Audit</strong> prüft die Übereinstimmung von eingesetzter Software und vorhandenen Lizenzen. Häufige Verstöße:</p>
+
+<ul>
+  <li><strong>Überlizenzierung:</strong> Mehr Lizenzen gekauft als benötigt – unnötige Kosten</li>
+  <li><strong>Unterlizenzierung:</strong> Weniger Lizenzen als tatsächliche Nutzer – Vertragsbruch, Abmahngefahr</li>
+  <li><strong>Falsche Nutzungsart:</strong> Freeware oder Bildungslizenz im kommerziellen Umfeld eingesetzt</li>
+  <li><strong>GPL-Verletzung:</strong> GPL-Code in proprietären Produkten ohne Offenlegung – teurer Abmahnfaktor</li>
+</ul>
+
+<h2>Zusammenfassung</h2>
+
+<p>Softwarelizenzen regeln das Nutzungsrecht. Proprietäre Software: Closed Source, Kauf oder Abo, kein Einblick in den Code. Open Source GPL: frei, aber Copyleft-Pflicht (Änderungen müssen offen sein). Open Source MIT/Apache: permissiv – auch in proprietären Produkten nutzbar. SaaS: Abo-basiert, Software läuft beim Anbieter (DSGVO beachten). Freeware: kostenlos, aber kein Open Source. OEM: Gerätebindung, nicht übertragbar. Lizenzmanagement verhindert Compliance-Verstöße.</p>
+
+</div>
+<script>
+function toggleLiz(card){card.classList.toggle('aktiv');}
+
+const quizFragen=[
+  {f:'Ein Unternehmen nutzt eine JavaScript-Bibliothek, die unter MIT-Lizenz steht, in seiner kommerziellen App – ohne den Quellcode der App zu veröffentlichen. Ist das erlaubt?',opts:['Nein – MIT erfordert Open Source','Ja – MIT ist permissiv, keine Copyleft-Pflicht','Nur für nicht-kommerzielle Nutzung','Nein – nur GPL ist kostenlos'],r:1,e:'MIT ist eine permissive Lizenz: Die Software darf in proprietären Produkten verwendet werden, ohne eigenen Code offenlegen zu müssen. Einzige Pflicht: Lizenzhinweis beibehalten.'},
+  {f:'Ein Entwickler nimmt GPL-Code und baut ihn in eine proprietäre Software ein, ohne den Quellcode zu veröffentlichen. Was passiert?',opts:['Das ist problemlos erlaubt','GPL erlaubt das bei kleinen Änderungen','Das ist ein Lizenzverstoß – GPL erzwingt, dass abgeleitete Werke ebenfalls unter GPL stehen','GPL gilt nur für Linux'],r:2,e:'GPL (Copyleft): Wer GPL-Code in sein Produkt integriert und verteilt, muss das gesamte Produkt ebenfalls unter GPL veröffentlichen. Das nennt sich "viraler Effekt". Viele Unternehmen meiden GPL aus diesem Grund.'},
+  {f:'Michaels neuer Laptop kommt mit vorinstalliertem Windows. Er möchte Windows auf seinen alten PC umziehen. Was ist das Problem?',opts:['Kein Problem – Lizenzen sind übertragbar','Windows ist Freeware','Die Lizenz ist eine OEM-Lizenz – sie ist an das Gerät gebunden und darf nicht übertragen werden','Er braucht eine SaaS-Lizenz'],r:2,e:'OEM-Lizenzen (Original Equipment Manufacturer) sind fest an das Gerät gebunden, auf dem sie vorinstalliert wurden. Sie dürfen nicht auf andere Hardware übertragen werden – das ist günstiger als Retail, aber unflexibler.'},
+];
+
+function buildQuiz(){
+  document.getElementById('liz-quiz').innerHTML=quizFragen.map((q,i)=>`
+    <div class="lq-item" id="lq-${i}">
+      <div class="lq-frage">${q.f}</div>
+      <div class="lq-opts">${q.opts.map((o,j)=>`<div class="lq-opt" onclick="checkLQ(${i},${j})">${['A','B','C','D'][j]}) ${o}</div>`).join('')}</div>
+      <div class="lq-fb" id="lq-fb-${i}"></div>
+    </div>`).join('');
+}
+
+function checkLQ(qi,oi){
+  const item=document.getElementById('lq-'+qi);
+  if(item.dataset.done)return;
+  item.dataset.done='1';
+  const opts=item.querySelectorAll('.lq-opt');
+  const q=quizFragen[qi];
+  opts.forEach((o,j)=>{o.classList.add('locked');if(j===q.r)o.classList.add('richtig');else if(j===oi&&oi!==q.r)o.classList.add('falsch');});
+  const fb=document.getElementById('lq-fb-'+qi);
+  fb.className='lq-fb show';
+  fb.textContent=(oi===q.r?'✓ Richtig! ':'✗ Falsch. ')+q.e;
+}
+buildQuiz();
+</script>
+</body>
+</html>

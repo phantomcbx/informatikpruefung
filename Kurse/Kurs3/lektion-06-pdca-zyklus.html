@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDCA-Zyklus – Plan-Do-Check-Act</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* PDCA Interaktiv */
+.pdca-btns{display:flex;gap:.4rem;margin-bottom:.9rem;flex-wrap:wrap;}
+.pdca-btn{border:none;border-radius:6px;padding:.55rem 1.1rem;font-size:.88rem;font-weight:700;cursor:pointer;opacity:.55;transition:.15s;}
+.pdca-btn.ak{opacity:1;transform:scale(1.03);}
+.p-btn{background:#4f8ef7;color:#fff;}
+.d-btn{background:#27ae60;color:#fff;}
+.c-btn{background:#e67e22;color:#fff;}
+.a-btn{background:#c0392b;color:#fff;}
+.pdca-display{background:#111;border-left:3px solid var(--gelb);padding:1.1rem 1.25rem;border-radius:0 6px 6px 0;min-height:120px;}
+.pd-titel{font-size:.95rem;font-weight:700;color:#eee;margin-bottom:.4rem;}
+.pd-body{font-size:.87rem;color:#bbb;line-height:1.7;}
+.pd-beisp{font-size:.82rem;color:var(--gelb);margin-top:.5rem;font-style:italic;}
+.pd-beisp::before{content:'Praxisbeispiel: ';}
+
+/* Spirale erklärung */
+.pdca-spirale{display:flex;flex-direction:column;gap:.5rem;margin:.5rem 0;}
+.ps-item{display:flex;align-items:center;gap:.75rem;padding:.5rem .85rem;border-radius:5px;background:#252525;}
+.ps-nr{font-size:.78rem;font-weight:700;color:var(--gelb);width:65px;flex-shrink:0;}
+.ps-txt{font-size:.84rem;color:#ccc;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was ist der PDCA-Zyklus?</h2>
+
+<p>Der <strong>PDCA-Zyklus</strong> (Plan – Do – Check – Act) ist ein universelles Modell für kontinuierliche Verbesserung. Er wurde von Walter Shewhart in den 1930er Jahren entwickelt und durch W. Edwards Deming popularisiert – deshalb auch <strong>Deming-Kreis</strong> oder Deming-Rad genannt. PDCA ist das Grundprinzip hinter <a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/kvp/">KVP</a>, hinter ISO 9001 und hinter vielen agilen Praktiken wie der <a href="https://informatik-pruefung.de/kurse/projektmanagement-methoden/lektionen/scrum-rollen-events-artefakte/">Sprint Retrospektive</a>.</p>
+
+<p>Das Ziel: Probleme nicht einmalig zu lösen, sondern <strong>Verbesserung als Dauerzustand</strong> zu etablieren. Nach jedem Zyklus beginnt der nächste – auf einem höheren Qualitätsniveau.</p>
+
+<h2>2) Die vier Phasen</h2>
+
+<div class="sim">
+  <div class="sim-lbl">PDCA – Interaktiv</div>
+  <div class="pdca-btns">
+    <button class="pdca-btn p-btn ak" onclick="zeigPdca('p',this)">Plan</button>
+    <button class="pdca-btn d-btn" onclick="zeigPdca('d',this)">Do</button>
+    <button class="pdca-btn c-btn" onclick="zeigPdca('c',this)">Check</button>
+    <button class="pdca-btn a-btn" onclick="zeigPdca('a',this)">Act</button>
+  </div>
+  <div class="pdca-display" id="pdca-display"></div>
+  <div class="sim-note">Der Zyklus endet nicht bei Act – er beginnt von vorne. Das Ergebnis von Act (standardisierte Maßnahme) wird zur Basis für den nächsten Plan-Schritt. Qualität verbessert sich spiralförmig.</div>
+</div>
+
+<h2>3) PDCA in der IT-Praxis – Beispielzyklus</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Kompletter PDCA-Zyklus: Reaktionszeit des Supports verbessern</div>
+  <div class="pdca-spirale">
+    <div class="ps-item"><div class="ps-nr">Plan</div><div class="ps-txt">Problem: Durchschnittliche Reaktionszeit im First-Level-Support liegt bei 4,2 Stunden. Ziel laut SLA: max. 2 Stunden. Ursachenanalyse: Tickets werden nach Eingang bearbeitet, nicht nach Priorität. Maßnahme: Ticket-Priorisierung nach Priorität (P1–P4) einführen.</div></div>
+    <div class="ps-item"><div class="ps-nr">Do</div><div class="ps-txt">Pilottest für 4 Wochen im Team mit 3 Mitarbeitern: Einführung eines Prioritätssystems im <a href="https://informatik-pruefung.de/kurse/itil-incident-problem-change/lektionen/ticket-priorisierung/" style="color:var(--gelb)">Ticket-System</a>. Schulung des Teams. Monitoring der Reaktionszeiten während des Piloten.</div></div>
+    <div class="ps-item"><div class="ps-nr">Check</div><div class="ps-txt">Nach 4 Wochen: P1-Tickets durchschnittlich in 45 Minuten, P2 in 2,1 Stunden, P3/P4 in 5–6 Stunden. Gesamtdurchschnitt: 2,8 Stunden. Verbesserung um 33 %. Ziel noch nicht ganz erreicht, aber signifikante Verbesserung.</div></div>
+    <div class="ps-item"><div class="ps-nr">Act</div><div class="ps-txt">Prioritätssystem wird auf alle Support-Teams ausgerollt. Zusätzliche Maßnahme: Automatische Eskalation bei P1-Tickets nach 30 Minuten ohne Reaktion. Erkenntnisse in die <a href="https://informatik-pruefung.de/kurse/itil-incident-problem-change/lektionen/knowledge-base/" style="color:var(--gelb)">Knowledge Base</a> aufnehmen. Nächster PDCA-Zyklus startet mit dem Ziel, den Durchschnitt auf 2 Stunden zu bringen.</div></div>
+  </div>
+</div>
+
+<h2>4) PDCA vs. andere Modelle</h2>
+
+<table>
+  <thead><tr><th>Aspekt</th><th>PDCA</th><th>Scrum Sprint</th><th>Six Sigma DMAIC</th></tr></thead>
+  <tbody>
+    <tr><td>Fokus</td><td>Kontinuierliche Verbesserung</td><td>Produktentwicklung in Iterationen</td><td>Defekt-Reduktion durch Datenmessung</td></tr>
+    <tr><td>Typische Zyklusdauer</td><td>Variabel: Tage bis Monate</td><td>1–4 Wochen (fest)</td><td>Wochen bis Monate (projektbasiert)</td></tr>
+    <tr><td>Stärke</td><td>Universal einsetzbar, einfach</td><td>Schnelles Kundenfeedback</td><td>Datenbasiert, präzise Messung</td></tr>
+    <tr><td>ISO 9001-Grundlage</td><td>Ja – direkt eingebettet</td><td>Nein (agil)</td><td>Nein (Lean-/Six-Sigma-Welt)</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Der PDCA-Zyklus (Plan – Do – Check – Act) ist das universelle Grundprinzip kontinuierlicher Verbesserung. Plan: Problem analysieren, Maßnahme planen. Do: Maßnahme im Piloten umsetzen. Check: Ergebnisse messen und mit dem Ziel vergleichen. Act: Bei Erfolg standardisieren und ausrollen, bei Misserfolg neu planen. Der Zyklus beginnt dann erneut. PDCA ist die Grundlage von ISO 9001 und verwandt mit der Scrum-Retrospektive.</p>
+
+</div>
+<script>
+const pd={
+  p:{t:'Plan – Planen',b:'Die Grundlage für alles. Ein Problem oder eine Verbesserungsmöglichkeit wird identifiziert, analysiert und eine Maßnahme geplant. Wichtig: Das Ziel muss messbar sein (SMART). Werkzeuge: <a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/ishikawa-diagramm/" style="color:var(--gelb)">Ishikawa-Diagramm</a>, <a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/fuenf-why-methode/" style="color:var(--gelb)">5-Why</a>, Soll-Ist-Analyse.',b2:'Support-Reaktionszeit liegt bei 4,2h, Ziel ist 2h. Ursache: keine Priorisierung. Lösung: Prioritätssystem planen.'},
+  d:{t:'Do – Durchführen',b:'Die geplante Maßnahme wird umgesetzt – zunächst im <strong>kleinen Piloten</strong>, nicht sofort im gesamten Unternehmen. Der Pilot erlaubt es, die Maßnahme zu testen ohne große Risiken einzugehen. Dokumentation des Vorgehens ist essenziell für die Check-Phase.',b2:'Prioritätssystem 4 Wochen mit 3 Mitarbeitern pilotieren. Schulung durchführen, Metriken erfassen.'},
+  c:{t:'Check – Überprüfen',b:'Die Ergebnisse des Piloten werden gemessen und mit dem geplanten Ziel verglichen. War die Maßnahme wirksam? Wurden unerwartete Nebeneffekte entdeckt? Hier ist der <a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/soll-ist-vergleich/" style="color:var(--gelb)">Soll-Ist-Vergleich</a> das zentrale Werkzeug.',b2:'Reaktionszeit sank auf 2,8h – Verbesserung von 33 %. Ziel noch nicht ganz erreicht, aber Trend positiv.'},
+  a:{t:'Act – Handeln',b:'Wenn die Maßnahme erfolgreich war: <strong>standardisieren und ausrollen</strong>. Das bedeutet: Prozesse dokumentieren, alle Beteiligten informieren und schulen, die Maßnahme zum neuen Standard machen. War die Maßnahme nicht erfolgreich: zurück zu Plan mit neuen Erkenntnissen. In beiden Fällen: ein neuer PDCA-Zyklus beginnt.',b2:'Prioritätssystem auf alle Teams ausrollen. Eskalationsregel ergänzen. Nächster Zyklus: Ziel 2h erreichen.'}
+};
+function zeigPdca(id,btn){
+  document.querySelectorAll('.pdca-btn').forEach(b=>b.classList.remove('ak'));btn.classList.add('ak');
+  const p=pd[id];
+  document.getElementById('pdca-display').innerHTML='<div class="pd-titel">'+p.t+'</div><div class="pd-body">'+p.b+'</div><div class="pd-beisp">'+p.b2+'</div>';
+}
+zeigPdca('p',document.querySelector('.pdca-btn'));
+</script>
+</body>
+</html>

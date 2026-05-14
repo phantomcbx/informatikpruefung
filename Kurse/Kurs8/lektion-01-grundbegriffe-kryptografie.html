@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grundbegriffe der Kryptografie</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.begriffe{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.b-item{background:#252525;border-radius:5px;padding:.8rem 1rem;border-left:3px solid var(--gelb);}
+.b-titel{font-size:.86rem;font-weight:700;color:#eee;margin-bottom:.2rem;}
+.b-txt{font-size:.83rem;color:#bbb;line-height:1.6;}
+.b-de{font-size:.77rem;color:#888;margin-top:.15rem;font-style:italic;}
+/* Caesar */
+.caesar-wrap{display:flex;flex-direction:column;gap:.75rem;}
+.caesar-row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;}
+.caesar-label{font-size:.8rem;color:#888;min-width:110px;}
+.caesar-text{font-family:monospace;font-size:.98rem;letter-spacing:.1em;color:#eee;background:#252525;padding:.4rem .8rem;border-radius:4px;flex:1;}
+.caesar-text.cipher{color:var(--gelb);}
+.caesar-text.editable{border:2px solid #444;outline:none;cursor:text;}
+.caesar-text.editable:focus{border-color:var(--gelb);}
+input[type=range]{accent-color:var(--gelb);width:130px;}
+.shift-val{font-size:.84rem;color:var(--gelb);font-weight:700;min-width:24px;}
+.caesar-hint{font-size:.8rem;color:#666;margin-top:.2rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Warum Kryptografie?</h2>
+
+<p>Wenn Daten über ein Netzwerk übertragen werden, passieren sie typischerweise viele Zwischenstationen: Router, Switches, Provider-Infrastruktur. An jedem dieser Punkte könnten sie theoretisch mitgelesen, verändert oder abgefangen werden – genau das, was ein <a href="https://informatik-pruefung.de/kurse/it-sicherheit-grundlagen/lektionen/man-in-the-middle/">Man-in-the-Middle-Angriff</a> ausnutzt. Ohne Kryptografie wäre sichere Kommunikation im Internet nicht möglich: kein Online-Banking, kein sicheres Login, keine verschlüsselte E-Mail.</p>
+
+<p><strong>Kryptografie</strong> ist die Wissenschaft von Methoden, Informationen so zu transformieren, dass sie für unbefugte Dritte nicht lesbar sind, aber vom berechtigten Empfänger wiederhergestellt werden können. Sie ist das technische Fundament unter nahezu allen <a href="https://informatik-pruefung.de/kurse/it-sicherheit-grundlagen/lektionen/cia-triad/">IT-Sicherheitsmaßnahmen</a> und adressiert gleichzeitig alle drei CIA-Schutzziele: Vertraulichkeit (niemand kann mitlesen), Integrität (niemand kann unbemerkt verändern) und Authentizität (Identität des Absenders nachweisbar).</p>
+
+<h2>2) Die wichtigsten Grundbegriffe</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Kryptografie-Grundbegriffe</div>
+  <div class="begriffe">
+    <div class="b-item">
+      <div class="b-titel">Klartext (Plaintext)</div>
+      <div class="b-txt">Die ursprüngliche, unverschlüsselte Information, die der Absender senden möchte.</div>
+      <div class="b-de">Beispiel: „Passwort: geheim123"</div>
+    </div>
+    <div class="b-item">
+      <div class="b-titel">Geheimtext (Ciphertext)</div>
+      <div class="b-txt">Der verschlüsselte Text. Ohne den richtigen Schlüssel für Außenstehende unleserlich.</div>
+      <div class="b-de">Kann gefahrlos über unsichere Kanäle übertragen werden</div>
+    </div>
+    <div class="b-item">
+      <div class="b-titel">Verschlüsselung / Entschlüsselung</div>
+      <div class="b-txt">Transformation von Klartext → Geheimtext (encrypt) bzw. zurück (decrypt). Nur mit dem richtigen Schlüssel möglich.</div>
+      <div class="b-de">encrypt(Klartext, Schlüssel) = Geheimtext</div>
+    </div>
+    <div class="b-item">
+      <div class="b-titel">Schlüssel (Key)</div>
+      <div class="b-txt">Der geheime Parameter, der den Algorithmus steuert. Die Sicherheit liegt im Schlüssel, nicht im Geheimhalten des Algorithmus (→ Kerckhoffs-Prinzip).</div>
+      <div class="b-de">→ <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/symmetrische-verschluesselung/" style="color:var(--gelb)">Schlüssellängen</a> L2</div>
+    </div>
+    <div class="b-item">
+      <div class="b-titel">Algorithmus / Chiffre</div>
+      <div class="b-txt">Das mathematische Verfahren. Moderne Algorithmen sind öffentlich bekannt – ihre Sicherheit hängt allein vom Schlüssel ab.</div>
+      <div class="b-de">Beispiele: <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/symmetrische-verschluesselung/" style="color:var(--gelb)">AES</a>, <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/asymmetrische-verschluesselung/" style="color:var(--gelb)">RSA</a>, <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/hash-funktionen/" style="color:var(--gelb)">SHA-256</a></div>
+    </div>
+    <div class="b-item">
+      <div class="b-titel">Kryptoanalyse</div>
+      <div class="b-txt">Der Versuch, verschlüsselte Daten ohne den Schlüssel zu entschlüsseln. Umfasst Brute Force, statistische Analyse und mathematische Angriffe.</div>
+      <div class="b-de">Ziel: Schwachstellen im Algorithmus oder Schlüssel finden</div>
+    </div>
+  </div>
+  <div class="sim-note">Symmetrische und asymmetrische Kryptografie unterscheiden sich grundlegend im Schlüsselkonzept. Den Vergleich gibt es in <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/symmetrische-verschluesselung/" style="color:var(--gelb)">L2</a> und <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/asymmetrische-verschluesselung/" style="color:var(--gelb)">L3</a>.</div>
+</div>
+
+<h2>3) Ein einfaches Beispiel: Die Caesar-Chiffre</h2>
+
+<p>Das älteste bekannte Verschlüsselungsverfahren ist die Caesar-Chiffre, die Julius Caesar für militärische Kommunikation nutzte. Jeder Buchstabe wird um eine feste Anzahl Positionen im Alphabet verschoben. Heute ist sie vollkommen unsicher – als Einstieg ins Denken über Kryptografie ist sie ideal: Sie zeigt alle Grundprinzipien (Klartext, Geheimtext, Algorithmus, Schlüssel), macht aber auch sofort die Schwäche deutlich.</p>
+
+<p>Probiere es aus: Gib unten einen eigenen Text ein und ändere die Verschiebung.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Caesar-Chiffre – Interaktiv</div>
+  <div class="caesar-wrap">
+    <div class="caesar-row">
+      <span class="caesar-label">Verschiebung (Schlüssel):</span>
+      <input type="range" id="caesar-shift" min="1" max="25" value="3" oninput="caesarUpdate()">
+      <span class="shift-val" id="caesar-sv">3</span>
+    </div>
+    <div class="caesar-row">
+      <span class="caesar-label">Klartext:</span>
+      <div class="caesar-text editable" id="caesar-plain" contenteditable="true" spellcheck="false" oninput="caesarUpdate()">HALLO WELT</div>
+    </div>
+    <div class="caesar-row">
+      <span class="caesar-label">Geheimtext:</span>
+      <span class="caesar-text cipher" id="caesar-cipher">KDOOR ZHOW</span>
+    </div>
+    <div class="caesar-hint">💡 Ändere den Text oder die Verschiebung. Tipp: Setze Verschiebung auf 13 – das ist ROT13, das auch heute noch in manchen Foren zum Spoiler-Verstecken genutzt wird.</div>
+  </div>
+  <div class="sim-note">Die Caesar-Chiffre ist trivial zu knacken: Es gibt nur 25 verschiedene Schlüssel. Ein Angreifer probiert alle 25 durch (<strong>Brute Force</strong>) und findet den Klartext sofort. Das zeigt: Sicherheit entsteht nicht durch einfache Verfahren, sondern durch mathematisch komplexe Algorithmen mit riesigen Schlüsselräumen – wie <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/symmetrische-verschluesselung/" style="color:var(--gelb)">AES-256</a>.</div>
+</div>
+
+<h2>4) Kerckhoffs-Prinzip und symmetrisch vs. asymmetrisch</h2>
+
+<p>Das <strong>Kerckhoffs-Prinzip</strong> (1883) ist fundamental: Die Sicherheit darf nicht davon abhängen, dass der Algorithmus geheim ist – sie muss allein auf dem Geheimhalten des Schlüssels beruhen. Deshalb sind moderne Algorithmen wie <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/symmetrische-verschluesselung/">AES</a> und <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/asymmetrische-verschluesselung/">RSA</a> vollständig öffentlich dokumentiert – und genau deshalb vertrauen wir ihnen.</p>
+
+<p>In der modernen Kryptografie gibt es zwei grundlegende Paradigmen, die wir in den nächsten Lektionen ausführlich behandeln:</p>
+
+<table>
+  <thead><tr><th>Merkmal</th><th><a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/symmetrische-verschluesselung/">Symmetrisch</a></th><th><a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/asymmetrische-verschluesselung/">Asymmetrisch</a></th></tr></thead>
+  <tbody>
+    <tr><td>Schlüssel</td><td>Ein gemeinsamer geheimer Schlüssel</td><td>Schlüsselpaar: öffentlich + privat</td></tr>
+    <tr><td>Geschwindigkeit</td><td>Sehr schnell</td><td>Langsam</td></tr>
+    <tr><td>Schlüsselverteilung</td><td>Problem</td><td>Kein Problem</td></tr>
+    <tr><td>Einsatz in der Praxis</td><td>Datenverschlüsselung</td><td>Schlüsselaustausch, Signaturen</td></tr>
+    <tr><td>Kombination</td><td colspan="2">→ <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/hybridverschluesselung/">Hybridverschlüsselung (L4)</a> – das Beste beider Welten, z.B. in <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/tls-ssl-https-handshake/">HTTPS/TLS</a></td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Kryptografie transformiert Klartext mit Algorithmus und Schlüssel in Geheimtext. Die Grundbegriffe: Klartext, Geheimtext, Verschlüsselung, Schlüssel, Algorithmus, Kryptoanalyse. Kerckhoffs-Prinzip: Sicherheit liegt im Schlüssel, nicht im Algorithmus. Symmetrische Kryptografie (→ <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/symmetrische-verschluesselung/">L2 AES</a>) ist schnell, hat aber das Schlüsselverteilungsproblem. Asymmetrische Kryptografie (→ <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/asymmetrische-verschluesselung/">L3 RSA</a>) löst es. Beide werden in <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/hybridverschluesselung/">L4 Hybridverschlüsselung</a> kombiniert.</p>
+
+</div>
+<script>
+function caesarUpdate(){
+  const shift=parseInt(document.getElementById('caesar-shift').value);
+  document.getElementById('caesar-sv').textContent=shift;
+  const raw=document.getElementById('caesar-plain').textContent.toUpperCase();
+  let cipher='';
+  for(let c of raw){
+    if(c>='A'&&c<='Z'){cipher+=String.fromCharCode((c.charCodeAt(0)-65+shift)%26+65);}
+    else cipher+=c;
+  }
+  document.getElementById('caesar-cipher').textContent=cipher;
+}
+caesarUpdate();
+document.getElementById('caesar-plain').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();}});
+</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IHK-Aufgaben Projektmanagement</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+
+/* Quiz */
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.quiz-meta{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;}
+.quiz-meta span{background:#252525;border-radius:4px;padding:.25rem .75rem;font-size:.82rem;color:#bbb;}
+.quiz-meta strong{color:var(--gelb);}
+.qcard{border:2px solid #2e2e2e;border-radius:6px;padding:1.1rem 1.2rem;margin:.65rem 0;}
+.qcard.correct{border-color:#4a8a4a;}
+.qcard.wrong{border-color:#8a3a3a;}
+.q-nr{font-size:.7rem;color:#666;margin-bottom:.4rem;}
+.q-text{font-size:.9rem;font-weight:600;color:#eee;margin-bottom:.8rem;line-height:1.5;}
+.q-opts{display:flex;flex-direction:column;gap:.3rem;}
+.q-opt{border:1px solid #333;border-radius:4px;padding:.5rem .85rem;cursor:pointer;font-size:.88rem;color:#ccc;display:flex;gap:.6rem;background:#1a1a1a;transition:.12s;}
+.q-opt:hover:not(.locked){border-color:var(--gelb);color:#eee;}
+.q-opt.sel{border-color:var(--gelb);background:#2a2200;}
+.q-opt.richtig{border-color:#4a8a4a!important;background:#0d2318!important;color:#80d080!important;}
+.q-opt.falsch{border-color:#8a3a3a!important;background:#2a0d0d!important;color:#f08080!important;}
+.q-opt.locked{cursor:default;}
+.opt-l{font-weight:700;color:#555;flex-shrink:0;}
+.q-btn{background:var(--gelb);color:#000;border:none;border-radius:4px;padding:.4rem 1rem;font-size:.85rem;font-weight:700;cursor:pointer;margin-top:.7rem;}
+.q-btn:disabled{background:#333;color:#555;cursor:not-allowed;}
+.q-fb{margin-top:.6rem;padding:.65rem .9rem;border-radius:4px;font-size:.84rem;display:none;line-height:1.6;}
+.q-fb.show{display:block;}
+.q-fb.ok{background:#0d2318;border:1px solid #4a8a4a;color:#80d080;}
+.q-fb.fail{background:#2a0d0d;border:1px solid #8a3a3a;color:#ccc;}
+.fb-lbl{font-weight:700;margin-bottom:.25rem;}
+.score-box{background:#252525;border:2px solid var(--gelb);border-radius:6px;padding:1.5rem;text-align:center;margin:.5rem 0;display:none;}
+.score-box.show{display:block;}
+.score-zahl{font-size:2.2rem;font-weight:700;color:var(--gelb);}
+.score-sub{font-size:.9rem;color:#bbb;margin-top:.25rem;}
+.score-msg{font-size:.88rem;color:#ccc;margin-top:.75rem;}
+.reset-btn{background:var(--gelb);color:#000;border:none;border-radius:4px;padding:.5rem 1.4rem;font-size:.88rem;font-weight:700;cursor:pointer;margin-top:.9rem;}
+.gp-note{font-size:.75rem;color:#555;margin-top:.75rem;font-style:italic;}
+
+/* Offene Aufgaben */
+.aufgabe{margin:1rem 0;padding:1rem 1.25rem;border-left:4px solid var(--gelb);background:var(--gelb-bg);border-radius:0 5px 5px 0;}
+.aufg-kopf{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem;}
+.aufg-titel{font-weight:700;font-size:.95rem;}
+.aufg-pts{font-size:.82rem;color:var(--grau);}
+.muster-btn{background:none;border:1px solid var(--orange);color:var(--orange);border-radius:4px;padding:.25rem .75rem;font-size:.82rem;font-weight:700;cursor:pointer;margin-top:.65rem;transition:.15s;}
+.muster-btn:hover{background:var(--gelb);color:#000;border-color:var(--gelb);}
+.musterloesung{display:none;margin-top:.75rem;padding:.9rem 1rem;background:#fff;border:1px solid #ddd;border-radius:4px;font-size:.9rem;line-height:1.7;}
+.musterloesung.show{display:block;}
+.musterloesung h4{font-size:.82rem;color:var(--orange);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.5rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- WordPress: [pm_quiz_nonce] hier einfügen -->
+
+<h2>Teil A – Multiple Choice</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Quiz – Projektmanagement-Methoden</div>
+  <div class="quiz-meta">
+    <span>Richtig: <strong>+5 Punkte</strong></span>
+    <span>Falsch: <strong>−2 Punkte</strong></span>
+    <span>Verdient: <strong id="pm-pkt">0</strong></span>
+  </div>
+  <div id="pm-quiz"></div>
+  <div class="score-box" id="pm-score">
+    <div class="score-zahl" id="pm-sz"></div>
+    <div class="score-sub">von 8 Fragen richtig</div>
+    <div class="score-msg" id="pm-sm"></div>
+    <button class="reset-btn" onclick="pmReset()">Nochmal versuchen</button>
+    <div class="gp-note">Punkte werden nur beim ersten Beantworten vergeben. Ein Reset setzt nur die Anzeige zurück.</div>
+  </div>
+</div>
+
+<h2>Teil B – Offene Aufgaben</h2>
+
+<div class="aufgabe">
+  <div class="aufg-kopf">
+    <div class="aufg-titel">B1 – Magisches Dreieck und Scope Creep</div>
+    <div class="aufg-pts">8 Punkte</div>
+  </div>
+  <p>Die Muster GmbH entwickelt eine neue Kundendatenbank. Das Projekt ist auf 3 Monate und 40.000 € geplant. Nach 6 Wochen bittet der Auftraggeber um eine zusätzliche Exportfunktion und eine mobile App.</p>
+  <ol type="a" style="margin-left:1.5rem;">
+    <li>Erläutere das Magische Dreieck und zeige, wie es auf die Situation zutrifft. (3 Punkte)</li>
+    <li>Was versteht man unter Scope Creep und wie hätte man ihn verhindern können? (3 Punkte)</li>
+    <li>Nenne zwei konkrete Maßnahmen, die der Projektleiter jetzt ergreifen sollte. (2 Punkte)</li>
+  </ol>
+  <button class="muster-btn" onclick="pmToggle('b1',this)">Musterlösung anzeigen</button>
+  <div class="musterloesung" id="pm-muster-b1">
+    <h4>Musterlösung B1</h4>
+    <p><strong>a)</strong> Das Magische Dreieck beschreibt den Zielkonflikt zwischen Zeit, Kosten und Leistung/Qualität. Alle drei können nicht gleichzeitig verbessert werden. Hier: Die neuen Anforderungen (Export + Mobile App) erhöhen den Leistungsumfang. Damit müssen entweder die Zeit (Termin nach hinten) oder die Kosten (mehr Budget) oder beide angepasst werden. Beides gleichzeitig unverändert zu lassen ist nicht möglich.</p>
+    <p><strong>b)</strong> Scope Creep ist das schleichende, unkontrollierte Wachstum des Projektumfangs durch nachträgliche Anforderungsänderungen ohne formale Bewertung. Verhindert hätte man es durch: vollständige Anforderungserfassung vor Projektbeginn (Lastenheft mit Unterschrift); expliziten Out-of-Scope-Abschnitt im Projektauftrag; formalen Change-Request-Prozess (jede Änderung schriftlich bewerten und genehmigen lassen).</p>
+    <p><strong>c)</strong> Zwei Maßnahmen: (1) Change-Request-Dokument erstellen – Aufwand, Kosten und Zeitauswirkung der neuen Anforderungen schriftlich bewerten und dem Auftraggeber vorlegen. (2) Entscheidung herbeiführen – Auftraggeber muss wählen: Budget und Zeit erhöhen, oder neue Anforderungen in ein Folgeprojekt verschieben.</p>
+  </div>
+</div>
+
+<div class="aufgabe">
+  <div class="aufg-kopf">
+    <div class="aufg-titel">B2 – Netzplan berechnen</div>
+    <div class="aufg-pts">12 Punkte</div>
+  </div>
+  <table>
+    <thead><tr><th>Vorgang</th><th>Bezeichnung</th><th>Dauer (Tage)</th><th>Vorgänger</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>Anforderungsanalyse</td><td>3</td><td>—</td></tr>
+      <tr><td>B</td><td>Hardware bestellen</td><td>7</td><td>A</td></tr>
+      <tr><td>C</td><td>Software konfigurieren</td><td>4</td><td>A</td></tr>
+      <tr><td>D</td><td>Installation</td><td>2</td><td>B, C</td></tr>
+      <tr><td>E</td><td>Test und Abnahme</td><td>3</td><td>D</td></tr>
+    </tbody>
+  </table>
+  <ol type="a" style="margin-left:1.5rem;">
+    <li>Berechne für jeden Vorgang FAZ, FEZ, SAZ, SEZ und GP. (8 Punkte)</li>
+    <li>Welche Gesamtdauer hat das Projekt? (1 Punkt)</li>
+    <li>Benenne den kritischen Pfad und begründe. (2 Punkte)</li>
+    <li>Um wie viele Tage kann Vorgang C verzögert werden, ohne das Projektende zu verschieben? (1 Punkt)</li>
+  </ol>
+  <button class="muster-btn" onclick="pmToggle('b2',this)">Musterlösung anzeigen</button>
+  <div class="musterloesung" id="pm-muster-b2">
+    <h4>Musterlösung B2</h4>
+    <p><strong>a) Vorwärtsrechnung:</strong> A: FAZ=0, D=3, FEZ=3 · B: FAZ=3, D=7, FEZ=10 · C: FAZ=3, D=4, FEZ=7 · D: FAZ=max(10,7)=10, D=2, FEZ=12 · E: FAZ=12, D=3, FEZ=15</p>
+    <p><strong>Rückwärtsrechnung (SEZ_E=15):</strong> E: SAZ=12, SEZ=15, GP=0 · D: SAZ=10, SEZ=12, GP=0 · B: SAZ=3, SEZ=10, GP=0 · C: SEZ=min(SAZ_D)=10, SAZ=10−4=6, GP=6−3=3 · A: SEZ=min(SAZ_B,SAZ_C)=min(3,6)=3, SAZ=0, GP=0</p>
+    <p><strong>b)</strong> Gesamtdauer: 15 Tage (FEZ von E).</p>
+    <p><strong>c)</strong> Kritischer Pfad: A → B → D → E (alle GP = 0). Begründung: Vorgänge mit GP = 0 bestimmen die minimale Projektdauer – jede Verzögerung verschiebt das Projektende direkt.</p>
+    <p><strong>d)</strong> Vorgang C hat GP = 3 Tage. Er kann um 3 Tage verzögert werden, ohne das Projektende zu beeinflussen.</p>
+  </div>
+</div>
+
+<div class="aufgabe">
+  <div class="aufg-kopf">
+    <div class="aufg-titel">B3 – Scrum vs. klassisches PM</div>
+    <div class="aufg-pts">7 Punkte</div>
+  </div>
+  <p>Die TechSoft GmbH plant zwei Projekte: (1) Migration des E-Mail-Servers auf neue Hardware, (2) Entwicklung einer neuen Kundenportal-App.</p>
+  <ol type="a" style="margin-left:1.5rem;">
+    <li>Welche Methode empfiehlst du für Projekt 1, welche für Projekt 2? Begründe jeweils. (4 Punkte)</li>
+    <li>Nenne und erkläre die drei Rollen in Scrum. (3 Punkte)</li>
+  </ol>
+  <button class="muster-btn" onclick="pmToggle('b3',this)">Musterlösung anzeigen</button>
+  <div class="musterloesung" id="pm-muster-b3">
+    <h4>Musterlösung B3</h4>
+    <p><strong>a)</strong> Projekt 1 (Server-Migration): <strong>Klassisches PM / Wasserfall</strong> – Anforderungen sind bekannt und stabil, der Ablauf vorhersehbar und wiederholbar, ein fixer Wartungstermin macht detaillierte Vorausplanung sinnvoll.</p>
+    <p>Projekt 2 (Kundenportal-App): <strong>Agil (Scrum)</strong> – Anforderungen für eine neue App sind zu Beginn nicht vollständig bekannt und werden sich entwickeln. Regelmäßiges Kundenfeedback nach jedem Sprint verbessert das Ergebnis. Änderungen sind willkommen statt teuer.</p>
+    <p><strong>b)</strong> Product Owner: Verantwortlich für den Produktwert, priorisiert das Product Backlog, entscheidet was gebaut wird und in welcher Reihenfolge. Scrum Master: Servant Leader, sorgt für korrekte Anwendung von Scrum, räumt Hindernisse aus dem Weg, hat keine Weisungsbefugnis. Entwickler: Cross-funktionales, selbstorganisiertes Team, setzt Sprint-Arbeitspakete um, verantwortlich für das Inkrement.</p>
+  </div>
+</div>
+
+</div>
+<script>
+(function(){
+const fragen=[
+  {q:"Was ist der kritische Pfad in einem Netzplan?",opts:["Der kürzeste Weg vom Start zum Ziel","Die Folge aller Vorgänge mit Gesamtpuffer = 0, die die Mindestprojektdauer bestimmt","Der Weg mit den meisten Vorgängern","Der Vorgang mit der längsten Dauer"],r:1,e:"Der kritische Pfad verbindet alle Vorgänge mit GP = 0. Jede Verzögerung dort verschiebt das gesamte Projektende. Er bestimmt die minimale Projektdauer."},
+  {q:"Das Magische Dreieck: Budget soll nicht erhöht werden, Termin bleibt gleich, Auftraggeber fordert mehr Funktionen. Was folgt daraus?",opts:["Das Projekt wird wie geplant abgeschlossen","Die Qualität oder der ursprüngliche Funktionsumfang muss reduziert werden","Der Projektleiter plant einfach mehr Überstunden ein","Nichts – Anforderungen können immer kostenlos ergänzt werden"],r:1,e:"Im Magischen Dreieck sind Zeit, Kosten und Leistung miteinander verbunden. Wenn Zeit und Kosten festbleiben und der Umfang steigt, muss die Qualität oder der bisherige Umfang reduziert werden."},
+  {q:"Was unterscheidet ein Arbeitspaket im PSP von einem Teilprojekt?",opts:["Arbeitspakete sind größer als Teilprojekte","Ein Arbeitspaket ist die kleinste nicht weiter zerlegte Einheit – eindeutig zugeordnet, mit definierten Ergebnissen","Teilprojekte haben keine Ergebnisse","Arbeitspakete können nur von einer einzelnen Person bearbeitet werden"],r:1,e:"Das Arbeitspaket ist die kleinste Planungseinheit im PSP. Es wird nicht weiter zerlegt, hat ein messbares Ergebnis (Deliverable) und ist eindeutig einem Verantwortlichen zugeordnet."},
+  {q:"Welche Aussage zu Scrum ist korrekt?",opts:["Der Scrum Master ist der Projektleiter mit Weisungsbefugnis gegenüber dem Team","Der Product Owner entscheidet allein, was gebaut wird und in welcher Reihenfolge","Das Entwicklungsteam besteht aus mindestens 10 Personen","Ein Sprint dauert immer genau 2 Wochen"],r:1,e:"Der Product Owner ist allein verantwortlich für den Product Backlog. Der Scrum Master hat keine Weisungsbefugnis. Sprints dauern 1–4 Wochen. Entwicklungsteams sind 3–9 Personen."},
+  {q:"Was ist Scope Creep?",opts:["Ein formaler Prozess zur Änderungskontrolle","Das schleichende, unkontrollierte Wachstum des Projektumfangs durch nachträgliche Änderungen ohne formale Bewertung","Ein Werkzeug zur Schätzung von Arbeitspaketen","Die Überschreitung des geplanten Budgets"],r:1,e:"Scope Creep ist das unkontrollierte Wachsen des Projektumfangs durch nachträgliche Änderungen, die nicht formal bewertet und genehmigt wurden. Es ist einer der häufigsten Gründe für Zeit- und Kostenüberschreitungen."},
+  {q:"Wozu dient die Sprint Retrospektive in Scrum?",opts:["Das fertige Inkrement wird dem Auftraggeber gezeigt","Das Team reflektiert seinen Arbeitsprozess und leitet konkrete Verbesserungsmaßnahmen für den nächsten Sprint ab","Der Product Owner priorisiert den Backlog für den nächsten Sprint","Das Team plant die Arbeitspakete des nächsten Sprints"],r:1,e:"In der Sprint Retrospektive reflektiert das Team seinen Prozess – nicht das Produkt. Sprint Review hingegen zeigt das Inkrement dem Auftraggeber und sammelt Feedback."},
+  {q:"Welches Dokument genehmigt offiziell ein klassisches Projekt und gibt dem Projektleiter Befugnis, Ressourcen einzusetzen?",opts:["Der Projektstrukturplan","Der Netzplan","Der Projektauftrag (Project Charter)","Das Gantt-Diagramm"],r:2,e:"Der Projektauftrag ist die formale Genehmigung. Ohne ihn ist das Projekt nicht offiziell freigegeben. Er enthält Ziel, Scope, Out-of-Scope, Budget, Laufzeit und Unterschriften."},
+  {q:"Kanban eignet sich besonders für:",opts:["Einmalige, komplexe Software-Neuentwicklungen mit unklaren Anforderungen","Kontinuierlichen IT-Betrieb und Support, wo Aufgaben unvorhersehbar eingehen","Projekte mit fixen Terminen und vollständig definierten Anforderungen","Großprojekte mit 50+ Mitarbeitern in mehreren Teams"],r:1,e:"Kanban eignet sich für kontinuierliche Arbeitsflüsse ohne festen Start/Endpunkt – IT-Operations, Helpdesk, Maintenance. WIP-Limits visualisieren Engpässe."}
+];
+let ant=new Array(fragen.length).fill(null),abg=new Array(fragen.length).fill(false),ric=0,pkt=0;
+function gpReq(p,n){const el=document.getElementById('pm-quiz-nonce');if(!el)return;const fd=new FormData();fd.append('action','pm_quiz_reward');fd.append('nonce',el.dataset.nonce);fd.append('frage',n);fd.append('punkte',p);fetch(window.ajaxurl||'/wp-admin/admin-ajax.php',{method:'POST',credentials:'same-origin',body:fd}).catch(()=>{});}
+function build(){document.getElementById('pm-quiz').innerHTML=fragen.map((f,i)=>'<div class="qcard" id="pm-qc-'+i+'"><div class="q-nr">Frage '+(i+1)+' von '+fragen.length+'</div><div class="q-text">'+f.q+'</div><div class="q-opts">'+f.opts.map((o,j)=>'<div class="q-opt" id="pm-o-'+i+'-'+j+'" onclick="pmW('+i+','+j+')">'+'<span class="opt-l">'+['A','B','C','D'][j]+')</span>'+o+'</div>').join('')+'</div><button class="q-btn" id="pm-b-'+i+'" onclick="pmP('+i+')" disabled>Antwort prüfen</button><div class="q-fb" id="pm-f-'+i+'"></div></div>').join('');}
+window.pmW=function(qi,oi){if(abg[qi])return;document.querySelectorAll('#pm-qc-'+qi+' .q-opt').forEach(o=>o.classList.remove('sel'));document.getElementById('pm-o-'+qi+'-'+oi).classList.add('sel');ant[qi]=oi;document.getElementById('pm-b-'+qi).disabled=false;};
+window.pmP=function(qi){if(abg[qi])return;abg[qi]=true;const f=fragen[qi],u=ant[qi],ok=u===f.r,p=ok?5:-2;if(ok)ric++;pkt+=p;document.getElementById('pm-pkt').textContent=pkt;document.querySelectorAll('#pm-qc-'+qi+' .q-opt').forEach((o,j)=>{o.classList.add('locked');if(j===f.r)o.classList.add('richtig');else if(j===u&&!ok)o.classList.add('falsch');});document.getElementById('pm-qc-'+qi).classList.add(ok?'correct':'wrong');document.getElementById('pm-b-'+qi).disabled=true;const fb=document.getElementById('pm-f-'+qi);fb.className='q-fb show '+(ok?'ok':'fail');fb.innerHTML='<div class="fb-lbl">'+(ok?'Richtig!':'Falsch.')+'</div>'+f.e;gpReq(p,qi+1);if(abg.every(Boolean)){const box=document.getElementById('pm-score');box.classList.add('show');document.getElementById('pm-sz').textContent=ric+'/'+fragen.length;document.getElementById('pm-sm').textContent=ric===fragen.length?'Perfekt!':ric>=6?'Sehr gut – ein paar Lücken schließen.':ric>=4?'Solide – wiederhole schwache Themen.':'Noch Übungsbedarf – lies die Lektionen nochmal.';}};
+window.pmReset=function(){ant=new Array(fragen.length).fill(null);abg=new Array(fragen.length).fill(false);ric=0;pkt=0;document.getElementById('pm-score').classList.remove('show');document.getElementById('pm-pkt').textContent='0';build();};
+window.pmToggle=function(id,btn){const el=document.getElementById('pm-muster-'+id);const open=el.classList.toggle('show');btn.textContent=open?'Musterlösung ausblenden':'Musterlösung anzeigen';};
+build();
+})();
+</script>
+
+<!--
+PHP für gamipress-funktionen.php:
+
+add_shortcode('pm_quiz_nonce', function() {
+    if (!is_user_logged_in()) return '';
+    return '<span id="pm-quiz-nonce" data-nonce="'
+        . esc_attr(wp_create_nonce('pm_quiz_reward'))
+        . '" style="display:none"></span>';
+});
+add_action('wp_ajax_pm_quiz_reward', function() {
+    $user_id = ip_ajax_require_login();
+    ip_ajax_verify_nonce_field('nonce', 'pm_quiz_reward');
+    $frage  = ip_post_int('frage', 0);
+    $punkte = ip_post_int('punkte', 0);
+    if ($frage < 1 || $frage > 8) wp_send_json_error(['message' => 'Ungültig'], 400);
+    if ($punkte !== 5 && $punkte !== -2) wp_send_json_error(['message' => 'Ungültig'], 400);
+    $meta_key = 'pm_quiz_frage_' . $frage . '_rewarded';
+    ip_points_apply_once($user_id, $meta_key, $punkte, 'PM-Quiz Frage ' . $frage);
+    wp_send_json_success(['message' => $punkte . ' P']);
+});
+add_action('wp_ajax_nopriv_pm_quiz_reward', function() {
+    wp_send_json_error(['message' => 'Nicht eingeloggt'], 401);
+});
+-->
+</body>
+</html>

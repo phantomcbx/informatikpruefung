@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IHK-Aufgaben Qualitätsmanagement</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.quiz-meta{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;}
+.quiz-meta span{background:#252525;border-radius:4px;padding:.25rem .75rem;font-size:.82rem;color:#bbb;}
+.quiz-meta strong{color:var(--gelb);}
+.qcard{border:2px solid #2e2e2e;border-radius:6px;padding:1.1rem 1.2rem;margin:.65rem 0;}
+.qcard.correct{border-color:#4a8a4a;}
+.qcard.wrong{border-color:#8a3a3a;}
+.q-nr{font-size:.7rem;color:#666;margin-bottom:.4rem;}
+.q-text{font-size:.9rem;font-weight:600;color:#eee;margin-bottom:.8rem;line-height:1.5;}
+.q-opts{display:flex;flex-direction:column;gap:.3rem;}
+.q-opt{border:1px solid #333;border-radius:4px;padding:.5rem .85rem;cursor:pointer;font-size:.88rem;color:#ccc;display:flex;gap:.6rem;background:#1a1a1a;transition:.12s;}
+.q-opt:hover:not(.locked){border-color:var(--gelb);color:#eee;}
+.q-opt.sel{border-color:var(--gelb);background:#2a2200;}
+.q-opt.richtig{border-color:#4a8a4a!important;background:#0d2318!important;color:#80d080!important;}
+.q-opt.falsch{border-color:#8a3a3a!important;background:#2a0d0d!important;color:#f08080!important;}
+.q-opt.locked{cursor:default;}
+.opt-l{font-weight:700;color:#555;flex-shrink:0;}
+.q-btn{background:var(--gelb);color:#000;border:none;border-radius:4px;padding:.4rem 1rem;font-size:.85rem;font-weight:700;cursor:pointer;margin-top:.7rem;}
+.q-btn:disabled{background:#333;color:#555;cursor:not-allowed;}
+.q-fb{margin-top:.6rem;padding:.65rem .9rem;border-radius:4px;font-size:.84rem;display:none;line-height:1.6;}
+.q-fb.show{display:block;}
+.q-fb.ok{background:#0d2318;border:1px solid #4a8a4a;color:#80d080;}
+.q-fb.fail{background:#2a0d0d;border:1px solid #8a3a3a;color:#ccc;}
+.fb-lbl{font-weight:700;margin-bottom:.25rem;}
+.score-box{background:#252525;border:2px solid var(--gelb);border-radius:6px;padding:1.5rem;text-align:center;margin:.5rem 0;display:none;}
+.score-box.show{display:block;}
+.score-zahl{font-size:2.2rem;font-weight:700;color:var(--gelb);}
+.score-sub{font-size:.9rem;color:#bbb;margin-top:.25rem;}
+.score-msg{font-size:.88rem;color:#ccc;margin-top:.75rem;}
+.reset-btn{background:var(--gelb);color:#000;border:none;border-radius:4px;padding:.5rem 1.4rem;font-size:.88rem;font-weight:700;cursor:pointer;margin-top:.9rem;}
+.gp-note{font-size:.75rem;color:#555;margin-top:.75rem;font-style:italic;}
+.aufgabe{margin:1rem 0;padding:1rem 1.25rem;border-left:4px solid var(--gelb);background:var(--gelb-bg);border-radius:0 5px 5px 0;}
+.aufg-kopf{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem;}
+.aufg-titel{font-weight:700;font-size:.95rem;}
+.aufg-pts{font-size:.82rem;color:var(--grau);}
+.muster-btn{background:none;border:1px solid var(--orange);color:var(--orange);border-radius:4px;padding:.25rem .75rem;font-size:.82rem;font-weight:700;cursor:pointer;margin-top:.65rem;transition:.15s;}
+.muster-btn:hover{background:var(--gelb);color:#000;border-color:var(--gelb);}
+.musterloesung{display:none;margin-top:.75rem;padding:.9rem 1rem;background:#fff;border:1px solid #ddd;border-radius:4px;font-size:.9rem;line-height:1.7;}
+.musterloesung.show{display:block;}
+.musterloesung h4{font-size:.82rem;color:var(--orange);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.5rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- WordPress: [qm_quiz_nonce] hier einfügen -->
+
+<h2>Teil A – Multiple Choice</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Quiz – Qualitätsmanagement</div>
+  <div class="quiz-meta">
+    <span>Richtig: <strong>+5 Punkte</strong></span>
+    <span>Falsch: <strong>−2 Punkte</strong></span>
+    <span>Verdient: <strong id="qm-pkt">0</strong></span>
+  </div>
+  <div id="qm-quiz"></div>
+  <div class="score-box" id="qm-score">
+    <div class="score-zahl" id="qm-sz"></div>
+    <div class="score-sub">von 8 Fragen richtig</div>
+    <div class="score-msg" id="qm-sm"></div>
+    <button class="reset-btn" onclick="qmReset()">Nochmal versuchen</button>
+    <div class="gp-note">Punkte werden nur beim ersten Beantworten vergeben.</div>
+  </div>
+</div>
+
+<h2>Teil B – Offene Aufgaben</h2>
+
+<div class="aufgabe">
+  <div class="aufg-kopf">
+    <div class="aufg-titel">B1 – ISO 25010 Qualitätsmerkmale zuordnen</div>
+    <div class="aufg-pts">8 Punkte</div>
+  </div>
+  <p>Ordnen Sie die folgenden Situationen dem passenden ISO-25010-Qualitätsmerkmal zu und begründen Sie kurz (je 2 Punkte):</p>
+  <ol type="a" style="margin-left:1.5rem;">
+    <li>Die Webanwendung lädt bei 200 gleichzeitigen Nutzern in unter 2 Sekunden, bei 500 Nutzern dauert es über 10 Sekunden.</li>
+    <li>Ein neues Teammitglied kann den Quellcode ohne Einarbeitungszeit kaum verstehen – es gibt keine Kommentare, keine Struktur.</li>
+    <li>Das System läuft seit 3 Monaten ohne ungeplante Ausfälle.</li>
+    <li>Die Software kann sowohl auf Windows 11 als auch auf Ubuntu 22.04 ohne Anpassung betrieben werden.</li>
+  </ol>
+  <button class="muster-btn" onclick="qmToggle('b1',this)">Musterlösung anzeigen</button>
+  <div class="musterloesung" id="qm-muster-b1">
+    <h4>Musterlösung B1</h4>
+    <p><strong>a)</strong> <strong>Leistungseffizienz</strong> – Das System zeigt unter Last ein schlechtes Zeit-Ressourcen-Verhältnis. Die Antwortzeit steigt bei höherer Nutzerzahl unverhältnismäßig stark an.</p>
+    <p><strong>b)</strong> <strong>Wartbarkeit</strong> – Fehlende Kommentare und unstrukturierter Code erschweren das Verstehen und Ändern des Systems erheblich. Hohe Wartbarkeit erfordert gute Dokumentation und klare Struktur.</p>
+    <p><strong>c)</strong> <strong>Zuverlässigkeit</strong> – Das System erbringt seine Funktion über einen definierten Zeitraum ohne Ausfälle zuverlässig.</p>
+    <p><strong>d)</strong> <strong>Übertragbarkeit (Portabilität)</strong> – Die Fähigkeit, auf verschiedenen Betriebssystemen ohne Anpassung zu laufen, ist ein Kernmerkmal der Portabilität.</p>
+  </div>
+</div>
+
+<div class="aufgabe">
+  <div class="aufg-kopf">
+    <div class="aufg-titel">B2 – Äquivalenzklassen und Grenzwerte</div>
+    <div class="aufg-pts">10 Punkte</div>
+  </div>
+  <p>Ein Eingabefeld für Notenwerte akzeptiert Dezimalzahlen von 1,0 bis 6,0 (eine Nachkommastelle). Werte außerhalb werden abgelehnt.</p>
+  <ol type="a" style="margin-left:1.5rem;">
+    <li>Bilden Sie alle Äquivalenzklassen (gültig und ungültig). (4 Punkte)</li>
+    <li>Nennen Sie je einen Repräsentanten pro Klasse und das erwartete Ergebnis. (4 Punkte)</li>
+    <li>Welche Grenzwerte sollten zusätzlich getestet werden? Nennen Sie alle relevanten. (2 Punkte)</li>
+  </ol>
+  <button class="muster-btn" onclick="qmToggle('b2',this)">Musterlösung anzeigen</button>
+  <div class="musterloesung" id="qm-muster-b2">
+    <h4>Musterlösung B2</h4>
+    <p><strong>a) Äquivalenzklassen:</strong> ÄK1 (gültig): 1,0 bis 6,0 inkl. | ÄK2 (ungültig): &lt; 1,0 (z.B. 0,9) | ÄK3 (ungültig): &gt; 6,0 (z.B. 6,1) | ÄK4 (ungültig): Kein numerischer Wert (z.B. „abc") | ÄK5 (ungültig, optional): Mehr als eine Nachkommastelle (z.B. 3,14)</p>
+    <p><strong>b) Repräsentanten:</strong> ÄK1: 3,5 → Akzeptiert | ÄK2: 0,5 → Fehlermeldung | ÄK3: 7,0 → Fehlermeldung | ÄK4: „xyz" → Fehlermeldung | ÄK5: 2,75 → Fehlermeldung</p>
+    <p><strong>c) Grenzwerte:</strong> Untergrenze: 0,9 (ungültig), 1,0 (gültig, Grenze), 1,1 (gültig) | Obergrenze: 5,9 (gültig), 6,0 (gültig, Grenze), 6,1 (ungültig)</p>
+  </div>
+</div>
+
+<div class="aufgabe">
+  <div class="aufg-kopf">
+    <div class="aufg-titel">B3 – PDCA-Zyklus anwenden</div>
+    <div class="aufg-pts">8 Punkte</div>
+  </div>
+  <p>Im IT-Helpdesk werden 23 % der Tickets nicht innerhalb des SLA (4 Stunden) gelöst. Das Ziel laut QM-Plan: &lt; 10 % SLA-Verstöße.</p>
+  <ol type="a" style="margin-left:1.5rem;">
+    <li>Beschreiben Sie, wie der PDCA-Zyklus auf dieses Problem angewendet wird. (6 Punkte – je Phase 1,5 P)</li>
+    <li>Welche KPIs würden Sie für die Check-Phase festlegen? Nennen Sie zwei. (2 Punkte)</li>
+  </ol>
+  <button class="muster-btn" onclick="qmToggle('b3',this)">Musterlösung anzeigen</button>
+  <div class="musterloesung" id="qm-muster-b3">
+    <h4>Musterlösung B3</h4>
+    <p><strong>a) Plan:</strong> Problem analysieren: 23 % SLA-Verstöße, Ziel &lt; 10 %. Ursachenanalyse (z.B. mit Ishikawa): Ticketverteilung ungleichmäßig, keine Priorisierung, Wissenslücken bei Mitarbeitern. Maßnahme: Ticket-Priorisierungssystem einführen und Knowledge Base aufbauen.</p>
+    <p><strong>Do:</strong> Pilottest für 4 Wochen: Priorisierungssystem im Ticketsystem aktivieren. Mitarbeiter schulen. Metriken täglich erfassen.</p>
+    <p><strong>Check:</strong> Nach 4 Wochen: SLA-Verstöße messen. Vergleich Soll (10 %) vs. Ist. Wenn verbessert: weiter zu Act. Wenn nicht: Ursachenanalyse verfeinern.</p>
+    <p><strong>Act:</strong> Bei Erfolg: System auf alle Helpdesk-Mitarbeiter ausrollen, Knowledge Base weiter ausbauen. Neuer Zyklus startet mit dem Ziel, unter 10 % zu bleiben.</p>
+    <p><strong>b) KPIs:</strong> SLA-Einhaltungsquote (Anteil Tickets die innerhalb 4h gelöst wurden, Ziel: &gt; 90 %). Durchschnittliche Lösungszeit pro Ticket (Zielrichtung: sinkend).</p>
+  </div>
+</div>
+
+</div>
+<script>
+(function(){
+const fragen=[
+  {q:"Was ist der Unterschied zwischen QA (Quality Assurance) und QC (Quality Control)?",opts:["QA und QC sind identisch","QA ist prozessorientiert und verhindert Fehler durch gute Prozesse; QC ist produktorientiert und findet Fehler im fertigen Produkt","QC ist prozessorientiert, QA produktorientiert","QA wird nur in der Softwareentwicklung eingesetzt"],r:1,e:"QA (Assurance): Prozesse so gestalten, dass Fehler gar nicht erst entstehen. QC (Control): Das fertige Produkt prüfen und Fehler finden. QM koordiniert beides."},
+  {q:"Welches ISO-25010-Merkmal ist betroffen, wenn eine App bei schlechter Netzverbindung korrekt weiterfunktioniert und Daten nicht verliert?",opts:["Leistungseffizienz","Zuverlässigkeit","Wartbarkeit","Kompatibilität"],r:1,e:"Zuverlässigkeit: Das System erbringt seine Funktion unter definierten Bedingungen – auch bei schlechter Verbindung. Fehlertoleranz ist eine Unterkategorie der Zuverlässigkeit."},
+  {q:"Für ein Eingabefeld (Werte 0–100) werden Äquivalenzklassen gebildet. Welche Testfälle decken alle Klassen ab?",opts:["50, 100, 200","50, −1, 200, 'abc'","50, 100","0, 50, 100"],r:1,e:"Gültige ÄK: 50 (repräsentiert 0–100). Ungültige ÄK: −1 (unter 0), 200 (über 100), 'abc' (kein Zahl). Jede Klasse braucht mindestens einen Repräsentanten."},
+  {q:"Die 5-Why-Methode hat das Ziel:",opts:["Fünf Lösungsalternativen zu erarbeiten","Die Wurzelursache eines Problems durch wiederholtes Fragen zu finden","Fünf Testfälle für einen Fehler zu definieren","Die fünf häufigsten Fehler einer Software zu listen"],r:1,e:"5-Why findet Wurzelursachen. Wer nur Symptome bekämpft, erlebt das Problem immer wieder. Die Methode fragt fünfmal 'Warum?', um hinter die Oberfläche zu kommen."},
+  {q:"Im PDCA-Zyklus: Was passiert in der 'Act'-Phase?",opts:["Das Problem wird analysiert","Die Maßnahme wird erstmals umgesetzt","Die Ergebnisse werden mit dem Ziel verglichen","Erfolgreiche Maßnahmen werden standardisiert und ausgerollt; bei Misserfolg beginnt der Zyklus neu"],r:3,e:"Act = Handeln: Bei Erfolg standardisieren und in den Regelbetrieb übernehmen. Bei Misserfolg: neue Erkenntnisse in den nächsten Plan-Schritt mitnehmen. Der Zyklus endet nie."},
+  {q:"Was ist Zweigüberdeckung (Branch Coverage) beim White-Box-Test?",opts:["Jede Codezeile wird mindestens einmal ausgeführt","Jeder mögliche Zweig einer Bedingung (true und false) wird mindestens einmal ausgeführt","Alle möglichen Ausführungspfade werden getestet","Alle Äquivalenzklassen werden abgedeckt"],r:1,e:"Zweigüberdeckung (C1): Bei if-else wird sowohl der true- als auch der false-Zweig getestet. Stärker als Anweisungsüberdeckung (C0), schwächer als Pfadüberdeckung (C2)."},
+  {q:"Was beschreibt der KVP-Grundsatz 'Probleme sind Chancen'?",opts:["Fehler werden als Wettbewerbsvorteil genutzt","Fehler und Probleme sollen offen sichtbar gemacht werden, weil sie Verbesserungsmöglichkeiten zeigen – ohne Schuldzuweisungen","Probleme werden vertuscht, um das Image zu schützen","Jeder Fehler kostet das Unternehmen Geld, deshalb werden Mitarbeiter dafür verantwortlich gemacht"],r:1,e:"KVP braucht eine Fehlerkultur: Wer Fehler meldet, hilft dem Team. Ohne psychologische Sicherheit werden Probleme versteckt statt gelöst – und der KVP funktioniert nicht."},
+  {q:"Was muss ein guter Fehlerbericht (Bug Report) zwingend enthalten?",opts:["Name des Entwicklers der den Fehler verursacht hat","Genaue Reproduktionsschritte, erwartetes vs. tatsächliches Verhalten und Softwareversion","Nur eine kurze Fehlerbeschreibung reicht","Die Lösung des Fehlers"],r:1,e:"Ohne Reproduktionsschritte kann der Entwickler den Fehler nicht nachstellen. Ohne erwartetes vs. tatsächliches Verhalten ist unklar, was falsch ist. Ohne Version kann der Fehler möglicherweise nicht reproduziert werden."}
+];
+let ant=new Array(fragen.length).fill(null),abg=new Array(fragen.length).fill(false),ric=0,pkt=0;
+function gpReq(p,n){const el=document.getElementById('qm-quiz-nonce');if(!el)return;const fd=new FormData();fd.append('action','qm_quiz_reward');fd.append('nonce',el.dataset.nonce);fd.append('frage',n);fd.append('punkte',p);fetch(window.ajaxurl||'/wp-admin/admin-ajax.php',{method:'POST',credentials:'same-origin',body:fd}).catch(()=>{});}
+function build(){document.getElementById('qm-quiz').innerHTML=fragen.map((f,i)=>'<div class="qcard" id="qm-qc-'+i+'"><div class="q-nr">Frage '+(i+1)+' von '+fragen.length+'</div><div class="q-text">'+f.q+'</div><div class="q-opts">'+f.opts.map((o,j)=>'<div class="q-opt" id="qm-o-'+i+'-'+j+'" onclick="qmW('+i+','+j+')">'+'<span class="opt-l">'+['A','B','C','D'][j]+')</span>'+o+'</div>').join('')+'</div><button class="q-btn" id="qm-b-'+i+'" onclick="qmP('+i+')" disabled>Antwort prüfen</button><div class="q-fb" id="qm-f-'+i+'"></div></div>').join('');}
+window.qmW=function(qi,oi){if(abg[qi])return;document.querySelectorAll('#qm-qc-'+qi+' .q-opt').forEach(o=>o.classList.remove('sel'));document.getElementById('qm-o-'+qi+'-'+oi).classList.add('sel');ant[qi]=oi;document.getElementById('qm-b-'+qi).disabled=false;};
+window.qmP=function(qi){if(abg[qi])return;abg[qi]=true;const f=fragen[qi],u=ant[qi],ok=u===f.r,p=ok?5:-2;if(ok)ric++;pkt+=p;document.getElementById('qm-pkt').textContent=pkt;document.querySelectorAll('#qm-qc-'+qi+' .q-opt').forEach((o,j)=>{o.classList.add('locked');if(j===f.r)o.classList.add('richtig');else if(j===u&&!ok)o.classList.add('falsch');});document.getElementById('qm-qc-'+qi).classList.add(ok?'correct':'wrong');document.getElementById('qm-b-'+qi).disabled=true;const fb=document.getElementById('qm-f-'+qi);fb.className='q-fb show '+(ok?'ok':'fail');fb.innerHTML='<div class="fb-lbl">'+(ok?'Richtig!':'Falsch.')+'</div>'+f.e;gpReq(p,qi+1);if(abg.every(Boolean)){const box=document.getElementById('qm-score');box.classList.add('show');document.getElementById('qm-sz').textContent=ric+'/'+fragen.length;document.getElementById('qm-sm').textContent=ric===fragen.length?'Perfekt!':ric>=6?'Sehr gut.':ric>=4?'Gut – schwache Themen wiederholen.':'Noch Übungsbedarf.';}};
+window.qmReset=function(){ant=new Array(fragen.length).fill(null);abg=new Array(fragen.length).fill(false);ric=0;pkt=0;document.getElementById('qm-score').classList.remove('show');document.getElementById('qm-pkt').textContent='0';build();};
+window.qmToggle=function(id,btn){const el=document.getElementById('qm-muster-'+id);const open=el.classList.toggle('show');btn.textContent=open?'Musterlösung ausblenden':'Musterlösung anzeigen';};
+build();
+})();
+</script>
+<!--
+PHP für gamipress-funktionen.php:
+add_shortcode('qm_quiz_nonce', function() {
+    if (!is_user_logged_in()) return '';
+    return '<span id="qm-quiz-nonce" data-nonce="' . esc_attr(wp_create_nonce('qm_quiz_reward')) . '" style="display:none"></span>';
+});
+add_action('wp_ajax_qm_quiz_reward', function() {
+    $user_id = ip_ajax_require_login();
+    ip_ajax_verify_nonce_field('nonce', 'qm_quiz_reward');
+    $frage = ip_post_int('frage', 0);
+    $punkte = ip_post_int('punkte', 0);
+    if ($frage < 1 || $frage > 8) wp_send_json_error(['message' => 'Ungültig'], 400);
+    if ($punkte !== 5 && $punkte !== -2) wp_send_json_error(['message' => 'Ungültig'], 400);
+    ip_points_apply_once($user_id, 'qm_quiz_frage_' . $frage . '_rewarded', $punkte, 'QM-Quiz Frage ' . $frage);
+    wp_send_json_success(['message' => $punkte . ' P']);
+});
+add_action('wp_ajax_nopriv_qm_quiz_reward', function() { wp_send_json_error(['message' => 'Nicht eingeloggt'], 401); });
+-->
+</body>
+</html>

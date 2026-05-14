@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIA-Triad – Schutzziele der Informationssicherheit</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.hinweis{background:var(--gelb-bg);border-left:4px solid var(--gelb);padding:.85rem 1rem;border-radius:0 5px 5px 0;margin:1rem 0;font-size:.93rem;}
+
+/* CIA-Karten */
+.cia-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;}
+.cia-card{background:#252525;border-radius:8px;padding:1.25rem 1.1rem;text-align:center;}
+.cia-card.c{border-top:4px solid #4f8ef7;}
+.cia-card.i{border-top:4px solid var(--gelb);}
+.cia-card.a{border-top:4px solid #27ae60;}
+.cia-letter{font-size:2rem;font-weight:700;margin-bottom:.25rem;}
+.cia-card.c .cia-letter{color:#4f8ef7;}
+.cia-card.i .cia-letter{color:var(--gelb);}
+.cia-card.a .cia-letter{color:#27ae60;}
+.cia-name{font-size:.85rem;font-weight:700;color:#eee;margin-bottom:.5rem;}
+.cia-def{font-size:.83rem;color:#bbb;line-height:1.65;text-align:left;}
+.cia-bsp{font-size:.77rem;color:#888;margin-top:.5rem;text-align:left;font-style:italic;}
+.cia-bsp::before{content:'Verletzung z.B.: ';}
+.cia-massn{font-size:.77rem;color:#666;margin-top:.25rem;text-align:left;}
+.cia-massn::before{content:'Schutz durch: ';}
+
+/* Zuordnungs-Spiel */
+.cia-quiz{display:flex;flex-direction:column;gap:.55rem;}
+.cq-item{background:#252525;border-radius:5px;padding:.85rem 1rem;}
+.cq-frage{font-size:.88rem;color:#eee;margin-bottom:.5rem;}
+.cq-opts{display:flex;gap:.4rem;}
+.cq-opt{flex:1;text-align:center;background:#1a1a1a;border:2px solid #333;border-radius:4px;padding:.35rem .5rem;cursor:pointer;font-size:.82rem;font-weight:700;transition:.12s;}
+.cq-opt.c-btn{color:#4f8ef7;} .cq-opt.i-btn{color:var(--gelb);} .cq-opt.a-btn{color:#27ae60;}
+.cq-opt:hover:not(.locked){filter:brightness(1.3);}
+.cq-opt.richtig{background:#0d2318;border-color:#27ae60;}
+.cq-opt.falsch{background:#2a0d0d;border-color:#c0392b;}
+.cq-opt.locked{cursor:default;}
+.cq-fb{font-size:.82rem;color:#bbb;margin-top:.35rem;display:none;line-height:1.6;}
+.cq-fb.show{display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Das Fundament der Informationssicherheit</h2>
+
+<p>Bevor man über Firewalls, Verschlüsselung oder Penetrationstests spricht, muss man verstehen, was IT-Sicherheit eigentlich schützen soll. Die Antwort liefert die <strong>CIA-Triad</strong> – ein Modell mit drei Schutzzielen, das seit Jahrzehnten das konzeptionelle Fundament der Informationssicherheit bildet. Jede Sicherheitsmaßnahme lässt sich auf eines oder mehrere dieser Schutzziele zurückführen.</p>
+
+<p>CIA steht für <strong>Confidentiality</strong> (Vertraulichkeit), <strong>Integrity</strong> (Integrität) und <strong>Availability</strong> (Verfügbarkeit). Diese drei Begriffe klingen simpel, aber ihre konsequente Anwendung macht den Unterschied zwischen einem Unternehmen, das Sicherheit systematisch betreibt, und einem, das nur reaktiv auf Vorfälle reagiert. In der IHK-Prüfung ist das CIA-Modell regelmäßig Gegenstand von Aufgaben, bei denen Sicherheitsvorfälle dem richtigen Schutzziel zugeordnet werden müssen.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Die drei Schutzziele der CIA-Triad</div>
+  <div class="cia-grid">
+    <div class="cia-card c">
+      <div class="cia-letter">C</div>
+      <div class="cia-name">Confidentiality<br>Vertraulichkeit</div>
+      <div class="cia-def">Informationen dürfen nur von autorisierten Personen eingesehen werden. Unbefugte – egal ob externe Angreifer oder interne Mitarbeiter ohne Berechtigung – dürfen keinen Zugang zu sensiblen Daten haben.</div>
+      <div class="cia-bsp">Angreifer stiehlt Kundendatenbank. Mitarbeiter liest Gehaltsliste ohne Berechtigung. Unverschlüsselte Übertragung von Passwörtern.</div>
+      <div class="cia-massn">Verschlüsselung, Zugriffsrechte, Authentifizierung, VPN</div>
+    </div>
+    <div class="cia-card i">
+      <div class="cia-letter">I</div>
+      <div class="cia-name">Integrity<br>Integrität</div>
+      <div class="cia-def">Daten dürfen nur durch autorisierte Personen und auf authorisierte Weise geändert werden. Korrekte, vollständige und unverfälschte Daten sind das Ziel. Änderungen müssen nachvollziehbar sein.</div>
+      <div class="cia-bsp">Angreifer manipuliert Rechnungsbetrag. Bitfehler durch fehlerhaften Speicher. Malware ändert Systemdateien unbemerkt.</div>
+      <div class="cia-massn">Hash-Funktionen, digitale Signaturen, Versionierung, Audit-Logs</div>
+    </div>
+    <div class="cia-card a">
+      <div class="cia-letter">A</div>
+      <div class="cia-name">Availability<br>Verfügbarkeit</div>
+      <div class="cia-def">Systeme und Daten müssen für autorisierte Nutzer dann verfügbar sein, wenn sie benötigt werden. Ausfälle, Überlastungen und Angriffe, die Systeme lahmlegen, verletzen dieses Schutzziel.</div>
+      <div class="cia-bsp">DDoS-Angriff macht Website unerreichbar. Festplattenausfall ohne Backup. Ransomware verschlüsselt alle Daten.</div>
+      <div class="cia-massn">Redundanz, Backups, USV, DDoS-Schutz, Loadbalancing</div>
+    </div>
+  </div>
+  <div class="sim-note">Alle drei Schutzziele stehen in einem Spannungsverhältnis: Maximale Verfügbarkeit (schneller, einfacher Zugang) kann der Vertraulichkeit widersprechen. Starke Verschlüsselung erhöht die Vertraulichkeit, kann aber die Verfügbarkeit beeinträchtigen wenn Schlüssel verloren gehen. IT-Sicherheit ist immer ein Kompromiss.</div>
+</div>
+
+<h2>2) Weitere Schutzziele – Erweiterungen der CIA-Triad</h2>
+
+<p>Im Laufe der Zeit wurden die drei klassischen Schutzziele um weitere ergänzt, die in modernen Sicherheitsstandards zunehmend Bedeutung gewinnen:</p>
+
+<table>
+  <thead><tr><th>Schutzziel</th><th>Bedeutung</th><th>IT-Beispiel</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Authentizität</strong></td><td>Eine Nachricht oder ein Dokument stammt tatsächlich von dem, der behauptet, es erstellt zu haben</td><td>Digitale Signatur auf einer E-Mail bestätigt den Absender</td></tr>
+    <tr><td><strong>Nicht-Abstreitbarkeit</strong></td><td>Eine durchgeführte Aktion oder Kommunikation kann nachträglich nicht geleugnet werden</td><td>Digitale Signatur auf einem Vertrag – Unterzeichner kann nicht bestreiten, unterschrieben zu haben</td></tr>
+    <tr><td><strong>Zurechenbarkeit</strong></td><td>Aktionen können eindeutig einer Person oder einem System zugeordnet werden</td><td>Audit-Logs zeigen, wer wann welche Daten geändert hat</td></tr>
+    <tr><td><strong>Datenschutz</strong></td><td>Personenbezogene Daten werden gemäß <a href="https://informatik-pruefung.de/kurse/dsgvo-datenschutz/lektionen/grundprinzipien-dsgvo/">DSGVO</a> verarbeitet</td><td>Kundendaten werden nur für vereinbarte Zwecke genutzt</td></tr>
+  </tbody>
+</table>
+
+<h2>3) Zuordnungsübung – Welches Schutzziel ist verletzt?</h2>
+
+<p>In der IHK-Prüfung wird häufig ein Szenario geschildert und gefragt, welches Schutzziel der CIA-Triad verletzt ist. Die folgende Übung hilft, das Modell sicher anwenden zu können. Wähle bei jedem Szenario das passende Schutzziel:</p>
+
+<div class="sim">
+  <div class="sim-lbl">Schutzziel zuordnen</div>
+  <div class="cia-quiz" id="cia-quiz"></div>
+</div>
+
+<h2>4) CIA im Verhältnis zu IT-Sicherheitskonzepten</h2>
+
+<p>Das CIA-Modell ist nicht isoliert zu betrachten – es ist das konzeptionelle Fundament, auf dem konkrete Sicherheitskonzepte aufbauen. Der <a href="https://informatik-pruefung.de/kurse/it-sicherheit-grundlagen/lektionen/bsi-grundschutz/">BSI-Grundschutz</a> verwendet CIA als Ausgangspunkt für die Schutzbedarfsanalyse: Für jeden Verarbeitungsprozess wird festgelegt, welchen Schutzbedarf er in Bezug auf Vertraulichkeit, Integrität und Verfügbarkeit hat – normal, hoch oder sehr hoch. Daraus leiten sich die notwendigen Sicherheitsmaßnahmen ab.</p>
+
+<p>Auch die <a href="https://informatik-pruefung.de/kurse/dsgvo-datenschutz/lektionen/technische-organisatorische-massnahmen/">DSGVO-TOMs</a> lassen sich direkt auf CIA abbilden: Zugangskontrolle und Verschlüsselung sichern die Vertraulichkeit. Protokollierung und Audit-Logs sichern die Integrität. Backups und Redundanz sichern die Verfügbarkeit.</p>
+
+<h2>Zusammenfassung</h2>
+
+<p>Die CIA-Triad beschreibt die drei grundlegenden Schutzziele der Informationssicherheit: Confidentiality (Vertraulichkeit – nur Autorisierte können Daten lesen), Integrity (Integrität – Daten können nur autorisiert und nachvollziehbar geändert werden) und Availability (Verfügbarkeit – Systeme und Daten sind für Autorisierte erreichbar). Alle drei Ziele stehen in einem Spannungsverhältnis und müssen situationsgerecht abgewogen werden. Erweiterungen sind Authentizität, Nicht-Abstreitbarkeit und Zurechenbarkeit. Das CIA-Modell ist Grundlage für Schutzbedarfsanalysen, Sicherheitskonzepte und TOMs.</p>
+
+</div>
+<script>
+const ciaQuizData=[
+  {f:'Ein Mitarbeiter verkauft die Kundendatenbank des Unternehmens an einen Wettbewerber.',r:'C',e:'Verletzung der Vertraulichkeit (C): Unbefugter Zugang zu Daten, die nur interne Nutzer sehen dürfen.'},
+  {f:'Ein Angreifer manipuliert Bestellmengen in der Datenbank, ohne Zugriffsspuren zu hinterlassen.',r:'I',e:'Verletzung der Integrität (I): Daten wurden ohne Autorisierung und unbemerkt verändert.'},
+  {f:'Ein Ransomware-Angriff verschlüsselt alle Unternehmensdaten. Die Mitarbeiter können nicht mehr arbeiten.',r:'A',e:'Verletzung der Verfügbarkeit (A): Daten sind für autorisierte Nutzer nicht mehr erreichbar.'},
+  {f:'Ein DDoS-Angriff überlastet den Webserver. Die Online-Shop-Website ist für alle Kunden stundenlang nicht erreichbar.',r:'A',e:'Verletzung der Verfügbarkeit (A): Der Dienst steht autorisierten Nutzern (Kunden) nicht zur Verfügung.'},
+  {f:'Ein Backup-Fehler führt dazu, dass gesicherte Dateien beim Wiederherstellen beschädigt sind und fehlerhafte Daten enthalten.',r:'I',e:'Verletzung der Integrität (I): Die Daten sind nicht mehr korrekt und vollständig – auch wenn kein Angreifer im Spiel war.'},
+  {f:'Ein Hacker belauscht unverschlüsselte WLAN-Kommunikation und liest Login-Daten mit.',r:'C',e:'Verletzung der Vertraulichkeit (C): Unbefugte Kenntnisnahme durch Abhören. Schutzmaßnahme: WPA3-Verschlüsselung, VPN.'},
+];
+document.getElementById('cia-quiz').innerHTML=ciaQuizData.map((q,i)=>`
+  <div class="cq-item" id="cq-${i}">
+    <div class="cq-frage">${q.f}</div>
+    <div class="cq-opts">
+      <div class="cq-opt c-btn" onclick="checkCIA(${i},'C')">C – Vertraulichkeit</div>
+      <div class="cq-opt i-btn" onclick="checkCIA(${i},'I')">I – Integrität</div>
+      <div class="cq-opt a-btn" onclick="checkCIA(${i},'A')">A – Verfügbarkeit</div>
+    </div>
+    <div class="cq-fb" id="cq-fb-${i}"></div>
+  </div>`).join('');
+function checkCIA(i,opt){
+  const item=document.getElementById('cq-'+i);
+  if(item.dataset.done)return;
+  item.dataset.done='1';
+  const q=ciaQuizData[i];
+  const labels=['C','I','A'];
+  item.querySelectorAll('.cq-opt').forEach((o,j)=>{
+    o.classList.add('locked');
+    if(labels[j]===q.r)o.classList.add('richtig');
+    else if(labels[j]===opt&&opt!==q.r)o.classList.add('falsch');
+  });
+  const fb=document.getElementById('cq-fb-'+i);
+  fb.className='cq-fb show';
+  fb.textContent=(opt===q.r?'✓ Richtig! ':'✗ Falsch. ')+q.e;
+}
+</script>
+</body>
+</html>

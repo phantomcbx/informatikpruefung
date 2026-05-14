@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Angebote einholen und strukturieren</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Anfragebrief */
+.brief{background:#1f1f1f;border:1px solid #333;border-radius:6px;padding:1.25rem;font-size:.86rem;color:#ccc;line-height:1.8;font-family:Georgia,serif;}
+.brief-kopf{margin-bottom:1rem;font-size:.82rem;color:#888;}
+.brief-betreff{font-weight:700;color:#eee;margin-bottom:.75rem;}
+.brief-abs{margin-top:1rem;color:#888;}
+
+/* Angebots-Checkliste */
+.checkliste{display:flex;flex-direction:column;gap:.4rem;}
+.cl-item{display:flex;align-items:flex-start;gap:.75rem;padding:.5rem .7rem;background:#252525;border-radius:5px;cursor:pointer;}
+.cl-check{width:22px;height:22px;border-radius:4px;border:2px solid #555;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.85rem;margin-top:.1rem;transition:.15s;}
+.cl-item.checked .cl-check{background:var(--gelb);border-color:var(--gelb);color:#000;}
+.cl-text{font-size:.86rem;color:#ccc;}
+.cl-item.checked .cl-text{color:#888;text-decoration:line-through;}
+.cl-score{margin-top:.75rem;padding:.6rem .9rem;background:#2a2200;border-radius:4px;font-size:.84rem;color:var(--gelb);display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Der Anfrageprozess</h2>
+
+<p>Bevor Angebote eingeholt werden können, muss das <a href="https://informatik-pruefung.de/kurse/angebotsvergleich-beschaffung/lektionen/lastenheft-pflichtenheft/">Lastenheft</a> vollständig sein. Es wird dann an mindestens drei geeignete Lieferanten versendet – entweder als formale Ausschreibung oder als einfache Angebotsanfrage. Wichtig: Alle Lieferanten erhalten identische Informationen, damit die Angebote vergleichbar sind.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Beispiel – Angebotsanfrage (RFQ)</div>
+  <div class="brief">
+    <div class="brief-kopf">Absender: Muster GmbH · IT-Abteilung · 30.04.2025</div>
+    <div class="brief-betreff">Angebotsanfrage: 50 Laptop-Arbeitsplätze (RFQ-2025-042)</div>
+    <p>Sehr geehrte Damen und Herren,</p>
+    <p>wir bitten Sie um ein verbindliches Angebot für die Lieferung von 50 Laptop-Computern gemäß beiliegender technischer Spezifikation (Anlage 1).</p>
+    <p>Wir bitten Sie, folgende Angaben in Ihrem Angebot zu machen:</p>
+    <ul style="margin-left:1.5rem;margin-bottom:.75rem;">
+      <li>Stückpreis und Gesamtpreis (netto, zzgl. MwSt.)</li>
+      <li>Mögliche Rabatte bei dieser Abnahmemenge</li>
+      <li>Skontobedingungen und Zahlungsziele</li>
+      <li>Liefertermin und Lieferbedingungen (Ort, Versandkosten)</li>
+      <li>Garantiebedingungen und After-Sales-Service</li>
+    </ul>
+    <p>Angebotsfrist: 14.05.2025. Bitte richten Sie Ihr Angebot an: einkauf@muster-gmbh.de</p>
+    <div class="brief-abs">Mit freundlichen Grüßen<br>Anna Schmidt · IT-Leiterin · Muster GmbH</div>
+  </div>
+  <div class="sim-note">Eine RFQ (Request for Quotation) ist geeignet, wenn die Spezifikation klar ist und nur Preise verglichen werden. Bei komplexen Projekten wird ein RFP (Request for Proposal) verwendet, in dem der Lieferant auch eine Lösungskonzeption einreicht.</div>
+</div>
+
+<h2>2) Eingehendes Angebot prüfen – Checkliste</h2>
+
+<p>Nicht jedes Angebot ist vollständig oder vergleichbar. Bevor Angebote verglichen werden, muss jedes Angebot auf Vollständigkeit und Vergleichbarkeit geprüft werden. Klicke die Punkte ab:</p>
+
+<div class="sim">
+  <div class="sim-lbl">Angebotsprüfungs-Checkliste</div>
+  <div class="checkliste" id="checkliste">
+    <div class="cl-item" onclick="toggleCl(this)"><div class="cl-check"></div><div class="cl-text">Alle geforderten Positionen aus der Anfrage enthalten?</div></div>
+    <div class="cl-item" onclick="toggleCl(this)"><div class="cl-check"></div><div class="cl-text">Preis klar ausgewiesen (netto/brutto, Währung)?</div></div>
+    <div class="cl-item" onclick="toggleCl(this)"><div class="cl-check"></div><div class="cl-text">Rabatte und Skonto explizit genannt?</div></div>
+    <div class="cl-item" onclick="toggleCl(this)"><div class="cl-check"></div><div class="cl-text">Liefertermin und Lieferbedingungen angegeben?</div></div>
+    <div class="cl-item" onclick="toggleCl(this)"><div class="cl-check"></div><div class="cl-text">Garantie- und Gewährleistungsbedingungen genannt?</div></div>
+    <div class="cl-item" onclick="toggleCl(this)"><div class="cl-check"></div><div class="cl-text">Angebot innerhalb der Angebotsfrist eingegangen?</div></div>
+    <div class="cl-item" onclick="toggleCl(this)"><div class="cl-check"></div><div class="cl-text">Technische Spezifikationen der Anfrage erfüllt?</div></div>
+    <div class="cl-item" onclick="toggleCl(this)"><div class="cl-check"></div><div class="cl-text">AGB des Lieferanten auf problematische Klauseln geprüft?</div></div>
+  </div>
+  <div class="cl-score" id="cl-score"></div>
+</div>
+
+<h2>3) Vergleichbarkeit herstellen</h2>
+
+<p>Angebote sind selten direkt vergleichbar. Ein Anbieter nennt den Stückpreis, ein anderer den Gesamtpreis. Einer berechnet Versand separat, der andere nicht. Einer nennt Bruttopreise, der andere Netto. Bevor der <a href="https://informatik-pruefung.de/kurse/angebotsvergleich-beschaffung/lektionen/quantitativer-angebotsvergleich/">quantitative Vergleich</a> stattfindet, müssen alle Angebote auf dieselbe Basis gebracht werden:</p>
+
+<ul>
+  <li>Alle Preise auf Netto oder alle auf Brutto normieren</li>
+  <li>Lieferkosten immer addieren (auch wenn „inklusive" – dann Wert 0 einsetzen)</li>
+  <li>Rabatt und Skonto einheitlich abziehen</li>
+  <li>Mengen angleichen – falls Angebote verschiedene Staffelpreise haben</li>
+  <li>Bei unterschiedlichen Lieferterminen: Dringlichkeitskosten berücksichtigen</li>
+</ul>
+
+<h2>Zusammenfassung</h2>
+
+<p>Angebotsanfragen (RFQ/RFP) werden auf Basis des Lastenhefts an mindestens drei Lieferanten gesendet – alle erhalten identische Informationen. Eingehende Angebote werden auf Vollständigkeit und Vergleichbarkeit geprüft. Vor dem Vergleich werden alle Angebote auf eine einheitliche Basis gebracht (gleiche Preisbasis, inklusive Versand, einheitliche Mengen).</p>
+
+</div>
+<script>
+function toggleCl(item){
+  item.classList.toggle('checked');
+  const total=document.querySelectorAll('.cl-item').length;
+  const checked=document.querySelectorAll('.cl-item.checked').length;
+  const score=document.getElementById('cl-score');
+  score.style.display='block';
+  score.textContent=checked+' von '+total+' Punkten geprüft'+(checked===total?' – Angebot vollständig prüfbar! ✓':'');
+}
+</script>
+</body>
+</html>

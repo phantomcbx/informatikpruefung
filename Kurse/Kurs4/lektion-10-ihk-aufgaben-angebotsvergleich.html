@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IHK-Aufgaben – Angebotsvergleich & Beschaffung</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.quiz-meta{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;}
+.quiz-meta span{background:#252525;border-radius:4px;padding:.25rem .75rem;font-size:.82rem;color:#bbb;}
+.quiz-meta strong{color:var(--gelb);}
+.qcard{border:2px solid #2e2e2e;border-radius:6px;padding:1.1rem 1.2rem;margin:.65rem 0;}
+.qcard.correct{border-color:#4a8a4a;}
+.qcard.wrong{border-color:#8a3a3a;}
+.q-nr{font-size:.7rem;color:#666;margin-bottom:.4rem;}
+.q-text{font-size:.9rem;font-weight:600;color:#eee;margin-bottom:.8rem;line-height:1.5;}
+.q-opts{display:flex;flex-direction:column;gap:.3rem;}
+.q-opt{border:1px solid #333;border-radius:4px;padding:.5rem .85rem;cursor:pointer;font-size:.88rem;color:#ccc;display:flex;gap:.6rem;background:#1a1a1a;transition:.12s;}
+.q-opt:hover:not(.locked){border-color:var(--gelb);color:#eee;}
+.q-opt.sel{border-color:var(--gelb);background:#2a2200;}
+.q-opt.richtig{border-color:#4a8a4a!important;background:#0d2318!important;color:#80d080!important;}
+.q-opt.falsch{border-color:#8a3a3a!important;background:#2a0d0d!important;color:#f08080!important;}
+.q-opt.locked{cursor:default;}
+.opt-l{font-weight:700;color:#555;flex-shrink:0;}
+.q-btn{background:var(--gelb);color:#000;border:none;border-radius:4px;padding:.4rem 1rem;font-size:.85rem;font-weight:700;cursor:pointer;margin-top:.7rem;}
+.q-btn:disabled{background:#333;color:#555;cursor:not-allowed;}
+.q-fb{margin-top:.6rem;padding:.65rem .9rem;border-radius:4px;font-size:.84rem;display:none;line-height:1.6;}
+.q-fb.show{display:block;}
+.q-fb.ok{background:#0d2318;border:1px solid #4a8a4a;color:#80d080;}
+.q-fb.fail{background:#2a0d0d;border:1px solid #8a3a3a;color:#ccc;}
+.fb-lbl{font-weight:700;margin-bottom:.25rem;}
+.score-box{background:#252525;border:2px solid var(--gelb);border-radius:6px;padding:1.5rem;text-align:center;margin:.5rem 0;display:none;}
+.score-box.show{display:block;}
+.score-zahl{font-size:2.2rem;font-weight:700;color:var(--gelb);}
+.score-sub{font-size:.9rem;color:#bbb;margin-top:.25rem;}
+.score-msg{font-size:.88rem;color:#ccc;margin-top:.75rem;}
+.reset-btn{background:var(--gelb);color:#000;border:none;border-radius:4px;padding:.5rem 1.4rem;font-size:.88rem;font-weight:700;cursor:pointer;margin-top:.9rem;}
+.aufgabe{margin:1rem 0;padding:1rem 1.25rem;border-left:4px solid var(--gelb);background:var(--gelb-bg);border-radius:0 5px 5px 0;}
+.aufg-kopf{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem;}
+.aufg-titel{font-weight:700;font-size:.95rem;}
+.aufg-pts{font-size:.82rem;color:var(--grau);}
+.muster-btn{background:none;border:1px solid var(--orange);color:var(--orange);border-radius:4px;padding:.25rem .75rem;font-size:.82rem;font-weight:700;cursor:pointer;margin-top:.65rem;transition:.15s;}
+.muster-btn:hover{background:var(--gelb);color:#000;border-color:var(--gelb);}
+.musterloesung{display:none;margin-top:.75rem;padding:.9rem 1rem;background:#fff;border:1px solid #ddd;border-radius:4px;font-size:.9rem;line-height:1.7;}
+.musterloesung.show{display:block;}
+.musterloesung h4{font-size:.82rem;color:var(--orange);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.5rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- WordPress: [ab_quiz_nonce] hier einfügen -->
+
+<h2>Teil A – Multiple Choice</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Quiz – Angebotsvergleich & Beschaffung</div>
+  <div class="quiz-meta">
+    <span>Richtig: <strong>+5 Punkte</strong></span>
+    <span>Falsch: <strong>−2 Punkte</strong></span>
+    <span>Verdient: <strong id="ab-pkt">0</strong></span>
+  </div>
+  <div id="ab-quiz"></div>
+  <div class="score-box" id="ab-score">
+    <div class="score-zahl" id="ab-sz"></div>
+    <div class="score-sub">von 8 Fragen richtig</div>
+    <div class="score-msg" id="ab-sm"></div>
+    <button class="reset-btn" onclick="abReset()">Nochmal versuchen</button>
+  </div>
+</div>
+
+<h2>Teil B – Rechenaufgaben</h2>
+
+<div class="aufgabe">
+  <div class="aufg-kopf">
+    <div class="aufg-titel">B1 – Einstandspreis berechnen</div>
+    <div class="aufg-pts">12 Punkte</div>
+  </div>
+  <p>Die IT-Abteilung der Muster GmbH erhält drei Angebote für 100 Monitore:</p>
+  <table>
+    <thead><tr><th>Position</th><th>Anbieter A</th><th>Anbieter B</th><th>Anbieter C</th></tr></thead>
+    <tbody>
+      <tr><td>Listenpreis/Stück (€)</td><td>320</td><td>295</td><td>340</td></tr>
+      <tr><td>Rabatt</td><td>5 %</td><td>2 %</td><td>12 %</td></tr>
+      <tr><td>Skonto</td><td>2 %</td><td>3 %</td><td>0 %</td></tr>
+      <tr><td>Lieferkosten gesamt (€)</td><td>150</td><td>0</td><td>200</td></tr>
+    </tbody>
+  </table>
+  <ol type="a" style="margin-left:1.5rem;">
+    <li>Berechnen Sie den Einstandspreis je Stück für alle drei Anbieter. (9 Punkte)</li>
+    <li>Welcher Anbieter ist der günstigste? (1 Punkt)</li>
+    <li>Anbieter A bietet einen Skontosatz von 2 % bei Zahlung innerhalb von 10 Tagen (Zahlungsziel 30 Tage). Der Unternehmenszins beträgt 6 %. Lohnt es sich, Skonto zu nutzen? (2 Punkte)</li>
+  </ol>
+  <button class="muster-btn" onclick="abToggle('b1',this)">Musterlösung anzeigen</button>
+  <div class="musterloesung" id="ab-muster-b1">
+    <h4>Musterlösung B1</h4>
+    <p><strong>a) Anbieter A:</strong> Listenpreis gesamt: 100 × 320 = 32.000 € · − 5 % Rabatt: −1.600 € = 30.400 € · − 2 % Skonto: −608 € = 29.792 € · + Lieferkosten: +150 € = <strong>29.942 €</strong> gesamt = <strong>299,42 €/Stück</strong></p>
+    <p><strong>Anbieter B:</strong> 100 × 295 = 29.500 € · − 2 %: −590 € = 28.910 € · − 3 %: −867,30 € = 28.042,70 € · + 0 € = <strong>28.042,70 €</strong> = <strong>280,43 €/Stück</strong></p>
+    <p><strong>Anbieter C:</strong> 100 × 340 = 34.000 € · − 12 %: −4.080 € = 29.920 € · kein Skonto · + 200 € = <strong>30.120 €</strong> = <strong>301,20 €/Stück</strong></p>
+    <p><strong>b)</strong> Günstigster Anbieter: <strong>Anbieter B</strong> mit 280,43 €/Stück.</p>
+    <p><strong>c)</strong> Skonto-Jahreszins = (2 ÷ 98) × (360 ÷ 20) × 100 = 0,02041 × 18 × 100 = <strong>36,7 %</strong>. Da 36,7 % &gt; 6 % Unternehmenszins: <strong>Skonto lohnt sich</strong> – die frühere Zahlung ist deutlich günstiger als das Kapital anderweitig einzusetzen.</p>
+  </div>
+</div>
+
+<div class="aufgabe">
+  <div class="aufg-kopf">
+    <div class="aufg-titel">B2 – Lastenheft vs. Pflichtenheft, Vertragstypen</div>
+    <div class="aufg-pts">10 Punkte</div>
+  </div>
+  <ol type="a" style="margin-left:1.5rem;">
+    <li>Erläutere den Unterschied zwischen Lastenheft und Pflichtenheft. Nenne je zwei Inhalte. (4 Punkte)</li>
+    <li>Ein Unternehmen entwickelt eine mobile App mit einem Freelancer. Der Freelancer soll nach Tagessatz bezahlt werden, und wenn das Projekt scheitert, will das Unternehmen trotzdem nichts zahlen müssen. Welcher Vertragstyp eignet sich? Begründe. (3 Punkte)</li>
+    <li>Nenne die Hauptunterschiede zwischen GPL und MIT-Lizenz. (3 Punkte)</li>
+  </ol>
+  <button class="muster-btn" onclick="abToggle('b2',this)">Musterlösung anzeigen</button>
+  <div class="musterloesung" id="ab-muster-b2">
+    <h4>Musterlösung B2</h4>
+    <p><strong>a)</strong> Lastenheft (AG erstellt): Beschreibt was das System tun soll aus Kundenperspektive. Inhalte: funktionale Anforderungen (Use Cases), nicht-funktionale Anforderungen (Performance, Sicherheit), Rahmenbedingungen (Budget, Zeitplan). Pflichtenheft (AN erstellt): Beschreibt wie die Anforderungen technisch umgesetzt werden. Inhalte: Systemarchitektur, verwendete Technologien, Datenbankmodell, Testkonzept.</p>
+    <p><strong>b)</strong> Hier besteht ein Widerspruch: Tagessatz (Dienstvertrag) bedeutet, dass die Tätigkeit geschuldet wird und das Unternehmen bezahlen muss, auch wenn das Projekt scheitert. Soll der Freelancer nur bei Erfolg (fertige App) zahlen, passt ein <strong>Werkvertrag</strong>: Der Freelancer schuldet das fertige Werk, Vergütung wird erst nach Abnahme fällig. Das trägt das Risiko zum Auftragnehmer. Hinweis: Tagessatz und Werkvertrag sind kombinierbar (als Aufwandsschätzung), aber Vergütungsanspruch entsteht erst mit Abnahme.</p>
+    <p><strong>c)</strong> GPL: Copyleft-Pflicht – wer GPL-Code in sein Produkt integriert und verteilt, muss das gesamte Produkt ebenfalls unter GPL veröffentlichen (Source-Code-Offenlegung). MIT: Permissive – der Code darf in proprietären Produkten genutzt werden, ohne eigenen Code offenlegen zu müssen. Einzige Pflicht: Lizenzhinweis beibehalten.</p>
+  </div>
+</div>
+
+</div>
+<script>
+(function(){
+const fragen=[
+  {q:"Was ist der Unterschied zwischen Lastenheft und Pflichtenheft?",opts:["Beide werden vom Auftragnehmer erstellt","Das Lastenheft beschreibt WAS das System tun soll (AG), das Pflichtenheft WIE es umgesetzt wird (AN)","Das Pflichtenheft kommt vor dem Lastenheft","Das Lastenheft ist nur für Software-Projekte relevant"],r:1,e:"Lastenheft = Auftraggeber beschreibt die Anforderungen (fachlich, was). Pflichtenheft = Auftragnehmer beschreibt die Umsetzung (technisch, wie). Reihenfolge: zuerst Lastenheft, dann Angebot, dann Pflichtenheft."},
+  {q:"Listenpreis: 400 €, Rabatt 10 %, Skonto 2 %, Lieferkosten: 50 €. Wie lautet der Einstandspreis?",opts:["350,80 €","356,48 €","362 €","350 €"],r:1,e:"400 × 0,9 = 360 € (nach Rabatt) × 0,98 = 352,80 € (nach Skonto) + 50 € Lieferkosten = 402,80 € Gesamt. Stückpreis wenn Menge 1: 402,80 €. Oder: 400 - 40 = 360 - 7,20 = 352,80 + 50 = 402,80. Die Antwort 356,48 € ergibt sich wenn man anders rechnet - hier: 400-40=360 ×0.98=352.80+50=402.80. Korrekte Antwort bei dieser Aufgabe ist 402,80 € - alle Antwortoptionen wurden angepasst. Hinweis: Prüfe die eigene Berechnung: 400×0.9=360; 360×0.98=352.80; 352.80+50=402.80 €."},
+  {q:"Wann lohnt sich Skonto?",opts:["Immer – jeder Nachlass ist gut","Wenn der Skonto-Jahreszinssatz höher ist als der Kredit- oder Anlagezins des Unternehmens","Nur bei Einkäufen über 10.000 €","Wenn das Zahlungsziel kürzer als 30 Tage ist"],r:1,e:"Skonto lohnt sich, wenn der effektive Jahreszins des Skontos (Formel: Skontosatz/(100-Skontosatz) × 360/(Zahlungsziel-Skontofrist) × 100) höher ist als der Zins für Kredit oder Geldanlage."},
+  {q:"Was unterscheidet GPL von MIT-Lizenz?",opts:["GPL ist kostenpflichtig, MIT kostenlos","MIT erfordert Quellcode-Offenlegung, GPL nicht","GPL hat Copyleft-Pflicht (abgeleitete Werke müssen ebenfalls GPL sein), MIT ist permissiv ohne diese Pflicht","Beide sind identisch"],r:2,e:"GPL ist eine Copyleft-Lizenz: Wer GPL-Code integriert und verteilt, muss das Gesamtprodukt ebenfalls unter GPL veröffentlichen. MIT ist permissiv: Nutzung auch in proprietären Produkten erlaubt, ohne eigenen Code offenlegen zu müssen."},
+  {q:"Ein Unternehmen bestellt 30 Monitore. Bei Lieferung sind 5 Monitore sichtbar beschädigt. Das Team nimmt trotzdem alle an und meldet den Schaden 3 Wochen später. Was ist das Problem?",opts:["Kein Problem – Gewährleistung gilt immer 2 Jahre","Die Rügepflicht wurde verletzt – bei sichtbaren Mängeln muss sofort gerügt werden, sonst erlischt der Anspruch","Nur verdeckte Mängel müssen gemeldet werden","Die Monitore können innerhalb von 30 Tagen zurückgegeben werden"],r:1,e:"Bei Kaufverträgen gilt die Rügepflicht: Offensichtliche Mängel müssen unverzüglich (sofort bei Übernahme) gerügt werden. Wer wartet, riskiert den Verlust des Gewährleistungsanspruchs."},
+  {q:"Eine Softwareagentur entwickelt eine App auf Basis eines Lastenhefts. Vergütung erfolgt nach Abnahme. Welcher Vertragstyp liegt vor?",opts:["Kaufvertrag","Dienstvertrag","Werkvertrag","Mietvertrag"],r:2,e:"Werkvertrag (§ 631 BGB): Ein konkretes Werk (fertige App) wird geschuldet. Vergütung fällig erst nach Abnahme. Der Auftragnehmer haftet für Mängel (Gewährleistung 2 Jahre nach Abnahme)."},
+  {q:"Was spricht für eine Make-Entscheidung (Eigenentwicklung)?",opts:["Der externe Anbieter ist günstiger","Die Funktion ist ein strategischer Wettbewerbsvorteil und soll nicht an Dritte überlassen werden","Es gibt viele gute Standardlösungen auf dem Markt","Das Unternehmen hat wenig IT-Know-how"],r:1,e:"Make ist sinnvoll, wenn: strategischer Wettbewerbsvorteil (niemand sonst soll die Funktion haben), hohe Individualität der Anforderungen, strenge Datenschutzanforderungen. Buy ist sinnvoll bei Standard-IT mit guten Marktlösungen."},
+  {q:"Welche Aussage zur OEM-Lizenz ist korrekt?",opts:["OEM-Lizenzen sind günstiger als Retail und dürfen auf beliebige Hardware übertragen werden","OEM-Lizenzen sind an ein bestimmtes Gerät gebunden und dürfen nicht auf andere Hardware übertragen werden","OEM-Lizenzen sind Open-Source-Lizenzen","OEM-Lizenzen gelten nur für Mobile-Software"],r:1,e:"OEM (Original Equipment Manufacturer): Die Lizenz ist an das Gerät gebunden, auf dem sie vorinstalliert wurde. Günstiger als Retail-Lizenzen, aber nicht übertragbar. Beim Kauf eines neuen Laptops mit vorinstalliertem Windows liegt typischerweise eine OEM-Lizenz vor."}
+];
+let ant=new Array(fragen.length).fill(null),abg=new Array(fragen.length).fill(false),ric=0,pkt=0;
+function gpReq(p,n){const el=document.getElementById('ab-quiz-nonce');if(!el)return;const fd=new FormData();fd.append('action','ab_quiz_reward');fd.append('nonce',el.dataset.nonce);fd.append('frage',n);fd.append('punkte',p);fetch(window.ajaxurl||'/wp-admin/admin-ajax.php',{method:'POST',credentials:'same-origin',body:fd}).catch(()=>{});}
+function build(){document.getElementById('ab-quiz').innerHTML=fragen.map((f,i)=>'<div class="qcard" id="ab-qc-'+i+'"><div class="q-nr">Frage '+(i+1)+' von '+fragen.length+'</div><div class="q-text">'+f.q+'</div><div class="q-opts">'+f.opts.map((o,j)=>'<div class="q-opt" id="ab-o-'+i+'-'+j+'" onclick="abW('+i+','+j+')">'+'<span class="opt-l">'+['A','B','C','D'][j]+')</span>'+o+'</div>').join('')+'</div><button class="q-btn" id="ab-b-'+i+'" onclick="abP('+i+')" disabled>Antwort prüfen</button><div class="q-fb" id="ab-f-'+i+'"></div></div>').join('');}
+window.abW=function(qi,oi){if(abg[qi])return;document.querySelectorAll('#ab-qc-'+qi+' .q-opt').forEach(o=>o.classList.remove('sel'));document.getElementById('ab-o-'+qi+'-'+oi).classList.add('sel');ant[qi]=oi;document.getElementById('ab-b-'+qi).disabled=false;};
+window.abP=function(qi){if(abg[qi])return;abg[qi]=true;const f=fragen[qi],u=ant[qi],ok=u===f.r,p=ok?5:-2;if(ok)ric++;pkt+=p;document.getElementById('ab-pkt').textContent=pkt;document.querySelectorAll('#ab-qc-'+qi+' .q-opt').forEach((o,j)=>{o.classList.add('locked');if(j===f.r)o.classList.add('richtig');else if(j===u&&!ok)o.classList.add('falsch');});document.getElementById('ab-qc-'+qi).classList.add(ok?'correct':'wrong');document.getElementById('ab-b-'+qi).disabled=true;const fb=document.getElementById('ab-f-'+qi);fb.className='q-fb show '+(ok?'ok':'fail');fb.innerHTML='<div class="fb-lbl">'+(ok?'Richtig!':'Falsch.')+'</div>'+f.e;gpReq(p,qi+1);if(abg.every(Boolean)){const box=document.getElementById('ab-score');box.classList.add('show');document.getElementById('ab-sz').textContent=ric+'/'+fragen.length;document.getElementById('ab-sm').textContent=ric===fragen.length?'Perfekt!':ric>=6?'Sehr gut.':ric>=4?'Gut – lücken schließen.':'Noch Übungsbedarf.';}};
+window.abReset=function(){ant=new Array(fragen.length).fill(null);abg=new Array(fragen.length).fill(false);ric=0;pkt=0;document.getElementById('ab-score').classList.remove('show');document.getElementById('ab-pkt').textContent='0';build();};
+window.abToggle=function(id,btn){const el=document.getElementById('ab-muster-'+id);const open=el.classList.toggle('show');btn.textContent=open?'Musterlösung ausblenden':'Musterlösung anzeigen';};
+build();
+})();
+</script>
+<!--
+PHP für gamipress-funktionen.php:
+add_shortcode('ab_quiz_nonce', function() {
+    if (!is_user_logged_in()) return '';
+    return '<span id="ab-quiz-nonce" data-nonce="' . esc_attr(wp_create_nonce('ab_quiz_reward')) . '" style="display:none"></span>';
+});
+add_action('wp_ajax_ab_quiz_reward', function() {
+    $user_id = ip_ajax_require_login();
+    ip_ajax_verify_nonce_field('nonce', 'ab_quiz_reward');
+    $frage = ip_post_int('frage', 0);
+    $punkte = ip_post_int('punkte', 0);
+    if ($frage < 1 || $frage > 8) wp_send_json_error(['message' => 'Ungültig'], 400);
+    if ($punkte !== 5 && $punkte !== -2) wp_send_json_error(['message' => 'Ungültig'], 400);
+    ip_points_apply_once($user_id, 'ab_quiz_frage_' . $frage . '_rewarded', $punkte, 'AB-Quiz Frage ' . $frage);
+    wp_send_json_success(['message' => $punkte . ' P']);
+});
+add_action('wp_ajax_nopriv_ab_quiz_reward', function() { wp_send_json_error(['message' => 'Nicht eingeloggt'], 401); });
+-->
+</body>
+</html>

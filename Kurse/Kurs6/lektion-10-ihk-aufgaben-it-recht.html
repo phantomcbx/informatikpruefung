@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IHK-Aufgaben – IT-Recht und Lizenzen</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.quiz-meta{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;}
+.quiz-meta span{background:#252525;border-radius:4px;padding:.25rem .75rem;font-size:.82rem;color:#bbb;}
+.quiz-meta strong{color:var(--gelb);}
+.qcard{border:2px solid #2e2e2e;border-radius:6px;padding:1.1rem 1.2rem;margin:.65rem 0;}
+.qcard.correct{border-color:#4a8a4a;}
+.qcard.wrong{border-color:#8a3a3a;}
+.q-nr{font-size:.7rem;color:#666;margin-bottom:.4rem;}
+.q-text{font-size:.9rem;font-weight:600;color:#eee;margin-bottom:.8rem;line-height:1.5;}
+.q-opts{display:flex;flex-direction:column;gap:.3rem;}
+.q-opt{border:1px solid #333;border-radius:4px;padding:.5rem .85rem;cursor:pointer;font-size:.88rem;color:#ccc;display:flex;gap:.6rem;background:#1a1a1a;transition:.12s;}
+.q-opt:hover:not(.locked){border-color:var(--gelb);color:#eee;}
+.q-opt.sel{border-color:var(--gelb);background:#2a2200;}
+.q-opt.richtig{border-color:#4a8a4a!important;background:#0d2318!important;color:#80d080!important;}
+.q-opt.falsch{border-color:#8a3a3a!important;background:#2a0d0d!important;color:#f08080!important;}
+.q-opt.locked{cursor:default;}
+.opt-l{font-weight:700;color:#555;flex-shrink:0;}
+.q-btn{background:var(--gelb);color:#000;border:none;border-radius:4px;padding:.4rem 1rem;font-size:.85rem;font-weight:700;cursor:pointer;margin-top:.7rem;}
+.q-btn:disabled{background:#333;color:#555;cursor:not-allowed;}
+.q-fb{margin-top:.6rem;padding:.65rem .9rem;border-radius:4px;font-size:.84rem;display:none;line-height:1.6;}
+.q-fb.show{display:block;}
+.q-fb.ok{background:#0d2318;border:1px solid #4a8a4a;color:#80d080;}
+.q-fb.fail{background:#2a0d0d;border:1px solid #8a3a3a;color:#ccc;}
+.fb-lbl{font-weight:700;margin-bottom:.25rem;}
+.score-box{background:#252525;border:2px solid var(--gelb);border-radius:6px;padding:1.5rem;text-align:center;margin:.5rem 0;display:none;}
+.score-box.show{display:block;}
+.score-zahl{font-size:2.2rem;font-weight:700;color:var(--gelb);}
+.score-sub{font-size:.9rem;color:#bbb;margin-top:.25rem;}
+.score-msg{font-size:.88rem;color:#ccc;margin-top:.75rem;}
+.reset-btn{background:var(--gelb);color:#000;border:none;border-radius:4px;padding:.5rem 1.4rem;font-size:.88rem;font-weight:700;cursor:pointer;margin-top:.9rem;}
+.gp-note{font-size:.75rem;color:#555;margin-top:.75rem;font-style:italic;}
+.aufgabe{margin:1rem 0;padding:1rem 1.25rem;border-left:4px solid var(--gelb);background:var(--gelb-bg);border-radius:0 5px 5px 0;}
+.aufg-kopf{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem;}
+.aufg-titel{font-weight:700;font-size:.95rem;}
+.aufg-pts{font-size:.82rem;color:var(--grau);}
+.muster-btn{background:none;border:1px solid var(--orange);color:var(--orange);border-radius:4px;padding:.25rem .75rem;font-size:.82rem;font-weight:700;cursor:pointer;margin-top:.65rem;}
+.muster-btn:hover{background:var(--gelb);color:#000;border-color:var(--gelb);}
+.musterloesung{display:none;margin-top:.75rem;padding:.9rem 1rem;background:#fff;border:1px solid #ddd;border-radius:4px;font-size:.9rem;line-height:1.7;}
+.musterloesung.show{display:block;}
+.musterloesung h4{font-size:.82rem;color:var(--orange);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.5rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- WordPress: [itrecht_quiz_nonce] hier einfügen -->
+
+<h2>Teil A – Multiple Choice</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Quiz – IT-Recht und Lizenzen</div>
+  <div class="quiz-meta">
+    <span>Richtig: <strong>+5 Punkte</strong></span>
+    <span>Falsch: <strong>−2 Punkte</strong></span>
+    <span>Verdient: <strong id="itrecht-pkt">0</strong></span>
+  </div>
+  <div id="itrecht-quiz"></div>
+  <div class="score-box" id="itrecht-score">
+    <div class="score-zahl" id="itrecht-sz"></div>
+    <div class="score-sub">von 8 Fragen richtig</div>
+    <div class="score-msg" id="itrecht-sm"></div>
+    <button class="reset-btn" onclick="itrReset()">Nochmal versuchen</button>
+    <div class="gp-note">Punkte werden nur beim ersten Beantworten vergeben.</div>
+  </div>
+</div>
+
+<h2>Teil B – Offene Aufgaben</h2>
+
+<div class="aufgabe">
+  <div class="aufg-kopf">
+    <div class="aufg-titel">B1 – Vertragstypen und Gewährleistung</div>
+    <div class="aufg-pts">10 Punkte</div>
+  </div>
+  <p>Die SoftBau GmbH beauftragt einen Freelancer, eine Bausoftware nach einem detaillierten Pflichtenheft zu entwickeln. Der Vertrag sieht eine Abschlusszahlung nach Abnahme vor. Bei der Abnahme stellt der Auftraggeber fest, dass drei im Pflichtenheft beschriebene Funktionen nicht implementiert wurden.</p>
+  <ol type="a" style="margin-left:1.5rem;">
+    <li>Um welchen Vertragstyp handelt es sich? Begründen Sie mit zwei Merkmalen. (3 Punkte)</li>
+    <li>Liegt ein Mangel vor? Begründen Sie. (2 Punkte)</li>
+    <li>Welche Rechte hat der Auftraggeber und in welcher Reihenfolge muss er vorgehen? (5 Punkte)</li>
+  </ol>
+  <button class="muster-btn" onclick="itrToggle('b1',this)">Musterlösung anzeigen</button>
+  <div class="musterloesung" id="itrecht-muster-b1">
+    <h4>Musterlösung B1</h4>
+    <p><strong>a)</strong> Werkvertrag (§ 631 BGB). Merkmale: (1) Es wird ein konkretes Werk geschuldet (fertige Bausoftware nach Pflichtenheft) – nicht nur eine Tätigkeit. (2) Die Vergütung ist an die Abnahme geknüpft: Abschlusszahlung erfolgt erst nach positiver Abnahme. Beide Merkmale sind klassisch werkvertragstypisch.</p>
+    <p><strong>b)</strong> Ja, es liegt ein Mangel vor. Ein Mangel ist gegeben, wenn die Leistung nicht die vereinbarte Beschaffenheit hat. Das Pflichtenheft definiert die vereinbarte Beschaffenheit. Drei fehlende Funktionen bedeuten: Die Software hat nicht die vertraglich vereinbarte Beschaffenheit – das ist ein Sachmangel nach § 633 BGB.</p>
+    <p><strong>c)</strong> Reihenfolge der Mängelrechte: (1) Nacherfüllung (Vorrang): Der Auftraggeber muss dem Auftragnehmer zunächst die Gelegenheit geben, die drei fehlenden Funktionen nachzuliefern. Mindestens zwei Versuche sind zu gewähren. (2) Nach zweimaligem Scheitern oder Verweigerung: Rücktritt (bei erheblichem Mangel) oder Minderung der Vergütung (bei geringerem Mangel) und/oder Schadensersatz (bei Verschulden des Auftragnehmers).</p>
+  </div>
+</div>
+
+<div class="aufgabe">
+  <div class="aufg-kopf">
+    <div class="aufg-titel">B2 – Lizenzrecht und SLA</div>
+    <div class="aufg-pts">8 Punkte</div>
+  </div>
+  <ol type="a" style="margin-left:1.5rem;">
+    <li>Ein Unternehmen entwickelt eine kommerzielle Bildbearbeitungssoftware und bindet dabei eine Bibliothek unter GPL v3 ein. Das Produkt wird verkauft. Erläutern Sie das rechtliche Problem und nennen Sie eine Lösung. (4 Punkte)</li>
+    <li>Ein Cloud-SLA garantiert 99,9 % monatliche Verfügbarkeit. Wie viele Stunden Ausfall sind pro Monat zulässig (Monat = 730 Stunden)? Was passiert bei 99,0 % Verfügbarkeit? (2 Punkte)</li>
+    <li>Was ist der Unterschied zwischen Reaktionszeit und Lösungszeit in einem SLA? (2 Punkte)</li>
+  </ol>
+  <button class="muster-btn" onclick="itrToggle('b2',this)">Musterlösung anzeigen</button>
+  <div class="musterloesung" id="itrecht-muster-b2">
+    <h4>Musterlösung B2</h4>
+    <p><strong>a)</strong> Problem: GPL v3 ist eine Copyleft-Lizenz. Wer GPL-Code in ein Produkt einbaut und dieses Produkt verteilt, muss das gesamte Produkt (inklusive der eigenen kommerziellen Teile) ebenfalls unter GPL v3 veröffentlichen und den Quellcode zugänglich machen. Das Unternehmen verletzt die Lizenz, wenn es das nicht tut – mit Risiko für Abmahnungen und Schadensersatz. Lösung: (1) Eine GPL-kompatible Variante der Bibliothek suchen, die unter MIT/Apache steht. (2) Beim Bibliotheksanbieter eine kommerzielle Dual-License erwerben. (3) Die Bibliothek durch eine permissiv lizenzierte Alternative ersetzen.</p>
+    <p><strong>b)</strong> 99,9 % Verfügbarkeit: max. Ausfallzeit = (1 − 0,999) × 730 = 0,001 × 730 = <strong>0,73 Stunden = ca. 44 Minuten/Monat</strong>. Bei 99,0 %: (1 − 0,99) × 730 = 0,01 × 730 = <strong>7,3 Stunden/Monat</strong>.</p>
+    <p><strong>c)</strong> Reaktionszeit: Zeit von der Meldung des Problems bis zur ersten Rückmeldung des Dienstleisters (Bestätigung der Kenntnisnahme). Lösungszeit: Zeit von der Meldung bis zur vollständigen Behebung des Problems. Die Reaktionszeit ist immer kürzer als die Lösungszeit. Ein gutes SLA definiert beide getrennt.</p>
+  </div>
+</div>
+
+</div>
+<script>
+(function(){
+const fragen=[
+  {q:"Ein Freelancer entwickelt eine App für ein Unternehmen. Im Vertrag steht nichts über Nutzungsrechte. Wem gehören die Nutzungsrechte am Code?",opts:["Dem Unternehmen – es hat bezahlt","Dem Freelancer – als Urheber behält er die Nutzungsrechte, sofern nicht explizit übertragen","Beiden zu gleichen Teilen","Dem Finanzamt"],r:1,e:"Nach § 69a UrhG sind Nutzungsrechte an Software nur dann übertragen, wenn das explizit vereinbart wurde. Ohne entsprechende Vertragsklausel behält der Freelancer die Rechte – das Unternehmen hat für nichts bezahlt, das es frei einsetzen darf."},
+  {q:"Welcher Vertragstyp liegt vor, wenn ein Entwicklungsteam nach Tagessatz für die Arbeit an einem Projekt bezahlt wird, ohne dass ein konkretes Ergebnis vereinbart ist?",opts:["Werkvertrag","Kaufvertrag","Dienstvertrag","Mietvertrag"],r:2,e:"Dienstvertrag (§ 611 BGB): Tagessatz = Zeitbasierte Vergütung für Tätigkeit, kein Ergebnis geschuldet. Beim Werkvertrag wäre die Zahlung an Abnahme eines Ergebnisses geknüpft."},
+  {q:"Was ist der Unterschied zwischen Gewährleistung und Garantie?",opts:["Beide sind identisch","Gewährleistung ist gesetzlich und gilt immer; Garantie ist freiwillig und vertraglich geregelt","Garantie ist gesetzlich, Gewährleistung freiwillig","Gewährleistung gilt nur im B2C-Bereich"],r:1,e:"Gewährleistung ist ein gesetzliches Recht (BGB), das unabhängig von Herstellerversprechen gilt: 2 Jahre ab Lieferung/Abnahme. Garantie ist freiwillig vom Hersteller gewährt und gilt nach Garantiebedingungen. Beide können gleichzeitig existieren."},
+  {q:"Ein Unternehmen nutzt GPL-Code in seinem proprietären Produkt und vertreibt es. Was muss es tun?",opts:["Nichts – GPL erlaubt das","Es muss den Quellcode des gesamten Produkts unter GPL veröffentlichen (Copyleft-Effekt)","Nur den GPL-Code selbst als Open Source bereitstellen","Einen Lizenzhinweis in der Dokumentation einfügen"],r:1,e:"GPL ist eine Copyleft-Lizenz: Wer GPL-Code in ein Produkt einbaut und dieses verteilt, muss das Gesamtwerk unter GPL veröffentlichen. Das gilt auch für den selbst entwickelten Teil. Lösung: MIT/Apache-Alternative nutzen oder kommerzielle GPL-Lizenz erwerben."},
+  {q:"Was bedeutet 99,99 % SLA-Verfügbarkeit pro Jahr in Stunden Ausfallzeit?",opts:["Ca. 8,7 Stunden","Ca. 52,6 Minuten","Ca. 5,3 Minuten","Ca. 87,6 Stunden"],r:1,e:"99,99 % = 0,0001 × 8.760 Stunden/Jahr = 0,876 Stunden = ca. 52,6 Minuten. 99,9 % = ca. 8,7 Stunden. 99 % = ca. 87,6 Stunden. Mehr Neunen = deutlich weniger erlaubter Ausfall."},
+  {q:"Was beschreibt das Shared-Responsibility-Modell in der Cloud?",opts:["Cloud-Anbieter ist für alles verantwortlich","Der Kunde ist für alles verantwortlich","Die Verantwortung ist aufgeteilt: Anbieter für Infrastruktur, Kunde für seine Daten, Anwendungen und Zugriffsrechte","Der Staat teilt die Verantwortung zwischen Anbieter und Kunden auf"],r:2,e:"Im Shared-Responsibility-Modell ist der Cloud-Anbieter für die Sicherheit der Infrastruktur verantwortlich. Der Kunde ist verantwortlich für das, was auf der Infrastruktur läuft: Betriebssystem (bei IaaS), Anwendungscode, Datenschutz und Zugriffsrechte."},
+  {q:"Was ist Software Asset Management (SAM)?",opts:["Ein Tool zur Softwareentwicklung","Die systematische Verwaltung aller Lizenzen, Installationen und Nutzungen von Software im Unternehmen","Eine Methode zur Softwarearchitektur","Ein Audit-Verfahren des Herstellers"],r:1,e:"SAM ist das systematische Inventar aller eingesetzten Lizenzen und Installationen. Es hilft, Lizenz-Audits vorzubereiten, Unterlizenzierungen zu vermeiden und durch Identifizierung ungenutzter Lizenzen Kosten zu sparen."},
+  {q:"Ein IT-Dienstleister liefert eine Netzwerkinstallation, die nur 60 % der vereinbarten Bandbreite erreicht. Welches Recht hat der Auftraggeber zuerst?",opts:["Sofort Rücktritt vom Vertrag","Sofortiger Schadensersatz ohne weitere Schritte","Nacherfüllung – er muss dem Auftragnehmer zunächst die Möglichkeit geben, den Mangel zu beheben","Sofortige Minderung des Kaufpreises"],r:2,e:"Das Nacherfüllungsrecht hat Vorrang. Erst wenn die Nacherfüllung zweimal gescheitert ist oder verweigert wird, greifen die weiteren Rechte: Rücktritt, Minderung oder Schadensersatz. Das gilt sowohl beim Kauf- als auch beim Werkvertrag."}
+];
+let ant=new Array(fragen.length).fill(null),abg=new Array(fragen.length).fill(false),ric=0,pkt=0;
+function gpReq(p,n){const el=document.getElementById('itrecht-quiz-nonce');if(!el)return;const fd=new FormData();fd.append('action','itrecht_quiz_reward');fd.append('nonce',el.dataset.nonce);fd.append('frage',n);fd.append('punkte',p);fetch(window.ajaxurl||'/wp-admin/admin-ajax.php',{method:'POST',credentials:'same-origin',body:fd}).catch(()=>{});}
+function build(){document.getElementById('itrecht-quiz').innerHTML=fragen.map((f,i)=>'<div class="qcard" id="itrecht-qc-'+i+'"><div class="q-nr">Frage '+(i+1)+' von '+fragen.length+'</div><div class="q-text">'+f.q+'</div><div class="q-opts">'+f.opts.map((o,j)=>'<div class="q-opt" id="itrecht-o-'+i+'-'+j+'" onclick="itrW('+i+','+j+')">'+'<span class="opt-l">'+['A','B','C','D'][j]+')</span>'+o+'</div>').join('')+'</div><button class="q-btn" id="itrecht-b-'+i+'" onclick="itrP('+i+')" disabled>Antwort prüfen</button><div class="q-fb" id="itrecht-f-'+i+'"></div></div>').join('');}
+window.itrW=function(qi,oi){if(abg[qi])return;document.querySelectorAll('#itrecht-qc-'+qi+' .q-opt').forEach(o=>o.classList.remove('sel'));document.getElementById('itrecht-o-'+qi+'-'+oi).classList.add('sel');ant[qi]=oi;document.getElementById('itrecht-b-'+qi).disabled=false;};
+window.itrP=function(qi){if(abg[qi])return;abg[qi]=true;const f=fragen[qi],u=ant[qi],ok=u===f.r,p=ok?5:-2;if(ok)ric++;pkt+=p;document.getElementById('itrecht-pkt').textContent=pkt;document.querySelectorAll('#itrecht-qc-'+qi+' .q-opt').forEach((o,j)=>{o.classList.add('locked');if(j===f.r)o.classList.add('richtig');else if(j===u&&!ok)o.classList.add('falsch');});document.getElementById('itrecht-qc-'+qi).classList.add(ok?'correct':'wrong');document.getElementById('itrecht-b-'+qi).disabled=true;const fb=document.getElementById('itrecht-f-'+qi);fb.className='q-fb show '+(ok?'ok':'fail');fb.innerHTML='<div class="fb-lbl">'+(ok?'Richtig!':'Falsch.')+'</div>'+f.e;gpReq(p,qi+1);if(abg.every(Boolean)){const box=document.getElementById('itrecht-score');box.classList.add('show');document.getElementById('itrecht-sz').textContent=ric+'/'+fragen.length;document.getElementById('itrecht-sm').textContent=ric===fragen.length?'Perfekt!':ric>=6?'Sehr gut.':ric>=4?'Gut – Lücken schließen.':'Noch Übungsbedarf.';}};
+window.itrReset=function(){ant=new Array(fragen.length).fill(null);abg=new Array(fragen.length).fill(false);ric=0;pkt=0;document.getElementById('itrecht-score').classList.remove('show');document.getElementById('itrecht-pkt').textContent='0';build();};
+window.itrToggle=function(id,btn){const el=document.getElementById('itrecht-muster-'+id);const open=el.classList.toggle('show');btn.textContent=open?'Musterlösung ausblenden':'Musterlösung anzeigen';};
+build();
+})();
+</script>
+<!--
+PHP für gamipress-funktionen.php:
+add_shortcode('itrecht_quiz_nonce', function() {
+    if (!is_user_logged_in()) return '';
+    return '<span id="itrecht-quiz-nonce" data-nonce="' . esc_attr(wp_create_nonce('itrecht_quiz_reward')) . '" style="display:none"></span>';
+});
+add_action('wp_ajax_itrecht_quiz_reward', function() {
+    $user_id = ip_ajax_require_login();
+    ip_ajax_verify_nonce_field('nonce', 'itrecht_quiz_reward');
+    $frage = ip_post_int('frage', 0);
+    $punkte = ip_post_int('punkte', 0);
+    if ($frage < 1 || $frage > 8) wp_send_json_error(['message' => 'Ungültig'], 400);
+    if ($punkte !== 5 && $punkte !== -2) wp_send_json_error(['message' => 'Ungültig'], 400);
+    ip_points_apply_once($user_id, 'itrecht_quiz_frage_' . $frage . '_rewarded', $punkte, 'ITRecht-Quiz Frage ' . $frage);
+    wp_send_json_success(['message' => $punkte . ' P']);
+});
+add_action('wp_ajax_nopriv_itrecht_quiz_reward', function() { wp_send_json_error(['message' => 'Nicht eingeloggt'], 401); });
+-->
+</body>
+</html>

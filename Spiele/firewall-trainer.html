@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Firewall Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,400;0,600;0,700;0,800;0,900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#f9b000;--gold-hi:#ffd04d;--gold-dim:#7a5500;--glow:rgba(249,176,0,.2);
+  --bg:#111;--card:#181818;--deep:#0c0c0c;--panel:#141414;
+  --b:#272727;--b2:#373737;
+  --tx:#e4dfd0;--tx2:#7a7060;--tx3:#3a3530;
+  --ok:#48b06e;--okbg:rgba(72,176,110,.12);--okb:rgba(72,176,110,.3);
+  --er:#d95050;--erbg:rgba(217,80,80,.1);--erb:rgba(217,80,80,.28);
+  --acc:#5eb8b8;
+  --fn:'Nunito Sans',sans-serif;--mo:'JetBrains Mono',monospace;
+}
+html{font-size:16px}
+body{font-family:var(--fn);background:var(--bg);color:var(--tx)}
+
+#fw{max-width:1040px;margin:0 auto;padding:24px 16px 60px}
+
+.box{background:var(--card);border:1px solid var(--b);border-radius:14px;overflow:hidden;position:relative}
+.box::before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E")}
+.box>*{position:relative;z-index:1}
+
+.topbar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--deep);border-bottom:1px solid var(--b);flex-wrap:wrap}
+.tb-title{font-size:.75rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);flex:1}
+.tb-score{font-family:var(--mo);font-size:.88rem;font-weight:600;color:var(--gold);background:rgba(249,176,0,.08);border:1px solid rgba(249,176,0,.18);padding:2px 10px;border-radius:4px;transition:transform .18s,color .18s}
+.tb-score.bump{transform:scale(1.25);color:var(--gold-hi)}
+.tb-ticket{font-size:.72rem;color:var(--tx3);font-weight:700}
+
+.vid-strip{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--deep);border-bottom:1px solid var(--b);transition:opacity .5s ease,max-height .5s ease,padding .5s ease;max-height:120px;overflow:hidden}
+.vid-strip.gone{opacity:0;max-height:0;padding:0 14px;pointer-events:none;border-bottom-color:transparent}
+.vid-thumb{position:relative;flex-shrink:0;width:156px;height:88px;border-radius:6px;overflow:hidden;border:1px solid var(--b2);cursor:pointer;background:#000}
+.vid-thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.vid-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.42);transition:background .2s;pointer-events:none}
+.vid-thumb:hover .vid-overlay{background:rgba(0,0,0,.2)}
+.vid-thumb.playing .vid-overlay{display:none}
+.vid-play{width:28px;height:28px;opacity:.92}
+.vid-info{flex:1;min-width:0}
+.vid-eyebrow{font-size:.6rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);margin-bottom:3px}
+.vid-label{font-size:.82rem;font-weight:800;color:var(--tx);margin-bottom:2px}
+.vid-sub{font-size:.71rem;color:var(--tx2);line-height:1.45}
+.vid-dismiss{flex-shrink:0;background:transparent;border:1px solid var(--b2);border-radius:5px;color:var(--tx3);font-size:.68rem;font-weight:700;padding:4px 9px;cursor:pointer;transition:all .15s;white-space:nowrap;align-self:flex-start;margin-top:2px}
+.vid-dismiss:hover{color:var(--tx2);background:var(--b)}
+
+.track{display:flex;align-items:center;padding:10px 14px;background:var(--deep);border-bottom:1px solid var(--b);overflow-x:auto;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.trk-node{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+.trk-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--b2);background:var(--deep);display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--tx3);transition:all .4s ease}
+.trk-dot.done{background:var(--ok);border-color:var(--ok);box-shadow:0 0 8px rgba(72,176,110,.35)}
+.trk-dot.active{background:var(--gold);border-color:var(--gold);color:#000;box-shadow:0 0 12px var(--glow);animation:dpulse 2s ease infinite}
+@keyframes dpulse{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 18px rgba(249,176,0,.5)}}
+.trk-lbl{font-size:.52rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);white-space:nowrap;transition:color .3s;max-width:72px;text-align:center}
+.trk-lbl.done{color:var(--ok)}.trk-lbl.active{color:var(--gold)}
+.trk-line{width:24px;height:2px;background:var(--b);border-radius:99px;flex-shrink:0;margin-bottom:16px;transition:background .4s}
+.trk-line.done{background:var(--ok)}
+
+.ticket-banner{padding:12px 18px;border-bottom:1px solid var(--b);background:#131008;border-left:3px solid var(--gold);display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;display:none}
+.ticket-banner.show{display:flex}
+.ticket-id{width:26px;height:26px;background:var(--gold);color:#000;font-size:.72rem;font-weight:900;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.ticket-title-col{flex:1}
+.ticket-title{font-size:.88rem;font-weight:900;color:var(--tx);line-height:1.4}
+.ticket-hint{font-size:.75rem;color:var(--tx2);margin-top:3px;font-family:var(--mo)}
+.ticket-pts{font-family:var(--mo);font-size:.7rem;color:var(--gold);background:rgba(249,176,0,.1);border:1px solid rgba(249,176,0,.18);padding:1px 7px;border-radius:4px;white-space:nowrap;margin-left:auto;align-self:flex-start}
+
+.scene{display:flex;align-items:flex-end;gap:12px;padding:16px 18px 0;border-bottom:1px solid var(--b);background:linear-gradient(180deg,#0e0e0e 0%,#161616 100%);min-height:185px;position:relative}
+.char{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;width:100px}
+.char-wrap{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100px;height:155px}
+.char-wrap::before{content:'';position:absolute;inset:-20px;pointer-events:none;background:radial-gradient(ellipse 55% 75% at 50% 52%,rgba(255,255,255,.18) 0%,rgba(255,255,255,.07) 42%,rgba(255,255,255,.01) 68%,transparent 82%);transition:background .4s ease}
+.char-wrap.on::before{background:radial-gradient(ellipse 60% 80% at 50% 52%,rgba(249,176,0,.45) 0%,rgba(249,176,0,.18) 42%,rgba(249,176,0,.03) 68%,transparent 82%)}
+.char img{position:relative;z-index:1;height:145px;width:auto;object-fit:contain;filter:brightness(1.45) contrast(1.05);transition:filter .3s,transform .3s}
+.char img.on{filter:brightness(1.65) contrast(1.1) drop-shadow(0 0 16px rgba(249,176,0,.7));transform:translateY(-5px) scale(1.04)}
+.char img.off{filter:brightness(1.05) contrast(.9) opacity(.5);transform:scale(.97)}
+.char-lbl{font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);transition:color .3s}
+.char-lbl.on{color:var(--gold)}
+.speech{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:130px;padding:0 4px}
+.bub{display:none;padding:12px 16px;font-size:.88rem;line-height:1.65;font-weight:600;max-width:100%;animation:bpop .22s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bpop{from{opacity:0;transform:scale(.93) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.bub.show{display:block}
+.bub.agent{background:var(--gold);color:#111;border-radius:12px 12px 12px 3px}
+.bub.user{background:#fff;color:#1a1a1a;border:2px solid var(--gold);border-radius:3px 12px 12px 12px}
+.skip-btn{position:absolute;top:10px;right:12px;background:rgba(255,255,255,.06);border:1px solid var(--b2);border-radius:6px;color:var(--tx3);font-size:.68rem;font-weight:700;padding:3px 9px;cursor:pointer;transition:all .18s;display:none}
+.skip-btn.show{display:block}
+.skip-btn:hover{background:rgba(255,255,255,.11);color:var(--tx2)}
+
+.start-screen{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(160deg,#131008 0%,#1a1a1a 100%);overflow:hidden;transition:opacity .4s ease}
+.start-screen.gone{opacity:0;pointer-events:none}
+.start-char-l{flex-shrink:0;display:flex;align-items:flex-end;padding:0 0 0 12px;height:100%}
+.start-char-l img{height:160px;width:auto;object-fit:contain;filter:brightness(1.4) contrast(1.1);transform:scaleX(-1)}
+.start-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:20px 12px}
+.start-eyebrow{font-size:.62rem;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-dim)}
+.start-title{font-size:1.1rem;font-weight:900;color:var(--tx);line-height:1.35}
+.start-sub{font-size:.76rem;color:var(--tx2);line-height:1.55;max-width:260px}
+.btn-start{background:var(--gold);color:#000;border:none;border-radius:7px;padding:11px 26px;font-family:var(--fn);font-size:.88rem;font-weight:900;cursor:pointer;letter-spacing:.04em;margin-top:4px;transition:background .15s,transform .1s,box-shadow .15s}
+.btn-start:hover{background:var(--gold-hi);box-shadow:0 0 18px var(--glow);transform:translateY(-2px)}
+.btn-start:active{transform:scale(.97)}
+.start-char-r{flex-shrink:0;display:flex;align-items:flex-end;padding:0 12px 0 0;height:100%}
+.start-char-r img{height:160px;width:auto;object-fit:contain;filter:brightness(1.4) contrast(1.1)}
+
+.game-area{display:grid;grid-template-columns:1fr 300px}
+
+.topo-wrap{padding:14px 16px;border-right:1px solid var(--b);display:flex;flex-direction:column;gap:10px}
+.topo{position:relative;height:320px;background:var(--panel);border:1px solid var(--b);border-radius:10px;overflow:hidden}
+.topo::after{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.04) 1px,transparent 1px);background-size:28px 28px}
+#topoSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:1}
+.node{position:absolute;z-index:2;width:110px;height:62px;border-radius:9px;border:2px solid var(--b2);background:#1c1c1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+.node-name{font-size:.75rem;font-weight:800;color:var(--tx)}
+.node-ip{font-family:var(--mo);font-size:.6rem;color:var(--tx3)}
+.node.fw{border-color:rgba(249,176,0,.6);background:#161100}
+.node.fw .node-name{color:var(--gold)}
+.node.fw .node-icon{font-size:1.1rem}
+.node-icon{font-size:1rem}
+.wire{stroke:rgba(255,255,255,.1);stroke-width:2;fill:none}
+
+.test-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.test-btn{font-family:var(--fn);font-size:.72rem;font-weight:800;border:1px solid var(--b2);border-radius:5px;background:#1c1c1c;color:var(--tx2);padding:5px 11px;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:1px}
+.test-btn:hover{background:var(--b);color:var(--tx)}
+.test-btn .tb-src{font-size:.65rem;color:var(--tx3)}
+.test-btn .tb-port{font-family:var(--mo);font-size:.7rem;color:var(--acc)}
+
+.packet{position:absolute;border-radius:50%;pointer-events:none;z-index:20;transition:none}
+.pkt-allow{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.pkt-deny{background:var(--er);box-shadow:0 0 8px var(--er)}
+.pkt-reply{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+@keyframes pktBurst{0%{transform:scale(1);opacity:1}100%{transform:scale(2.5);opacity:0}}
+.pkt-burst{animation:pktBurst .5s ease forwards}
+
+.sidebar{padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:var(--card);overflow-y:auto;max-height:calc(320px + 28px + 10px + 10px)}
+.sb-title{font-size:.62rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);padding-bottom:5px;border-bottom:1px solid var(--b);margin-bottom:6px}
+
+.rules-list{display:flex;flex-direction:column;gap:4px;max-height:160px;overflow-y:auto}
+.rule-row{display:flex;align-items:center;gap:6px;background:#141414;border:1px solid var(--b);border-radius:5px;padding:5px 7px;font-family:var(--mo);font-size:.66rem}
+.rule-action{font-size:.62rem;font-weight:800;padding:1px 5px;border-radius:3px;flex-shrink:0}
+.rule-action.allow{background:var(--okbg);color:var(--ok);border:1px solid var(--okb)}
+.rule-action.deny{background:var(--erbg);color:var(--er);border:1px solid var(--erb)}
+.rule-detail{flex:1;color:var(--tx2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rule-btns{display:flex;gap:3px;flex-shrink:0}
+.rule-mini-btn{background:transparent;border:1px solid var(--b2);border-radius:3px;color:var(--tx3);font-size:.62rem;padding:1px 5px;cursor:pointer;transition:all .12s}
+.rule-mini-btn:hover{background:var(--b);color:var(--tx2)}
+
+.log-box{background:var(--deep);border:1px solid var(--b);border-radius:6px;padding:7px 9px;max-height:130px;overflow-y:auto;font-family:var(--mo);font-size:.72rem;color:var(--tx3);display:flex;flex-direction:column-reverse;gap:2px}
+.log-entry{padding:1px 0}
+.log-entry.allow{color:var(--ok)}
+.log-entry.deny{color:var(--er)}
+
+.btn{font-family:var(--fn);font-size:.76rem;font-weight:800;border-radius:5px;border:none;padding:6px 12px;cursor:pointer;transition:all .15s;letter-spacing:.03em}
+.btn-gold{background:var(--gold);color:#000}
+.btn-gold:hover:not(:disabled){background:var(--gold-hi);box-shadow:0 0 12px var(--glow)}
+.btn-gold:disabled{opacity:.35;cursor:not-allowed}
+.btn-outline{background:transparent;color:var(--tx2);border:1px solid var(--b2)}
+.btn-outline:hover{background:var(--b);color:var(--tx)}
+.btn-block{width:100%;display:flex;align-items:center;justify-content:center;padding:8px}
+
+.feedback{border-radius:6px;padding:8px 11px;font-size:.8rem;font-weight:700;display:none;animation:bpop .2s ease;line-height:1.5}
+.feedback.show{display:block}
+.feedback.ok{background:var(--okbg);border:1px solid var(--okb);color:var(--ok)}
+.feedback.er{background:var(--erbg);border:1px solid var(--erb);color:var(--er)}
+
+#ruleModal{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;display:none;align-items:center;justify-content:center}
+#ruleModal.open{display:flex}
+.modal-box{background:#1c1c1c;border:1px solid var(--b2);border-radius:12px;padding:20px 22px;min-width:300px;max-width:94%;position:relative}
+.modal-box h3{color:var(--gold);font-size:.9rem;font-weight:900;margin-bottom:12px}
+.m-field{margin-bottom:9px}
+.m-field label{display:block;font-size:.68rem;font-weight:700;color:var(--tx2);margin-bottom:3px}
+.m-field select,.m-field input{width:100%;background:#141414;border:1px solid var(--b2);border-radius:5px;color:var(--tx);padding:6px 9px;font-family:var(--mo);font-size:.78rem;outline:none;transition:border-color .2s}
+.m-field select:focus,.m-field input:focus{border-color:var(--gold)}
+.m-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+
+.final-box{display:none;padding:28px 20px;text-align:center;background:linear-gradient(160deg,#141000,var(--card) 60%);border-top:1px solid var(--b)}
+.final-box.show{display:block}
+.final-emoji{font-size:2.2rem;margin-bottom:8px}
+.final-n{font-family:var(--mo);font-size:2.8rem;font-weight:600;color:var(--gold);line-height:1;margin-bottom:5px}
+.final-s{font-size:.85rem;color:var(--tx2);margin-bottom:18px}
+.btn-next{display:inline-block;background:var(--gold);color:#000;font-weight:900;font-size:.88rem;padding:11px 28px;border-radius:7px;text-decoration:none;letter-spacing:.04em;transition:all .2s;border:none;cursor:pointer;font-family:var(--fn)}
+.btn-next:hover{background:var(--gold-hi);box-shadow:0 0 18px var(--glow);transform:translateY(-2px)}
+
+.toast-wrap{position:fixed;top:16px;right:16px;z-index:9999;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.t-item{background:var(--card);border:1px solid var(--b);border-radius:6px;padding:7px 13px;font-family:var(--mo);font-size:.78rem;font-weight:600;color:var(--tx);white-space:nowrap;animation:tanim 2.8s ease forwards}
+.t-item.g{border-color:var(--okb);color:var(--ok)}.t-item.b{border-color:var(--erb);color:var(--er)}.t-item.c{border-color:rgba(249,176,0,.35);color:var(--gold)}
+@keyframes tanim{0%{opacity:0;transform:translateX(12px) scale(.92)}10%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+
+@media(max-width:720px){
+  .game-area{grid-template-columns:1fr}
+  .sidebar{max-height:none;border-top:1px solid var(--b)}
+}
+</style>
+</head>
+<body>
+<div id="fw">
+<div class="box">
+
+  <div class="topbar">
+    <div class="tb-title">🔥 Firewall Trainer</div>
+    <div class="tb-score" id="tbScore">0 P</div>
+    <div class="tb-ticket" id="tbTicket">–</div>
+  </div>
+
+  <div class="vid-strip" id="vidStrip">
+    <div class="vid-thumb" id="vidThumb">
+      <video id="introVid" src="https://informatik-pruefung.de/wp-content/uploads/2025/10/Hailuo_Video_Schwarz-weiss-Comic-im-klaren-S_433908866179797000.mp4" preload="none" playsinline muted loop></video>
+      <div class="vid-overlay">
+        <svg class="vid-play" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="17" fill="rgba(0,0,0,.5)" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+          <polygon points="14,11 27,18 14,25" fill="white"/>
+        </svg>
+      </div>
+    </div>
+    <div class="vid-info">
+      <div class="vid-eyebrow">▶ Intro-Video</div>
+      <div class="vid-label">Firewall Trainer</div>
+      <div class="vid-sub">BZZZT! BZZZT! VMMM!</div>
+    </div>
+    <button class="vid-dismiss" id="vidDismiss">Überspringen ×</button>
+  </div>
+
+  <div class="track" id="track"></div>
+
+  <div class="ticket-banner" id="ticketBanner">
+    <div class="ticket-id" id="ticId">1</div>
+    <div class="ticket-title-col">
+      <div class="ticket-title" id="ticTitle">–</div>
+      <div class="ticket-hint" id="ticHint">–</div>
+    </div>
+    <div class="ticket-pts">+5 P</div>
+  </div>
+
+  <div class="scene" id="scene">
+    <div class="start-screen" id="startScreen">
+      <div class="start-char-l">
+        <img src="https://informatik-pruefung.de/wp-content/uploads/2025/10/default-profile-1-Photoroom.png" alt="Agent"/>
+      </div>
+      <div class="start-center">
+        <div class="start-eyebrow">Firewall Trainer · Level 1</div>
+        <div class="start-title">Tickets warten.<br>Regeln müssen gesetzt werden.</div>
+        <div class="start-sub">8 Tickets · Firewall-Regeln konfigurieren · Verbindungen testen</div>
+        <button class="btn-start" id="btnStart">▶ Jetzt starten</button>
+      </div>
+      <div class="start-char-r">
+        <img src="https://informatik-pruefung.de/wp-content/uploads/2025/10/ChatGPT-Image-12.-Okt.-2025-19_51_12-Photoroom.png" alt="User"/>
+      </div>
+    </div>
+    <div class="char">
+      <div class="char-wrap" id="wrapAgent">
+        <img id="imgAgent" src="https://informatik-pruefung.de/wp-content/uploads/2025/10/default-profile-1-Photoroom.png" alt="Agent"/>
+      </div>
+      <div class="char-lbl" id="lblAgent">Agent</div>
+    </div>
+    <div class="speech">
+      <div class="bub agent" id="bAgent"></div>
+      <div class="bub user"  id="bUser"></div>
+    </div>
+    <div class="char">
+      <div class="char-wrap" id="wrapUser">
+        <img id="imgUser" src="https://informatik-pruefung.de/wp-content/uploads/2025/10/ChatGPT-Image-12.-Okt.-2025-19_51_12-Photoroom.png" alt="User"/>
+      </div>
+      <div class="char-lbl" id="lblUser">User</div>
+    </div>
+    <button class="skip-btn" id="skipBtn">⏭ Überspringen</button>
+  </div>
+
+  <div class="game-area" id="gameArea">
+    <div class="topo-wrap">
+      <div class="sb-title">Netzwerk-Topologie</div>
+      <div class="topo" id="topo">
+        <svg id="topoSvg"></svg>
+        <div class="node" id="nPcA"  style="left:30px;top:40px">
+          <div class="node-icon">💻</div>
+          <div class="node-name">PC-A</div>
+          <div class="node-ip">10.0.1.10</div>
+        </div>
+        <div class="node" id="nPcB"  style="left:30px;bottom:40px">
+          <div class="node-icon">💻</div>
+          <div class="node-name">PC-B</div>
+          <div class="node-ip">10.0.1.20</div>
+        </div>
+        <div class="node fw" id="nFw" style="left:50%;top:50%;transform:translate(-50%,-50%);width:120px">
+          <div class="node-icon">🛡️</div>
+          <div class="node-name">Firewall</div>
+          <div class="node-ip">10.0.1.1 / 10.0.2.1</div>
+        </div>
+        <div class="node" id="nSrv" style="right:30px;top:50%;transform:translateY(-50%)">
+          <div class="node-icon">🖥️</div>
+          <div class="node-name">Server</div>
+          <div class="node-ip">10.0.2.50</div>
+        </div>
+      </div>
+      <div class="sb-title">Verbindungstest</div>
+      <div class="test-buttons" id="testButtons">
+        <button class="test-btn" data-src="10.0.1.10" data-dst="10.0.2.50" data-port="80">
+          <span class="tb-src">PC-A → Server</span><span class="tb-port">:80 HTTP</span>
+        </button>
+        <button class="test-btn" data-src="10.0.1.10" data-dst="10.0.2.50" data-port="443">
+          <span class="tb-src">PC-A → Server</span><span class="tb-port">:443 HTTPS</span>
+        </button>
+        <button class="test-btn" data-src="10.0.1.10" data-dst="10.0.2.50" data-port="22">
+          <span class="tb-src">PC-A → Server</span><span class="tb-port">:22 SSH</span>
+        </button>
+        <button class="test-btn" data-src="10.0.1.10" data-dst="10.0.2.50" data-port="3389">
+          <span class="tb-src">PC-A → Server</span><span class="tb-port">:3389 RDP</span>
+        </button>
+        <button class="test-btn" data-src="10.0.1.10" data-dst="10.0.2.50" data-port="53">
+          <span class="tb-src">PC-A → Server</span><span class="tb-port">:53 DNS</span>
+        </button>
+        <button class="test-btn" data-src="10.0.1.20" data-dst="10.0.2.50" data-port="80">
+          <span class="tb-src">PC-B → Server</span><span class="tb-port">:80 HTTP</span>
+        </button>
+        <button class="test-btn" data-src="10.0.1.20" data-dst="10.0.2.50" data-port="443">
+          <span class="tb-src">PC-B → Server</span><span class="tb-port">:443 HTTPS</span>
+        </button>
+        <button class="test-btn" data-src="10.0.1.20" data-dst="10.0.2.50" data-port="22">
+          <span class="tb-src">PC-B → Server</span><span class="tb-port">:22 SSH</span>
+        </button>
+        <button class="test-btn" data-src="10.0.1.20" data-dst="10.0.2.50" data-port="3389">
+          <span class="tb-src">PC-B → Server</span><span class="tb-port">:3389 RDP</span>
+        </button>
+      </div>
+      <div class="sb-title" style="margin-top:8px">Portscan</div>
+      <button class="btn btn-outline" id="btnPortscan" style="font-size:.76rem;padding:7px 12px;display:flex;align-items:center;gap:6px;">
+        🔍 Portscan auf 10.0.2.50 starten
+      </button>
+    </div>
+
+    <div class="sidebar">
+      <div>
+        <div class="sb-title">Firewall-Regeln</div>
+        <div style="display:flex;gap:6px;margin-bottom:7px">
+          <button class="btn btn-gold" id="btnAddRule" style="flex:1">+ Regel</button>
+          <button class="btn btn-outline" id="btnResetRules">↺ Reset</button>
+        </div>
+        <div class="rules-list" id="rulesList"></div>
+      </div>
+      <div>
+        <div class="sb-title">Aktionen</div>
+        <button class="btn btn-gold btn-block" id="btnClose">Ticket abschließen →</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div>
+        <div class="sb-title">Log</div>
+        <div class="log-box" id="logBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="final-box" id="finalBox">
+    <div class="final-emoji">🔥</div>
+    <div class="final-n" id="finalN">0</div>
+    <div class="final-s" id="finalS">–</div>
+    <button class="btn-next" id="btnNext">Weiter zu Level 2 →</button>
+  </div>
+
+  <button class="br-btn" id="brBtn">🐛 Bug</button>
+</div>
+</div>
+
+<div id="ruleModal">
+  <div class="modal-box">
+    <h3>🛡️ Neue Firewall-Regel</h3>
+    <div class="m-row">
+      <div class="m-field">
+        <label>Quelle</label>
+        <select id="mSrc">
+          <option value="any">any</option>
+          <option value="10.0.1.10">10.0.1.10 (PC-A)</option>
+          <option value="10.0.1.20">10.0.1.20 (PC-B)</option>
+        </select>
+      </div>
+      <div class="m-field">
+        <label>Ziel</label>
+        <select id="mDst">
+          <option value="10.0.2.50">10.0.2.50 (Server)</option>
+          <option value="any">any</option>
+        </select>
+      </div>
+    </div>
+    <div class="m-row">
+      <div class="m-field">
+        <label>Port (leer = any)</label>
+        <input id="mPort" type="text" placeholder="z. B. 80"/>
+      </div>
+      <div class="m-field">
+        <label>Aktion</label>
+        <select id="mAct">
+          <option value="allow">ALLOW</option>
+          <option value="deny">DENY</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="btnCancelModal">Abbrechen</button>
+      <button class="btn btn-gold" id="btnSaveRule">Speichern</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const _fwUserId=()=>(document.getElementById('fw-nonce')?.dataset?.userId||'guest');
+const TICKETS = [
+  {
+    id:1, pts:5,
+    title:'HTTP für PC-A freigeben',
+    hint:'ALLOW 10.0.1.10 → 10.0.2.50 :80',
+    chat:[
+      {who:'user',  text:'Hi! Ich komme mit PC-A nicht auf den Webserver – Port 80 blockiert.'},
+      {who:'agent', text:'HTTP/80 intern – wenn genehmigt, lege ich die Regel an. Teste danach PC-A → Server :80.'},
+    ],
+    check:()=>evaluate('10.0.1.10','10.0.2.50',80)
+  },
+  {
+    id:2, pts:5,
+    title:'HTTPS für alle Clients',
+    hint:'ALLOW any → 10.0.2.50 :443',
+    chat:[
+      {who:'user',  text:'HTTPS soll für alle Clients erlaubt sein, nicht nur für PC-A.'},
+      {who:'agent', text:'Sinnvoll – ich setze eine "any"-Regel für Port 443. Teste beide PCs auf :443.'},
+    ],
+    check:()=>evaluate('10.0.1.10','10.0.2.50',443)&&evaluate('10.0.1.20','10.0.2.50',443)
+  },
+  {
+    id:3, pts:5,
+    title:'SSH explizit sperren',
+    hint:'DENY any → 10.0.2.50 :22',
+    chat:[
+      {who:'user',  text:'SSH auf Port 22 soll explizit geblockt sein – Sicherheitsaudit verlangt das.'},
+      {who:'agent', text:'Explizite DENY-Regel ist Best Practice. Ohne die Regel könnte bei Regeländerungen SSH durchrutschen.'},
+    ],
+    check:()=>hasExplicitDeny('any','10.0.2.50',22)||hasExplicitDeny('10.0.1.10','10.0.2.50',22)
+  },
+  {
+    id:4, pts:5,
+    title:'PC-B komplett isolieren',
+    hint:'DENY 10.0.1.20 → any (oder → 10.0.2.50)',
+    chat:[
+      {who:'user',  text:'PC-B ist ein Gast-Gerät und darf gar nicht auf den Server – auch nicht auf Port 80 oder 443.'},
+      {who:'agent', text:'Dann muss die DENY-Regel für PC-B vor den ALLOW-Regeln stehen – Reihenfolge beachten!'},
+    ],
+    check:()=>hasExplicitDeny('10.0.1.20','any',null)||hasExplicitDeny('10.0.1.20','10.0.2.50',null)
+  },
+  {
+    id:5, pts:5,
+    title:'RDP-Zugriff für PC-A',
+    hint:'ALLOW 10.0.1.10 → 10.0.2.50 :3389',
+    chat:[
+      {who:'user',  text:'Ich muss den Server per Remote Desktop (RDP) administrieren – geht das über PC-A?'},
+      {who:'agent', text:'RDP läuft auf Port 3389. Ich öffne das nur für PC-A – PC-B bleibt ausgesperrt.'},
+    ],
+    check:()=>evaluate('10.0.1.10','10.0.2.50',3389)&&!evaluate('10.0.1.20','10.0.2.50',3389)
+  },
+  {
+    id:6, pts:5,
+    title:'DNS-Anfragen erlauben',
+    hint:'ALLOW any → 10.0.2.50 :53',
+    chat:[
+      {who:'user',  text:'Der Server läuft auch als DNS – Clients können aber keine Namen auflösen.'},
+      {who:'agent', text:'DNS nutzt Port 53. Ich öffne ihn für alle internen Clients.'},
+    ],
+    check:()=>evaluate('10.0.1.10','10.0.2.50',53)&&evaluate('10.0.1.20','10.0.2.50',53)
+  },
+  {
+    id:7, pts:5,
+    title:'Portscan durchführen',
+    hint:'Klicke den "🔍 Portscan"-Button und prüfe das Ergebnis im Log.',
+    chat:[
+      {who:'user',  text:'Kannst du kurz prüfen welche Ports am Server erreichbar sind? Sicherheits-Check vor dem Audit.'},
+      {who:'agent', text:'Klar – starte den Portscan über den Button unten. Die offenen Ports erscheinen im Log.'},
+    ],
+    check:()=>portScanDone
+  },
+  {
+    id:8, pts:5,
+    title:'Regel-Reihenfolge prüfen',
+    hint:'PC-B darf :443 nicht erreichen – prüfe ob DENY PC-B vor ALLOW any steht.',
+    chat:[
+      {who:'user',  text:'Warte – PC-B kann plötzlich wieder auf :443 zugreifen, obwohl ich ihn gesperrt habe!'},
+      {who:'agent', text:'Das ist ein klassisches Reihenfolge-Problem. Die ALLOW any:443-Regel greift vor der DENY PC-B-Regel. Schiebe DENY PC-B nach oben!'},
+    ],
+    check:()=>{
+      // DENY für PC-B muss vor einem ALLOW any stehen
+      const denyIdx=rules.findIndex(r=>r.action==='deny'&&(r.src==='10.0.1.20'||r.src==='any')&&(r.dst==='any'||r.dst==='10.0.2.50')&&r.port===null);
+      const allowAnyIdx=rules.findIndex(r=>r.action==='allow'&&r.src==='any'&&r.port===443);
+      if(denyIdx===-1) return false;
+      if(allowAnyIdx===-1) return true; // kein allow any = kein Problem
+      return denyIdx < allowAnyIdx;
+    }
+  },
+];
+
+/* ── STATE ── */
+let rules=[], score=0, ticketIdx=0, portScanDone=false;
+
+// localStorage-Schutz: einmal erledigte Tickets geben keine Punkte mehr
+const FW_LEVEL_KEY = `fw_lvl1_done_${_fwUserId()}`;
+function _fwLoadDone() {
+  try { return JSON.parse(localStorage.getItem(FW_LEVEL_KEY)) || []; } catch { return []; }
+}
+function _fwSaveDone(idx) {
+  try {
+    const arr = _fwLoadDone();
+    if (!arr.includes(idx)) { arr.push(idx); localStorage.setItem(FW_LEVEL_KEY, JSON.stringify(arr)); }
+  } catch {}
+}
+const done = new Array(TICKETS.length).fill(false);
+_fwLoadDone().forEach(idx => { if (idx >= 0 && idx < TICKETS.length) done[idx] = true; });
+
+const $=id=>document.getElementById(id);
+
+/* ── FIREWALL LOGIC ── */
+function evaluate(src,dst,port){
+  for(const r of rules){
+    const ms=r.src==='any'||r.src===src;
+    const md=r.dst==='any'||r.dst===dst;
+    const mp=r.port===null||r.port===port;
+    if(ms&&md&&mp) return r.action==='allow';
+  }
+  return false;
+}
+function hasExplicitDeny(src,dst,port){
+  return rules.some(r=>
+    r.action==='deny'&&
+    (r.src==='any'||r.src===src)&&
+    (r.dst==='any'||r.dst===dst)&&
+    (port===null ? r.port===null : r.port===null||r.port===port)
+  );
+}
+
+/* ── RULES MANAGEMENT ── */
+function renderRules(){
+  const list=$('rulesList');list.innerHTML='';
+  if(!rules.length){list.innerHTML=`<div style="font-size:.75rem;color:var(--tx3);padding:4px 0">Keine Regeln – alles wird blockiert.</div>`;return;}
+  rules.forEach((r,i)=>{
+    const row=document.createElement('div');row.className='rule-row';
+    row.innerHTML=`
+      <span class="rule-action ${r.action}">${r.action.toUpperCase()}</span>
+      <span class="rule-detail">${r.src}→${r.dst}:${r.port??'any'}</span>
+      <div class="rule-btns">
+        <button class="rule-mini-btn" data-op="up" data-i="${i}">↑</button>
+        <button class="rule-mini-btn" data-op="dn" data-i="${i}">↓</button>
+        <button class="rule-mini-btn" data-op="del" data-i="${i}">✕</button>
+      </div>`;
+    list.appendChild(row);
+  });
+}
+$('rulesList').addEventListener('click',e=>{
+  const btn=e.target.closest('.rule-mini-btn');if(!btn)return;
+  const i=parseInt(btn.dataset.i),op=btn.dataset.op;
+  if(op==='del'){rules.splice(i,1);}
+  else if(op==='up'&&i>0){[rules[i-1],rules[i]]=[rules[i],rules[i-1]];}
+  else if(op==='dn'&&i<rules.length-1){[rules[i+1],rules[i]]=[rules[i],rules[i+1]];}
+  renderRules();
+});
+$('btnResetRules').addEventListener('click',()=>{rules=[];renderRules();addLog('Regeln zurückgesetzt','');});
+$('btnAddRule').addEventListener('click',()=>$('ruleModal').classList.add('open'));
+$('btnCancelModal').addEventListener('click',()=>$('ruleModal').classList.remove('open'));
+$('btnSaveRule').addEventListener('click',()=>{
+  const src=$('mSrc').value,dst=$('mDst').value,portRaw=$('mPort').value.trim(),act=$('mAct').value;
+  const port=portRaw?parseInt(portRaw):null;
+  rules.unshift({src,dst,port,action:act});
+  renderRules();
+  addLog(`${act.toUpperCase()} ${src}→${dst}:${port??'any'}`,act);
+  $('ruleModal').classList.remove('open');
+});
+$('ruleModal').addEventListener('click',e=>{if(e.target===$('ruleModal'))$('ruleModal').classList.remove('open');});
+
+/* ── LOG ── */
+function addLog(msg,type=''){
+  const box=$('logBox'),d=document.createElement('div');
+  d.className='log-entry '+(type==='allow'?'allow':type==='deny'?'deny':'');
+  d.textContent=msg;
+  box.prepend(d);
+  if(box.children.length>50)box.lastChild.remove();
+}
+
+/* ── TOPOLOGY WIRES ── */
+function drawWires(){
+  const svgEl=$('topoSvg'),topo=$('topo');
+  svgEl.innerHTML='';
+  const tr=topo.getBoundingClientRect();
+  function cx(id){const r=document.getElementById(id).getBoundingClientRect();return{x:r.left-tr.left+r.width/2,y:r.top-tr.top+r.height/2};}
+  [['nPcA','nFw'],['nPcB','nFw'],['nFw','nSrv']].forEach(([a,b])=>{
+    const A=cx(a),B=cx(b);
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',A.x);line.setAttribute('y1',A.y);
+    line.setAttribute('x2',B.x);line.setAttribute('y2',B.y);
+    line.setAttribute('class','wire');
+    svgEl.appendChild(line);
+  });
+}
+setTimeout(drawWires,120);
+window.addEventListener('resize',drawWires);
+
+/* ── PACKET ANIMATION ── */
+function nodeCenter(id){
+  const el=document.getElementById(id),topo=$('topo');
+  const er=el.getBoundingClientRect(),tr=topo.getBoundingClientRect();
+  return{x:er.left-tr.left+er.width/2,y:er.top-tr.top+er.height/2};
+}
+function mkPkt(x,y,cls){
+  const d=document.createElement('div');
+  d.className='packet '+cls;d.style.width='10px';d.style.height='10px';
+  d.style.left=x+'px';d.style.top=y+'px';
+  $('topo').appendChild(d);return d;
+}
+function tween(el,from,to,dur,cb){
+  const t0=performance.now();
+  function step(t){
+    const p=Math.min(1,(t-t0)/dur);
+    const ease=p<.5?2*p*p:(4-2*p)*p-1;
+    el.style.left=(from.x+(to.x-from.x)*ease)+'px';
+    el.style.top=(from.y+(to.y-from.y)*ease)+'px';
+    if(p<1)requestAnimationFrame(step);else cb&&cb();
+  }
+  requestAnimationFrame(step);
+}
+function animateTest(srcIp,dstIp,port){
+  const fromId=srcIp==='10.0.1.10'?'nPcA':'nPcB';
+  const allowed=evaluate(srcIp,dstIp,port);
+  const S=nodeCenter(fromId),FW=nodeCenter('nFw'),E=nodeCenter('nSrv');
+  const dot=mkPkt(S.x,S.y,allowed?'pkt-allow':'pkt-deny');
+  tween(dot,S,FW,420,()=>{
+    if(!allowed){dot.classList.add('pkt-burst');setTimeout(()=>dot.remove(),550);return;}
+    tween(dot,FW,E,420,()=>{
+      const rep=mkPkt(E.x,E.y,'pkt-reply');
+      tween(rep,E,FW,350,()=>tween(rep,FW,S,350,()=>rep.remove()));
+      dot.remove();
+    });
+  });
+  addLog(`${srcIp} → ${dstIp}:${port} → ${allowed?'ALLOW':'DENY'}`,allowed?'allow':'deny');
+}
+$('testButtons').addEventListener('click',e=>{
+  const btn=e.target.closest('.test-btn');if(!btn)return;
+  animateTest(btn.dataset.src,btn.dataset.dst,parseInt(btn.dataset.port));
+});
+
+// Portscan button
+$('btnPortscan').addEventListener('click',()=>{
+  const ports=[21,22,23,53,80,443,3389,8080];
+  const open=ports.filter(p=>evaluate('10.0.1.10','10.0.2.50',p));
+  addLog('━━ Portscan 10.0.2.50 ━━','');
+  setTimeout(()=>{
+    ports.forEach((p,i)=>{
+      setTimeout(()=>{
+        const isOpen=open.includes(p);
+        const label={21:'FTP',22:'SSH',23:'Telnet',53:'DNS',80:'HTTP',443:'HTTPS',3389:'RDP',8080:'HTTP-Alt'}[p]||'?';
+        addLog(`  :${p} ${label.padEnd(8)} ${isOpen?'OPEN':'closed'}`, isOpen?'allow':'deny');
+      }, i*80);
+    });
+    setTimeout(()=>{
+      addLog(`━━ ${open.length} Port(s) offen: ${open.length?open.join(', '):'–'} ━━`,'');
+      portScanDone=true;
+    }, ports.length*80+100);
+  }, 200);
+});
+
+/* ── DIALOG ENGINE ── */
+const imgAgent=$('imgAgent'),imgUser=$('imgUser');
+const wrapAgent=$('wrapAgent'),wrapUser=$('wrapUser');
+const lblAgent=$('lblAgent'),lblUser=$('lblUser');
+const bAgent=$('bAgent'),bUser=$('bUser');
+
+function silence(){
+  bAgent.classList.remove('show');bUser.classList.remove('show');
+  imgAgent.classList.remove('on','off');imgUser.classList.remove('on','off');
+  wrapAgent.classList.remove('on');wrapUser.classList.remove('on');
+  lblAgent.classList.remove('on');lblUser.classList.remove('on');
+}
+function speak(who,text,cb){
+  silence();
+  const isAgent=who==='agent';
+  const img=isAgent?imgAgent:imgUser;
+  const imgOther=isAgent?imgUser:imgAgent;
+  const wrap=isAgent?wrapAgent:wrapUser;
+  const lbl=isAgent?lblAgent:lblUser;
+  const bub=isAgent?bAgent:bUser;
+  img.classList.add('on');wrap.classList.add('on');lbl.classList.add('on');
+  imgOther.classList.add('off');
+  bub.innerHTML=text;bub.classList.add('show');
+  const delay=Math.max(1700,text.replace(/<[^>]*>/g,'').length*36);
+  setTimeout(()=>{if(cb)cb();},delay);
+}
+function runChat(seq,onDone){
+  const steps=[...seq];
+  function next(){
+    if(!steps.length){if(onDone)onDone();return;}
+    const {who,text}=steps.shift();
+    speak(who,text,()=>setTimeout(next,350));
+  }
+  next();
+}
+
+/* ── SCORE / TOAST ── */
+function addScore(pts){
+  score+=pts;const el=$('tbScore');el.textContent=score+' P';
+  el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),260);
+  toast('+'+pts+' P 🎉','c');
+}
+function toast(msg,type='g'){
+  const w=$('toastWrap'),e=document.createElement('div');
+  e.className='t-item '+type;e.textContent=msg;w.appendChild(e);
+  setTimeout(()=>e.remove(),3000);
+}
+
+/* ── TRACK ── */
+function buildTrack(){
+  const t=$('track');t.innerHTML='';
+  TICKETS.forEach((tk,i)=>{
+    const nd=document.createElement('div');nd.className='trk-node';
+    nd.innerHTML=`<div class="trk-dot" id="td${i}">#${tk.id}</div><div class="trk-lbl" id="tl${i}">${tk.title.split(' ').slice(0,2).join(' ')}</div>`;
+    t.appendChild(nd);
+    if(i<TICKETS.length-1){const ln=document.createElement('div');ln.className='trk-line';ln.id='tln'+i;t.appendChild(ln);}
+  });
+}
+function updateTrack(){
+  TICKETS.forEach((_,i)=>{
+    const d=$(`td${i}`),l=$(`tl${i}`),ln=$(`tln${i}`);
+    d.classList.remove('done','active');l.classList.remove('done','active');
+    if(done[i]){d.classList.add('done');d.innerHTML='✓';l.classList.add('done');if(ln)ln.classList.add('done');}
+    else if(i===ticketIdx){d.classList.add('active');l.classList.add('active');}
+    else d.innerHTML='#'+(i+1);
+  });
+}
+
+/* ── LOAD TICKET ── */
+function loadTicket(i){
+  ticketIdx=i;const tk=TICKETS[i];
+  const bn=$('ticketBanner');bn.classList.add('show');
+  $('ticId').textContent=tk.id;
+  $('ticTitle').textContent=tk.title;
+  $('ticHint').textContent=tk.hint;
+  $('tbTicket').textContent='Ticket '+tk.id+' / '+TICKETS.length;
+  const fb=$('feedback');fb.className='feedback';fb.textContent='';
+  $('skipBtn').classList.add('show');
+  runChat(tk.chat,()=>{$('skipBtn').classList.remove('show');silence();});
+  updateTrack();
+}
+
+/* ── CLOSE TICKET ── */
+$('btnClose').addEventListener('click',()=>{
+  checkAndClose(TICKETS[ticketIdx]);
+});
+
+function checkAndClose(tk){
+  const fb=$('feedback');
+  const ok=tk.check();
+  if(!ok){
+    fb.className='feedback er show';
+    fb.textContent='✗ Bedingung noch nicht erfüllt. Tipp: '+tk.hint;
+    speak('agent','Noch nicht ganz – schau nochmal in die Regelkonfiguration.');
+    return;
+  }
+  if(!done[ticketIdx]){
+    done[ticketIdx]=true;
+    _fwSaveDone(ticketIdx); // persist – no double points on reload
+    addScore(tk.pts);
+    awardPts(tk.id);
+    updateTrack();
+  }
+  fb.className='feedback ok show';fb.textContent='✓ Ticket abgeschlossen!';
+  speak('user','Super, danke! Das klappt jetzt 👍',()=>{
+    setTimeout(()=>{
+      if(ticketIdx+1>=TICKETS.length){showFinal();}
+      else{silence();loadTicket(ticketIdx+1);}
+    },700);
+  });
+}
+
+/* ── FINAL ── */
+function showFinal(){
+  $('ticketBanner').classList.remove('show');
+  $('gameArea').style.display='none';
+  silence();
+  bAgent.innerHTML='Alle Tickets abgeschlossen. Saubere Arbeit – Level 2 wartet!';
+  bAgent.classList.add('show');
+  imgAgent.classList.add('on');wrapAgent.classList.add('on');
+  const d=done.filter(Boolean).length;
+  $('finalN').textContent=score;
+  $('finalS').textContent=`${d} von ${TICKETS.length} Tickets · ${score>=35?'🏆 Firewall-Experte!':score>=20?'⭐ Gut gemacht!':'📚 Weiter üben!'}`;
+  $('finalBox').classList.add('show');
+}
+$('btnNext').addEventListener('click',()=>{window.location.href='/firewall-trainer-lvl-2';});
+
+/* ── AWARDS (WordPress) – mit Debug-Logging ── */
+function awardPts(ticketId) {
+  const key=`fw_ticket_${_fwUserId()}_${ticketId}_rewarded`;
+  console.log('[FW] awardPts called, ticketId=', ticketId, 'already rewarded=', !!localStorage.getItem(key));
+  if (localStorage.getItem(key)) return;
+
+  const n = document.getElementById('fw-nonce');
+  console.log('[FW] nonce element:', n, 'nonce value:', n?.dataset?.nonce);
+  if (!n?.dataset?.nonce) {
+    console.warn('[FW] No nonce found – add the fw_nonce shortcode to the page.');
+    return;
+  }
+
+  const body = new URLSearchParams({ action: 'fw_reward', nonce: n.dataset.nonce, ticket: ticketId }).toString();
+  console.log('[FW] Sending fetch:', body);
+
+  fetch('/wp-admin/admin-ajax.php', {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body
+  }).then(async r => {
+    const raw = await r.text();
+    console.log('[FW] Ajax response (ticket ' + ticketId + '):', raw);
+    let d = null;
+    try { d = JSON.parse(raw); } catch (_) { console.warn('[FW] Response not valid JSON'); }
+    if (d?.success) {
+      localStorage.setItem(key, '1');
+      console.log('[FW] Points saved to localStorage.');
+    } else {
+      console.warn('[FW] Server did not return success:', d);
+    }
+  }).catch(err => console.error('[FW] Fetch error:', err));
+}
+
+/* ── VIDEO STRIP ── */
+(()=>{
+  const strip=$('vidStrip'),thumb=$('vidThumb'),vid=$('introVid'),dismiss=$('vidDismiss');
+  const collapse=()=>strip.classList.add('gone');
+  thumb.addEventListener('click',()=>{
+    if(vid.paused){vid.muted=false;vid.play().catch(()=>{vid.muted=true;vid.play();});thumb.classList.add('playing');}
+    else{vid.pause();thumb.classList.remove('playing');}
+  });
+  vid.addEventListener('ended',()=>{thumb.classList.remove('playing');setTimeout(collapse,800);});
+  dismiss.addEventListener('click',collapse);
+})();
+
+/* ── SKIP ── */
+$('skipBtn').addEventListener('click',()=>{
+  bAgent.classList.remove('show');bUser.classList.remove('show');
+  silence();$('skipBtn').classList.remove('show');
+});
+
+/* ── INIT ── */
+buildTrack();
+renderRules();
+document.getElementById('btnStart').addEventListener('click', () => {
+  const ss = document.getElementById('startScreen');
+  ss.classList.add('gone');
+  setTimeout(() => ss.remove(), 450);
+  // Start at first uncompleted ticket
+  const firstOpen = done.findIndex(d => !d);
+  loadTicket(firstOpen === -1 ? 0 : firstOpen);
+});
+</script>
+<script>
+
+/* ── BUG REPORT MODULE ── */
+(function(){
+  var _brCaptcha={q:'',ans:0};
+  function _brGenCaptcha(){
+    var ops=['+','-','*'];
+    var op=ops[Math.floor(Math.random()*3)];
+    var a,b,ans;
+    if(op==='+'){a=Math.floor(Math.random()*20)+1;b=Math.floor(Math.random()*20)+1;ans=a+b;}
+    else if(op==='-'){a=Math.floor(Math.random()*20)+10;b=Math.floor(Math.random()*10)+1;ans=a-b;}
+    else{a=Math.floor(Math.random()*9)+2;b=Math.floor(Math.random()*9)+2;ans=a*b;}
+    return{q:a+' '+op+' '+b+' =',ans:ans};
+  }
+  function _brSetCaptcha(){
+    _brCaptcha=_brGenCaptcha();
+    var el=document.getElementById('brCaptchaQ');
+    if(el)el.textContent=_brCaptcha.q;
+  }
+  function _brOpen(){
+    document.getElementById('brMsg').value='';
+    document.getElementById('brCaptchaA').value='';
+    document.getElementById('brStatus').textContent='';
+    document.getElementById('brStatus').className='br-status';
+    _brSetCaptcha();
+    document.getElementById('brOverlay').classList.add('open');
+    setTimeout(function(){var m=document.getElementById('brMsg');if(m)m.focus();},150);
+  }
+  function _brClose(){document.getElementById('brOverlay').classList.remove('open');}
+
+  document.addEventListener('DOMContentLoaded',function(){
+    // Inject CSS
+    var style=document.createElement('style');
+    style.textContent='/* ── BUG REPORT MODAL ── */\n.br-btn{position:absolute;bottom:0;right:12px;background:var(--deep,#0c0c0c);border:1px solid var(--b,#272727);border-bottom:none;border-radius:6px 6px 0 0;color:var(--tx3,#3a3530);font-size:.62rem;font-weight:800;padding:3px 9px;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:color .2s,background .2s;font-family:inherit;z-index:2}\n.br-btn:hover{color:var(--tx2,#7a7060);background:var(--card,#181818)}\n.br-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9998;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}\n.br-overlay.open{opacity:1;pointer-events:all}\n.br-box{background:#1c1c1c;border:1px solid #333;border-radius:12px;width:92%;max-width:420px;max-height:90vh;overflow-y:auto;padding:20px 20px 16px;display:flex;flex-direction:column;gap:10px}\n.br-title{font-size:.9rem;font-weight:900;color:#f9b000;display:flex;align-items:center;gap:8px}\n.br-title span{font-size:1.1rem}\n.br-label{font-size:.7rem;font-weight:700;color:#777;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}\n.br-textarea{width:100%;background:#111;border:1px solid #333;border-radius:6px;color:#ddd;padding:9px 11px;font-family:inherit;font-size:.82rem;resize:vertical;min-height:90px;outline:none;transition:border-color .2s}\n.br-textarea:focus{border-color:#f9b000}\n.br-captcha{display:flex;align-items:center;gap:10px;background:#111;border:1px solid #333;border-radius:6px;padding:8px 11px}\n.br-captcha-q{font-size:.85rem;font-weight:700;color:#ddd;white-space:nowrap}\n.br-captcha-input{background:transparent;border:none;border-bottom:1px solid #555;color:#f9b000;font-size:.9rem;font-weight:700;font-family:monospace;width:52px;text-align:center;outline:none;padding:2px 4px}\n.br-captcha-input:focus{border-bottom-color:#f9b000}\n.br-actions{display:flex;gap:8px;justify-content:flex-end}\n.br-cancel{background:transparent;border:1px solid #333;border-radius:6px;color:#555;font-size:.75rem;font-weight:600;padding:6px 14px;cursor:pointer;transition:all .15s;font-family:inherit}\n.br-cancel:hover{background:#222;color:#999}\n.br-send{background:#f9b000;border:none;border-radius:6px;color:#000;font-size:.75rem;font-weight:800;padding:6px 16px;cursor:pointer;transition:all .15s;font-family:inherit}\n.br-send:hover{background:#ffd04d}\n.br-send:disabled{opacity:.4;cursor:not-allowed}\n.br-status{font-size:.76rem;text-align:center;min-height:18px;font-weight:700}\n.br-status.ok{color:#48b06e}.br-status.er{color:#d95050}';
+    document.head.appendChild(style);
+
+    // Inject HTML
+    var wrap=document.createElement('div');
+    wrap.innerHTML=''
+      +'<div class="br-overlay" id="brOverlay">'
+      +'<div class="br-box">'
+      +'<div class="br-title"><span>\uD83D\uDC1B<\/span> Bug melden<\/div>'
+      +'<div><div class="br-label">Deine Nachricht<\/div>'
+      +'<textarea class="br-textarea" id="brMsg" placeholder="Was ist passiert? Welches Level, welcher Schritt..."><\/textarea><\/div>'
+      +'<div><div class="br-label">Sicherheitscheck – l\u00F6se die Aufgabe<\/div>'
+      +'<div class="br-captcha"><div class="br-captcha-q" id="brCaptchaQ">?<\/div>'
+      +'<input class="br-captcha-input" id="brCaptchaA" type="number" placeholder="?"\/><\/div><\/div>'
+      +'<div class="br-status" id="brStatus"><\/div>'
+      +'<div class="br-actions">'
+      +'<button class="br-cancel" id="brCancel">Abbrechen<\/button>'
+      +'<button class="br-send" id="brSend">Absenden<\/button>'
+      +'<\/div><\/div><\/div>';
+    document.body.appendChild(wrap);
+
+    document.getElementById('brBtn').addEventListener('click',_brOpen);
+    document.getElementById('brCancel').addEventListener('click',_brClose);
+    document.getElementById('brOverlay').addEventListener('click',function(e){if(e.target===document.getElementById('brOverlay'))_brClose();});
+
+    document.getElementById('brSend').addEventListener('click',function(){
+      var msg=document.getElementById('brMsg').value.trim();
+      var ans=parseInt(document.getElementById('brCaptchaA').value,10);
+      var status=document.getElementById('brStatus');
+      var btn=document.getElementById('brSend');
+      if(!msg){status.textContent='Bitte beschreibe den Bug.';status.className='br-status er';return;}
+      if(isNaN(ans)||ans!==_brCaptcha.ans){
+        status.textContent='Falsche Antwort \u2013 nochmal!';
+        status.className='br-status er';
+        _brSetCaptcha();
+        document.getElementById('brCaptchaA').value='';
+        return;
+      }
+      btn.disabled=true;status.textContent='Wird gesendet\u2026';status.className='br-status';
+      var nonceEl=document.querySelector('[data-nonce]');
+      var nonce=nonceEl&&nonceEl.dataset?nonceEl.dataset.nonce||'':'';
+      var game=document.title||'Unbekanntes Spiel';
+      var url=window.location.href;
+      fetch('/wp-admin/admin-ajax.php',{method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:new URLSearchParams({action:'ip_bug_report',nonce:nonce,message:msg,game:game,url:url}).toString()
+      }).then(function(r){return r.text();}).then(function(raw){
+        var d=null;try{d=JSON.parse(raw);}catch(e){}
+        if(d&&d.success){
+          status.textContent='\u2713 Gesendet! Danke f\u00FCr dein Feedback.';
+          status.className='br-status ok';
+          setTimeout(_brClose,2200);
+        }else{
+          status.textContent='Fehler beim Senden \u2013 versuche es sp\u00E4ter.';
+          status.className='br-status er';
+          btn.disabled=false;_brSetCaptcha();
+        }
+      }).catch(function(){
+        status.textContent='Netzwerkfehler \u2013 bitte nochmal.';
+        status.className='br-status er';
+        btn.disabled=false;_brSetCaptcha();
+      });
+    });
+  });
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Total Cost of Ownership (TCO)</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Eisberg-SVG-Wrapper */
+.eisberg-wrap{display:flex;justify-content:center;margin:.75rem 0 1rem;}
+
+/* TCO-Umschalter */
+.tco-tabs{display:flex;gap:.4rem;margin-bottom:.75rem;flex-wrap:wrap;}
+.tco-tab{background:#252525;border:2px solid #333;border-radius:4px;color:#aaa;font-size:.8rem;font-weight:700;padding:.35rem .8rem;cursor:pointer;transition:.15s;}
+.tco-tab:hover,.tco-tab.ak{border-color:var(--gelb);color:var(--gelb);}
+.tco-display{background:#111;border-left:3px solid var(--gelb);padding:1rem 1.1rem;border-radius:0 5px 5px 0;}
+.tco-row{display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid #252525;font-size:.86rem;}
+.tco-row:last-child{border-bottom:none;font-weight:700;color:var(--gelb);}
+.tco-pos{color:#ccc;}
+.tco-val{font-family:monospace;color:#eee;}
+.tco-summe .tco-pos{color:var(--gelb);}
+.tco-summe .tco-val{color:var(--gelb);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Das TCO-Prinzip: mehr als nur der Kaufpreis</h2>
+
+<p>Wenn ein Unternehmen einen neuen Server kauft, zahlt es nicht nur den Listenpreis. Es entstehen über die gesamte Nutzungsdauer hinweg weitere Kosten: Strom, Kühlung, Wartung, Reparaturen, Administrations-aufwand, Entsorgung. Der <strong>Total Cost of Ownership (TCO)</strong> – Gesamtbetriebskosten – erfasst alle Kosten, die im Laufe der Nutzung eines IT-Systems entstehen, von der Beschaffung bis zur Außerbetriebnahme.</p>
+
+<p>Das Bild des Eisbergs trifft die Realität gut: Der Kaufpreis ist die sichtbare Spitze. Der weitaus größere Teil der Kosten liegt unsichtbar unter der Oberfläche.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Das TCO-Eisberg-Modell</div>
+  <div class="eisberg-wrap">
+    <svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:520px;">
+      <!-- Wasserlinie -->
+      <line x1="20" y1="155" x2="500" y2="155" stroke="#4f8ef7" stroke-width="1.5" stroke-dasharray="6,4" opacity=".5"/>
+      <text x="505" y="158" fill="#4f8ef7" font-size="10" opacity=".7">Sichtbar</text>
+
+      <!-- Eisberg oben (sichtbar) -->
+      <polygon points="260,28 340,155 180,155" fill="#2a2200" stroke="#f5a800" stroke-width="2"/>
+      <text x="260" y="100" text-anchor="middle" fill="#f5a800" font-size="11" font-weight="bold">Anschaffungskosten</text>
+      <text x="260" y="115" text-anchor="middle" fill="#f5a800" font-size="10">Kaufpreis, Lizenzen</text>
+      <text x="260" y="130" text-anchor="middle" fill="#888" font-size="9">15–25 % des TCO</text>
+
+      <!-- Eisberg unten (unsichtbar) -->
+      <polygon points="180,155 340,155 420,320 100,320" fill="#1a2a3a" stroke="#4f8ef7" stroke-width="1.5" opacity=".8"/>
+
+      <!-- Unsichtbare Kostenpositionen -->
+      <text x="260" y="185" text-anchor="middle" fill="#8ab4d4" font-size="10" font-weight="bold">Betriebskosten (Strom, Kühlung)</text>
+      <text x="260" y="205" text-anchor="middle" fill="#8ab4d4" font-size="10">Wartung &amp; Support</text>
+      <text x="260" y="225" text-anchor="middle" fill="#8ab4d4" font-size="10">Administration (Personalzeit)</text>
+      <text x="260" y="245" text-anchor="middle" fill="#8ab4d4" font-size="10">Ausfallzeiten (Downtime-Kosten)</text>
+      <text x="260" y="265" text-anchor="middle" fill="#8ab4d4" font-size="10">Schulungen &amp; Einarbeitung</text>
+      <text x="260" y="285" text-anchor="middle" fill="#8ab4d4" font-size="10">Migration &amp; Integration</text>
+      <text x="260" y="305" text-anchor="middle" fill="#8ab4d4" font-size="10">Entsorgung &amp; Austausch</text>
+
+      <!-- Klammer rechts -->
+      <text x="435" y="240" fill="#aaa" font-size="10">75–85 %</text>
+      <text x="435" y="252" fill="#aaa" font-size="10">des TCO</text>
+    </svg>
+  </div>
+  <div class="sim-note">Studien zeigen: Der Kaufpreis macht typischerweise nur 15–25 % der Gesamtbetriebskosten über die Nutzungsdauer aus. Wer nur den Anschaffungspreis vergleicht, trifft falsche Entscheidungen.</div>
+</div>
+
+<h2>2) TCO-Komponenten im Detail</h2>
+
+<table>
+  <thead><tr><th>Kategorie</th><th>Kostenpositionen</th><th>Häufig unterschätzt</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Anschaffung</strong></td><td>Hardware, Softwarelizenzen, Erstinstallation, Einrichtung</td><td>Nein – meist gut sichtbar</td></tr>
+    <tr><td><strong>Betrieb</strong></td><td>Stromkosten, Kühlung, Netzwerk-Bandbreite, Rechenzentrumsfläche</td><td>Ja – laufen jahrelang still weiter</td></tr>
+    <tr><td><strong>Personal</strong></td><td>Administration, Monitoring, Updates, Helpdesk, 1st/2nd Level Support</td><td>Stark – IT-Personalzeit ist teuer</td></tr>
+    <tr><td><strong>Wartung & Support</strong></td><td>Hersteller-Wartungsverträge, Reparaturen, Ersatzteile</td><td>Ja – oft 10–15 % des HW-Preises p.a.</td></tr>
+    <tr><td><strong>Ausfallkosten</strong></td><td>Produktivitätsverlust bei Downtime, Datenverlust, Reputationsschäden</td><td>Stark – selten in TCO-Rechnung einbezogen</td></tr>
+    <tr><td><strong>Migration/Integration</strong></td><td>Datenübernahme, Schnittstellen, Tests, Schulungen</td><td>Ja – bei Systemwechseln enorm</td></tr>
+    <tr><td><strong>Ende der Nutzung</strong></td><td>Datenlöschung, Entsorgung (ElektroG), Vertragsauflösung</td><td>Ja – wird oft komplett vergessen</td></tr>
+  </tbody>
+</table>
+
+<h2>3) TCO-Vergleich: On-Premises vs. Cloud</h2>
+
+<div class="sim">
+  <div class="sim-lbl">TCO-Vergleich über 5 Jahre – Datenbankserver (Beispiel)</div>
+  <div class="tco-tabs">
+    <button class="tco-tab ak" onclick="zeigTco('on',this)">On-Premises (eigener Server)</button>
+    <button class="tco-tab" onclick="zeigTco('cloud',this)">Cloud (AWS RDS)</button>
+  </div>
+  <div class="tco-display" id="tco-display"></div>
+  <div class="sim-note">Der Cloud-Anbieter übernimmt Hardware, Wartung, Strom und einen Teil der Administration. Dafür zahlt man nutzungsabhängig und verliert Kontrolle. Die TCO-Betrachtung zeigt: Beim Vergleich nur der monatlichen Raten wird On-Premises oft zu teuer eingeschätzt – und Cloud zu günstig.</div>
+</div>
+
+<h2>4) TCO in der IT-Entscheidung</h2>
+
+<p>TCO ist das entscheidende Werkzeug beim <a href="https://informatik-pruefung.de/kurse/angebotsvergleich-beschaffung/lektionen/make-or-buy/">Make-or-Buy-Entscheidungen</a> und beim <a href="https://informatik-pruefung.de/kurse/angebotsvergleich-beschaffung/lektionen/quantitativer-angebotsvergleich/">Angebotsvergleich</a>. Zwei Angebote mit unterschiedlichem Kaufpreis können einen sehr ähnlichen oder sogar umgekehrten TCO haben, wenn Betriebskosten berücksichtigt werden.</p>
+
+<ul>
+  <li>Energieeffizienz eines Servers kann über 5 Jahre mehr sparen als der Preisunterschied beim Kauf</li>
+  <li>Ein günstigeres Produkt mit schlechtem Herstellersupport kostet mehr an Administrationszeit</li>
+  <li>Open-Source-Software hat keine Lizenzkosten, aber möglicherweise höhere Administrations- und Schulungskosten</li>
+</ul>
+
+<h2>Zusammenfassung</h2>
+
+<p>TCO erfasst alle Kosten eines IT-Systems über die gesamte Nutzungsdauer – von der Beschaffung bis zur Entsorgung. Der Anschaffungspreis macht typischerweise nur 15–25 % des TCO aus; der Rest entsteht durch Betrieb, Personal, Wartung, Ausfallzeiten und Migration. TCO ist das zentrale Werkzeug für Make-or-Buy-Entscheidungen und Angebotsvergleiche in der IT. Wer nur den Kaufpreis vergleicht, trifft regelmäßig wirtschaftlich schlechte Entscheidungen.</p>
+
+</div>
+<script>
+const tco={
+  on:[
+    {pos:'Hardware-Kauf (3 Server)',v:24000},
+    {pos:'Betriebssystem-Lizenzen',v:4500},
+    {pos:'Datenbank-Lizenzen (5 Jahre)',v:15000},
+    {pos:'Strom & Kühlung (5 Jahre, ca. 3.000 €/J)',v:15000},
+    {pos:'Wartungsvertrag Hardware (15 %/J)',v:18000},
+    {pos:'Administration (0,5 FTE × 5 J × 80.000 €)',v:200000},
+    {pos:'Entsorgung & Datenlöschung',v:1500},
+  ],
+  cloud:[
+    {pos:'Instanzkosten (5 Jahre, ca. 8.000 €/J)',v:40000},
+    {pos:'Storage & Backup (5 Jahre, ca. 2.400 €/J)',v:12000},
+    {pos:'Datenübertragungskosten (5 Jahre)',v:6000},
+    {pos:'Administration (0,2 FTE × 5 J × 80.000 €)',v:80000},
+    {pos:'Migration (einmalig)',v:12000},
+    {pos:'Support-Plan (Business, 5 Jahre)',v:8000},
+  ]
+};
+function zeigTco(typ,btn){
+  document.querySelectorAll('.tco-tab').forEach(b=>b.classList.remove('ak'));btn.classList.add('ak');
+  const items=tco[typ];
+  const summe=items.reduce((s,i)=>s+i.v,0);
+  let html=items.map(i=>`<div class="tco-row"><span class="tco-pos">${i.pos}</span><span class="tco-val">${i.v.toLocaleString('de-DE')} €</span></div>`).join('');
+  html+=`<div class="tco-row tco-summe"><span class="tco-pos">TCO gesamt (5 Jahre)</span><span class="tco-val">${summe.toLocaleString('de-DE')} €</span></div>`;
+  document.getElementById('tco-display').innerHTML=html;
+}
+zeigTco('on',document.querySelector('.tco-tab'));
+</script>
+</body>
+</html>

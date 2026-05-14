@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SQL Island – Level 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#f9b000;--gold-hi:#ffd04d;--gold-dim:#7a5500;--glow:rgba(249,176,0,.2);
+  --bg:#111;--card:#181818;--deep:#0c0c0c;--console:#0a0a0a;
+  --b:#272727;--b2:#373737;--tx:#e4dfd0;--tx2:#7a7060;--tx3:#3a3530;
+  --ok:#48b06e;--okbg:rgba(72,176,110,.12);--okb:rgba(72,176,110,.3);
+  --er:#d95050;--erbg:rgba(217,80,80,.1);--erb:rgba(217,80,80,.28);
+  --acc:#5eb8b8;
+  --fn:'Nunito Sans',sans-serif;--mo:'JetBrains Mono',monospace;
+}
+html{font-size:16px}body{font-family:var(--fn);background:var(--bg);color:var(--tx)}
+#si{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+.vid-strip{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--deep);border-bottom:1px solid var(--b);transition:opacity .5s ease,max-height .5s ease,padding .5s ease;max-height:120px;overflow:hidden}
+.vid-strip.gone{opacity:0;max-height:0;padding:0 14px;pointer-events:none;border-bottom-color:transparent}
+.vid-thumb{position:relative;flex-shrink:0;width:156px;height:88px;border-radius:6px;overflow:hidden;border:1px solid var(--b2);cursor:pointer;background:#000}
+.vid-thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.vid-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.42);transition:background .2s;pointer-events:none}
+.vid-thumb:hover .vid-overlay{background:rgba(0,0,0,.2)}.vid-thumb.playing .vid-overlay{display:none}
+.vid-play{width:28px;height:28px;opacity:.92}
+.vid-info{flex:1;min-width:0}
+.vid-eyebrow{font-size:.6rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);margin-bottom:3px}
+.vid-label{font-size:.82rem;font-weight:800;color:var(--tx);margin-bottom:2px}
+.vid-sub{font-size:.71rem;color:var(--tx2);line-height:1.45}
+.vid-dismiss{background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);border-radius:50%;color:#fff;font-size:.75rem;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .15s;font-family:inherit;padding:0;line-height:1;margin-left:auto}
+.vid-dismiss:hover{background:rgba(249,176,0,.3);border-color:var(--gold);color:var(--gold)}
+.vid-dismiss:hover{color:var(--tx2);background:var(--b)}
+.box{background:var(--card);border:1px solid var(--b);border-radius:14px;overflow:hidden;position:relative}
+.box::before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");z-index:0}
+.box>*{position:relative;z-index:1}
+.topbar{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--deep);border-bottom:1px solid var(--b);flex-wrap:wrap}
+.tb-title{font-size:.75rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-score{font-family:var(--mo);font-size:.85rem;font-weight:600;color:var(--gold);background:rgba(249,176,0,.08);border:1px solid rgba(249,176,0,.18);padding:2px 10px;border-radius:4px;transition:transform .18s,color .18s;white-space:nowrap}
+.tb-score.bump{transform:scale(1.25);color:var(--gold-hi)}
+.combo{font-family:var(--mo);font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--b);color:var(--tx2);border:1px solid var(--b2);transition:all .3s;white-space:nowrap}
+.combo.c2{background:rgba(249,176,0,.15);color:var(--gold);border-color:rgba(249,176,0,.25)}
+.combo.c3{background:rgba(249,176,0,.28);color:var(--gold-hi);border-color:rgba(249,176,0,.4)}
+.combo.c4{background:var(--gold);color:#000;animation:cpulse 1.2s ease infinite}
+@keyframes cpulse{0%,100%{box-shadow:0 0 0 0 var(--glow)}50%{box-shadow:0 0 0 5px transparent}}
+.hearts{display:flex;gap:2px;font-size:.9rem}
+.heart{transition:all .3s}.heart.gone{filter:grayscale(1);opacity:.22;transform:scale(.8)}
+.tb-chapter{font-size:.72rem;color:var(--tx3);font-weight:700;white-space:nowrap}
+.track{display:flex;align-items:center;padding:10px 14px;background:var(--deep);border-bottom:1px solid var(--b);overflow-x:auto;gap:0;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.trk-node{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+.trk-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--b2);background:var(--deep);display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--tx3);transition:all .4s ease}
+.trk-dot.done{cursor:pointer;background:var(--ok);border-color:var(--ok);box-shadow:0 0 8px rgba(72,176,110,.35);font-size:.7rem}
+.trk-dot.active{background:var(--gold);border-color:var(--gold);color:#000;box-shadow:0 0 12px var(--glow);animation:dpulse 2s ease infinite}
+@keyframes dpulse{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 18px rgba(249,176,0,.5)}}
+.trk-lbl{font-size:.56rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);white-space:nowrap;transition:color .3s}
+.trk-lbl.done{color:var(--ok)}.trk-lbl.active{color:var(--gold)}
+.trk-line{width:28px;height:2px;background:var(--b);border-radius:99px;flex-shrink:0;margin-bottom:14px;transition:background .4s}
+.trk-line.done{background:var(--ok)}
+.scene{display:flex;align-items:flex-end;gap:0;padding:16px 8px 0;border-bottom:1px solid var(--b);min-height:240px;background:linear-gradient(180deg,#0e0e0e 0%,#161616 100%);position:relative}
+.skip-btn{position:absolute;top:10px;right:12px;background:rgba(255,255,255,.06);border:1px solid var(--b2);border-radius:6px;color:var(--tx3);font-size:.7rem;font-weight:700;padding:4px 10px;cursor:pointer;transition:all .18s;display:none}
+.skip-btn.show{display:block}.skip-btn:hover{background:rgba(255,255,255,.11);color:var(--tx2)}
+.char{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;width:110px}
+.char-img-wrap{position:relative;display:flex;align-items:flex-end;justify-content:center;width:110px;height:150px}
+.char-img-wrap::before{content:'';position:absolute;inset:-20px;background:radial-gradient(ellipse 55% 75% at 50% 52%,rgba(255,255,255,0.22) 0%,rgba(255,255,255,0.10) 42%,rgba(255,255,255,0.02) 68%,transparent 82%);pointer-events:none;transition:background .4s ease}
+.char-img-wrap.on::before{background:radial-gradient(ellipse 60% 80% at 50% 52%,rgba(94,184,184,0.45) 0%,rgba(94,184,184,0.18) 42%,rgba(94,184,184,0.04) 68%,transparent 82%)}
+.char img{position:relative;z-index:1;height:140px;width:auto;object-fit:contain;filter:brightness(1.45) contrast(1.1);transition:filter .3s ease,transform .3s ease}
+.char img.on{filter:brightness(1.65) contrast(1.15) drop-shadow(0 0 18px rgba(94,184,184,.5));transform:translateY(-6px) scale(1.06)}
+.char img.off{filter:brightness(1.1) contrast(0.95) opacity(0.5);transform:scale(.97)}
+.char-lbl{display:none}
+.char-lbl.on{color:var(--acc)}
+.speech{flex:1;position:relative;align-self:stretch}
+.bub{display:block;padding:12px 16px;font-size:.9rem;line-height:1.65;font-weight:500;border-radius:10px;opacity:0;transition:opacity .25s ease;pointer-events:none;flex:1 1 0;min-width:0;align-self:flex-end;box-sizing:border-box;margin-bottom:22px}
+@keyframes bpop{from{opacity:0;transform:scale(.93) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.bub.show{opacity:1;pointer-events:auto}
+.bub.theo{background:var(--gold);color:#1a1000;border-radius:10px 10px 10px 3px;box-shadow:0 0 16px rgba(249,176,0,0.2)}
+.bub.kai{background:#2a1a0a;color:#e8d0a8;border:1.5px solid #6b4820;border-radius:10px 10px 3px 10px;font-weight:500}
+.bub.taro{background:#2a1a0a;color:#e8d0a8;border:1.5px solid rgba(180,110,30,0.5);border-radius:10px 10px 3px 10px;box-shadow:0 0 16px rgba(180,110,30,0.18)}
+.bub b{font-weight:900}.bub em{font-style:italic;opacity:.8}
+.ch-flash{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;z-index:5;width:100%;padding:18px 24px;box-sizing:border-box;background:rgba(14,14,14,0.0);border-radius:0}
+.ch-flash.show{display:flex;flex-direction:column;align-items:center}
+.ch-flash-icon{font-size:2rem;flex-shrink:0;margin-bottom:6px}
+.ch-flash-eyebrow{font-size:.62rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#2a6060;margin-bottom:3px}
+.ch-flash-title{font-size:.88rem;font-weight:900;color:var(--acc)}
+.ch-flash-desc{font-size:.8rem;color:var(--tx2);margin-top:4px;line-height:1.6;text-align:center}
+.task-row{display:none;padding:12px 16px;border-bottom:1px solid var(--b);background:#0a1318;border-left:3px solid var(--acc)}
+.task-row.show{display:block}
+.task-row-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.t-badge{width:26px;height:26px;background:var(--acc);color:#000;font-size:.75rem;font-weight:900;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.t-lbl{font-size:.62rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#2a6060}
+.t-pts{margin-left:auto;font-family:var(--mo);font-size:.7rem;color:var(--acc);background:rgba(94,184,184,.1);border:1px solid rgba(94,184,184,.2);padding:1px 7px;border-radius:4px}
+.t-text{font-size:.9rem;font-weight:700;color:var(--tx);line-height:1.6}
+.t-hint{margin-top:8px;font-size:.76rem;display:inline-flex;align-items:center;gap:5px;cursor:pointer;background:rgba(249,176,0,.08);border:1px solid rgba(249,176,0,.25);border-radius:6px;padding:4px 10px;color:var(--gold-dim);transition:all .15s;user-select:none}
+.t-hint:hover{background:rgba(249,176,0,.15);color:var(--gold)}
+.t-hint-text{display:none;color:var(--tx2);font-size:.76rem}
+.t-hint.open .t-hint-text{display:inline}
+.t-hint.open .t-hint-label{display:none}
+.fb{display:flex;padding:8px 14px;font-size:.82rem;font-weight:700;align-items:center;gap:8px;border-bottom:1px solid transparent;opacity:0;min-height:38px;transition:opacity .2s ease}
+.fb.show{opacity:1}
+.fb.ok{background:var(--okbg);border-color:var(--okb);color:var(--ok)}
+.fb.er{background:var(--erbg);border-color:var(--erb);color:var(--er)}
+.fb-pts{margin-left:auto;font-family:var(--mo);font-size:.78rem;flex-shrink:0}
+.console{display:none;border-top:1px solid var(--b)}.console.show{display:block}
+.con-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--deep);border-bottom:1px solid var(--b)}
+.dot{width:10px;height:10px;border-radius:50%}
+.dr{background:#ff5f57}.dy{background:#febc2e}.dg{background:#28c840}
+.con-bar-t{font-family:var(--mo);font-size:.68rem;color:var(--tx3);margin-left:4px}
+.con-out{padding:10px 14px;min-height:110px;max-height:220px;overflow-y:auto;font-family:var(--mo);font-size:.78rem;line-height:1.7;color:#b0a898;background:var(--console)}
+.con-out table{border-collapse:collapse;width:100%}
+.con-out th{background:#131313;color:var(--acc);padding:4px 9px;font-size:.72rem;text-align:left;border-bottom:1px solid var(--b2)}
+.con-out td{padding:3px 9px;border-bottom:1px solid #111;color:#c8c0b0;font-size:.76rem}
+.con-out tr:nth-child(even) td{background:#0d0d0d}
+.con-out tr:last-child td{border-bottom:none}
+.con-out .dim{color:var(--tx3)}
+.con-in{display:flex;align-items:flex-start;gap:7px;padding:10px 12px;background:#0d0d0d;border-top:1px solid var(--b)}
+.prompt{font-family:var(--mo);color:var(--acc);font-size:.85rem;padding-top:7px;flex-shrink:0;user-select:none}
+#sqlInput{flex:1;background:#181818;color:#ddd8c8;border:1px solid var(--b);border-radius:5px;padding:8px 10px;font-family:var(--mo);font-size:.8rem;resize:vertical;min-height:72px;outline:none;transition:border-color .2s}
+#sqlInput:focus{border-color:rgba(94,184,184,.45)}
+.con-actions{display:flex;align-items:center;gap:7px;padding:0 12px 10px;background:#0d0d0d}
+#runBtn{background:var(--acc);color:#000;border:none;border-radius:5px;padding:7px 16px;font-family:var(--fn);font-size:.8rem;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .15s,transform .1s}
+#runBtn:active:not(:disabled){transform:scale(.97)}
+#runBtn:hover:not(:disabled){background:#7ed4d4}
+#runBtn:disabled{opacity:.35;cursor:not-allowed}
+.btn-help{background:transparent;color:var(--tx2);border:1px solid var(--b2);border-radius:5px;padding:7px 12px;font-family:var(--fn);font-size:.78rem;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-help:hover{background:var(--b);color:var(--tx)}
+.kbd{font-family:var(--mo);font-size:.64rem;color:var(--tx3);margin-left:auto}
+.schema{display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px 10px;background:var(--deep);border-top:1px solid var(--b)}
+.sch{font-family:var(--mo);font-size:.68rem;padding:3px 9px;border-radius:4px;background:var(--card);border:1px solid var(--b);color:var(--tx2)}
+.sch strong{color:var(--acc);font-weight:600}
+.final{display:none;padding:28px 20px;text-align:center;border-top:1px solid var(--b);background:linear-gradient(160deg,#0a1318,var(--card) 60%)}
+.final.show{display:block}
+.final-emoji{font-size:2.5rem;margin-bottom:10px}
+.final-score-n{font-family:var(--mo);font-size:3rem;font-weight:600;color:var(--acc);line-height:1;margin-bottom:6px}
+.final-score-s{font-size:.88rem;color:var(--tx2);margin-bottom:20px}
+.final-msg{font-size:.92rem;color:var(--tx2);margin-bottom:16px}
+.btn-skilltree{display:inline-block;background:transparent;color:var(--acc);border:1px solid rgba(94,184,184,.35);font-weight:900;font-size:.82rem;padding:9px 22px;border-radius:7px;text-decoration:none;letter-spacing:.04em;transition:all .2s;margin-top:8px}
+.btn-skilltree:hover{background:rgba(94,184,184,.08)}
+.toast-wrap{position:fixed;top:16px;right:16px;z-index:9999;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.t-item{background:var(--card);border:1px solid var(--b);border-radius:6px;padding:7px 13px;font-family:var(--mo);font-size:.78rem;font-weight:600;color:var(--tx);white-space:nowrap;animation:tanim 2.6s ease forwards}
+.t-item.g{border-color:var(--okb);color:var(--ok)}.t-item.b{border-color:var(--erb);color:var(--er)}.t-item.c{border-color:rgba(94,184,184,.35);color:var(--acc)}
+@keyframes tanim{0%{opacity:0;transform:translateX(14px) scale(.92)}10%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+#helpOl{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+#helpOl.open{opacity:1;pointer-events:all}
+.h-box{background:#1c1c1c;border:1px solid var(--b2);border-radius:12px;max-width:720px;width:95%;max-height:85vh;overflow-y:auto;padding:22px 24px;position:relative}
+.h-box h3{color:var(--acc);font-size:1rem;font-weight:900;margin-bottom:3px}
+.h-box>p{color:var(--tx2);font-size:.82rem;margin-bottom:12px}
+.h-cat{font-size:.62rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#2a6060;margin:12px 0 5px}
+.h-snip{font-family:var(--mo);font-size:.76rem;background:#0d0d0d;border:1px solid var(--b);border-radius:4px;padding:6px 11px;color:#b8b0a0;margin-bottom:5px;white-space:pre;overflow-x:auto}
+.h-close{position:absolute;top:14px;right:14px;background:var(--acc);color:#000;border:none;width:28px;height:28px;border-radius:50%;font-weight:900;font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lvl3-badge{display:inline-block;background:rgba(94,184,184,.12);border:1px solid rgba(94,184,184,.3);color:var(--acc);font-size:.62rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:4px;margin-left:8px}
+.br-btn{position:absolute;bottom:0;right:12px;background:var(--deep);border:1px solid var(--b);border-bottom:none;border-radius:6px 6px 0 0;color:var(--tx3);font-size:.62rem;font-weight:800;padding:3px 9px;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:color .2s,background .2s;font-family:inherit;z-index:2}
+.br-btn:hover{color:var(--tx2);background:var(--card)}
+
+.fs-btn{background:transparent;border:1px solid var(--b2);border-radius:5px;color:var(--tx2);font-size:.78rem;padding:4px 8px;cursor:pointer;transition:all .15s;line-height:1;flex-shrink:0}
+.fs-btn:hover{background:var(--b);color:var(--tx)}
+#si:-webkit-full-screen{max-width:100%;padding:0}
+#si:-moz-full-screen{max-width:100%;padding:0}
+#si:fullscreen{max-width:100%;padding:0}
+#si:-webkit-full-screen .box{border-radius:0;border:none;height:100vh;overflow-y:auto}
+#si:-moz-full-screen .box{border-radius:0;border:none;height:100vh;overflow-y:auto}
+#si:fullscreen .box{border-radius:0;border:none;height:100vh;overflow-y:auto}
+
+#cTaro .char-img-wrap.on::before,#cMira .char-img-wrap.on::before,#cKai .char-img-wrap.on::before{background:radial-gradient(ellipse 60% 80% at 50% 52%,rgba(180,110,30,0.55) 0%,rgba(180,110,30,0.22) 42%,rgba(180,110,30,0.04) 70%,transparent 100%)}
+#cTaro img.on,#cMira img.on,#cKai img.on{filter:brightness(1.5) contrast(1.1) sepia(0.25) drop-shadow(0 0 18px rgba(180,110,30,.7));transform:translateY(-6px) scale(1.06)}
+
+
+
+.char-img-area{display:flex;flex-direction:column;align-items:center;gap:6px;padding-bottom:8px;}
+
+
+
+.merke-panel{display:none;position:absolute;top:0;right:0;bottom:0;left:0;z-index:50;background:#0d0d0d;overflow-y:auto;padding:18px 18px 24px;flex-direction:column;gap:0;border-radius:inherit}
+.merke-panel.open{display:flex}
+.merke-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;border-bottom:1px solid var(--b);padding-bottom:12px}
+.merke-head-title{font-size:.85rem;font-weight:900;color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
+.merke-close{background:transparent;border:1px solid var(--b2);border-radius:5px;color:var(--tx2);font-size:.8rem;padding:3px 10px;cursor:pointer;font-family:var(--fn)}
+.merke-empty{color:var(--tx3);font-size:.82rem;text-align:center;margin-top:40px}
+.merke-item{border-left:3px solid rgba(249,176,0,.5);padding:10px 14px;margin-bottom:10px;background:rgba(249,176,0,.05);border-radius:0 8px 8px 0}
+.merke-item-lbl{font-size:.6rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:4px}
+.merke-item-text{font-size:.82rem;color:var(--tx2);line-height:1.55}
+.merke-item-sql{font-family:var(--mo);font-size:.76rem;background:#0d0d0d;border:1px solid var(--b);border-radius:4px;padding:5px 10px;color:#b8b0a0;margin-top:6px;white-space:pre-wrap;word-break:break-all}
+.merke-list{display:flex;flex-direction:column;gap:0}
+
+@keyframes merke-pulse{0%{box-shadow:0 0 0 0 rgba(249,176,0,0.7)}70%{box-shadow:0 0 0 8px rgba(249,176,0,0)}100%{box-shadow:0 0 0 0 rgba(249,176,0,0)}}
+.merke-btn{width:32px;height:32px;border-radius:8px;background:rgba(18,18,26,.92);border:1px solid #1e1e2e;color:var(--gold);font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;flex-shrink:0;font-family:inherit;padding:0}
+.merke-btn:hover{background:#1e1e2e;border-color:#333}
+.merke-btn.pulse{animation:merke-pulse .6s ease}
+.merke-btn.has-notes{border-color:rgba(249,176,0,0.5)}
+
+.locked-screen{position:absolute;inset:0;background:#0a0a0a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:100;border-radius:inherit}
+.locked-screen.hidden{display:none}
+.locked-icon{font-size:3rem;opacity:.6}
+.locked-title{font-size:1rem;font-weight:900;color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
+.locked-sub{font-size:.82rem;color:var(--tx2);text-align:center;max-width:280px;line-height:1.6}
+
+.final-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.final-btn-next{background:var(--gold);color:#000;border:none;border-radius:8px;padding:10px 22px;font-size:.85rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:opacity .15s}
+.final-btn-next:hover{opacity:.85}
+.final-btn-replay{background:transparent;color:var(--tx2);border:1px solid var(--b2);border-radius:8px;padding:10px 22px;font-size:.85rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+.final-btn-replay:hover{color:var(--gold);border-color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="si"><div class="box">
+  <div class="locked-screen" id="lockedScreen">
+    <div class="locked-icon">🔒</div>
+    <div class="locked-title">Level 3 gesperrt</div>
+    <div class="locked-sub">Schließe zuerst <b>SQL Island Level 2</b> ab um dieses Level freizuschalten.</div>
+  </div>
+  <div class="topbar">
+    <div class="tb-title">SQL Island 🏝️ <span class="lvl3-badge">Level 3</span></div>
+    <div class="tb-score" id="tbScore">0 P</div>
+    <div class="combo" id="comboBadge">×1</div>
+    <div class="hearts" id="hearts"><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span></div>
+    <div class="tb-chapter" id="tbChapter">–</div>
+    <button class="merke-btn" id="merkeBtn" title="Meine Notizen">&#128204;</button>
+    <button class="fs-btn" id="fsBtn" title="Vollbild">⛶</button>
+  </div>
+  <div class="merke-panel" id="merkePanel">
+    <div class="merke-head">
+      <div class="merke-head-title">&#128204; SQL-Nachschlagewerk &amp; Notizen</div>
+      <button class="merke-close" id="merkeClose">&#10005; Schlie&#223;en</button>
+    </div>
+    <div id="merkeEmpty" class="merke-empty" style="display:none"></div>
+    <div class="merke-list" id="merkeList"></div>
+  </div>
+  <div class="vid-strip" id="vidStrip">
+    <div class="vid-thumb" id="vidThumb">
+      <video id="introVid" src="https://informatik-pruefung.de/wp-content/uploads/2025/10/WhatsApp-Video-2025-10-26-at-17.31.39.mp4" preload="none" playsinline muted loop></video>
+      <div class="vid-overlay"><svg class="vid-play" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="17" fill="rgba(0,0,0,.5)" stroke="rgba(255,255,255,.35)" stroke-width="1"/><polygon points="14,11 27,18 14,25" fill="white"/></svg></div>
+    </div>
+    <div class="vid-info">
+      <div class="vid-eyebrow">▶ Intro</div>
+      <div class="vid-label">SQL Island – Level 3</div>
+      <div class="vid-sub">Ein interaktives SQL-Abenteuer</div>
+    </div>
+    <button class="vid-dismiss" id="vidDismiss" title="Schließen">&#10005;</button>
+  </div>
+  <div class="track" id="track"></div>
+  <div class="scene" id="scene">
+    <div class="char" id="cTheo"><div class="char-img-wrap"><img id="imgTheo" src="https://informatik-pruefung.de/wp-content/uploads/2025/10/default-profile-1-Photoroom.png" alt="Theo"/></div></div>
+    <div class="bub theo" id="bTheo"></div>
+    <div class="speech" id="speech">
+      <div class="ch-flash" id="chFlash">
+        <div class="ch-flash-icon" id="cfIcon"></div>
+        <div class="ch-flash-text"><div class="ch-flash-eyebrow" id="cfEye"></div><div class="ch-flash-title" id="cfTitle"></div><div class="ch-flash-desc" id="cfDesc"></div></div>
+      </div>
+    </div>
+    <div class="bub taro" id="bTaro"></div>
+    <div class="char" id="cKai"><div class="char-img-wrap"><img id="imgKai" src="https://informatik-pruefung.de/wp-content/uploads/2026/05/sql-island-kaii.png" alt="Kai"/></div></div>
+    <button class="skip-btn" id="rewindBtn" title="Dialog wiederholen" style="right:56px">&#9194;</button><button class="skip-btn" id="skipBtn" title="Dialog überspringen">&#9197;</button>
+  </div>
+
+  <div class="task-row" id="taskRow">
+    <div class="task-row-top"><div class="t-badge" id="tBadge">1</div><div class="t-lbl" id="tLbl">–</div><div class="t-pts" id="tPts">+10 P</div></div>
+    <div class="t-text" id="tText">–</div>
+    <div class="t-hint" id="tHint"><span>💡</span><span class="t-hint-label">Tipp anzeigen</span><span class="t-hint-text" id="tHintTxt"></span></div>
+  </div>
+  <div class="fb ok" id="fbOk"><span id="fbOkMsg"></span><span class="fb-pts" id="fbOkPts"></span></div>
+  <div class="fb er" id="fbEr"><span id="fbErMsg"></span><span class="fb-pts" id="fbErPts"></span></div>
+  <div id="lifeRefill" style="display:none;padding:8px 14px;font-size:.82rem;font-weight:700;align-items:center;gap:8px;background:var(--erbg);border-bottom:1px solid var(--erb);color:var(--er)"></div>
+  <div class="console" id="con">
+    <div class="con-bar"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span class="con-bar-t">itfirma.db — Terminal</span></div>
+    <div class="con-out" id="cOut"><span class="dim">-- Willkommen im IT-Firmensystem. Schreib deine Abfrage.</span></div>
+    <div class="con-in"><span class="prompt">›</span><textarea id="sqlInput" rows="3" placeholder="SELECT ...  (Strg+Enter)"></textarea></div>
+    <div class="con-actions"><button id="runBtn" disabled>▶ Ausführen</button><button class="br-btn" id="brBtn">🐛 Bug</button><span class="kbd">Strg+Enter</span></div>
+    <div class="schema">
+      <div class="sch"><strong>MITARBEITER</strong> (mid, name, abteilung, gehalt, vorgesetzter_mid, einstellungsdatum)</div>
+      <div class="sch"><strong>ABTEILUNG</strong> (aid, name, leiter_mid, budget)</div>
+      <div class="sch"><strong>PROJEKT</strong> (pid, name, status, budget, abteilung)</div>
+      <div class="sch"><strong>ZUWEISUNG</strong> (mid, pid, rolle, stunden)</div>
+      <div class="sch"><strong>TICKET</strong> (tid, titel, bearbeiter_mid, prioritaet, status, erstellt)</div>
+    </div>
+  </div>
+  <div class="final" id="final">
+    <div class="final-emoji">🏆</div>
+    <div class="final-score-n" id="finalN">0</div>
+    <div class="final-score-s" id="finalS">–</div>
+    <div class="final-msg">Theo fährt heim. SQL hält keine Geheimnisse mehr.</div>
+    <div class="final-btns">
+      <a href="https://informatik-pruefung.de/spiele/" class="final-btn-next">Alle Spiele →</a>
+      <a href="https://informatik-pruefung.de/sql-island-3/" class="final-btn-replay">&#9654; Nochmal spielen</a>
+    </div>
+  </div></div></div>
+<div class="toast-wrap" id="toastWrap"></div>
+<div id="helpOl"><div class="h-box">
+  <button class="h-close" id="hClose">×</button>
+  <h3>SQL-Hilfe – Level 3</h3>
+  <p>Alle neuen Konzepte in Level 3.</p>
+  <div class="h-cat">Window Functions – RANK, ROW_NUMBER, SUM OVER</div>
+  <div class="h-snip">SELECT NAME, GEHALT,
+  RANK() OVER (ORDER BY GEHALT DESC) AS RANG,
+  ROW_NUMBER() OVER (ORDER BY GEHALT DESC) AS ZEILE,
+  SUM(GEHALT) OVER () AS GESAMTGEHALT
+FROM MITARBEITER;
+
+-- Mit PARTITION BY (pro Abteilung):
+SELECT NAME, ABTEILUNG, GEHALT,
+  RANK() OVER (PARTITION BY ABTEILUNG ORDER BY GEHALT DESC) AS RANG_IN_ABT
+FROM MITARBEITER;</div>
+  <div class="h-cat">CTE – WITH ... AS</div>
+  <div class="h-snip">WITH TOPVERDIENER AS (
+  SELECT * FROM MITARBEITER WHERE GEHALT > 4000
+),
+IHRE_PROJEKTE AS (
+  SELECT z.* FROM ZUWEISUNG z
+  JOIN TOPVERDIENER t ON t.MID = z.MID
+)
+SELECT * FROM IHRE_PROJEKTE;</div>
+  <div class="h-cat">EXISTS / NOT EXISTS</div>
+  <div class="h-snip">-- Mitarbeiter die auf einem Projekt arbeiten:
+SELECT m.NAME FROM MITARBEITER m
+WHERE EXISTS (
+  SELECT 1 FROM ZUWEISUNG z WHERE z.MID = m.MID
+);
+
+-- Mitarbeiter ohne Projekt:
+SELECT m.NAME FROM MITARBEITER m
+WHERE NOT EXISTS (
+  SELECT 1 FROM ZUWEISUNG z WHERE z.MID = m.MID
+);</div>
+  <div class="h-cat">Self-JOIN – Tabelle mit sich selbst</div>
+  <div class="h-snip">-- Mitarbeiter mit ihrem Vorgesetzten:
+SELECT m.NAME AS MITARBEITER,
+       v.NAME AS VORGESETZTER
+FROM MITARBEITER m
+LEFT JOIN MITARBEITER v ON v.MID = m.VORGESETZTER_MID;</div>
+  <div class="h-cat">CREATE TABLE + INSERT</div>
+  <div class="h-snip">CREATE TABLE log (
+  lid INTEGER PRIMARY KEY,
+  aktion TEXT,
+  zeitpunkt TEXT
+);
+INSERT INTO log VALUES (1, 'Login', '2024-01-01');
+INSERT INTO log VALUES (2, 'Query', '2024-01-02');</div>
+  <div class="h-cat">IN mit Subquery</div>
+  <div class="h-snip">SELECT NAME FROM MITARBEITER
+WHERE MID IN (
+  SELECT MID FROM ZUWEISUNG WHERE STUNDEN > 20
+);</div>
+</div></div>
+<script src="https://sql.js.org/dist/sql-wasm.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+const PENALTY=3,MAX_LIVES=3;
+let db,dbReady=false,score=0,combo=1,comboStreak=0,lives=MAX_LIVES;
+let stepIdx=0,chapterStart=0,taskIdx=null,taskAttempts=0,tasksDone=0,refillCount=0;
+const _q=id=>document.getElementById(id);
+const imgTheo=_q("imgTheo"),imgKai=_q("imgKai");
+const bTheo=_q("bTheo"),bKai=_q("bTaro"),chFlash=_q("chFlash");
+const cOut=_q("cOut"),sqlInput=_q("sqlInput"),runBtn=_q("runBtn");
+const taskRow=_q("taskRow"),fbOk=_q("fbOk"),fbEr=_q("fbEr"),con=_q("con"),finalEl=_q("final");
+const FACE={
+  normal:"https://informatik-pruefung.de/wp-content/uploads/2025/10/default-profile-1-Photoroom.png",
+  fragend:"https://informatik-pruefung.de/wp-content/uploads/2025/10/ChatGPT-Image-9.-Okt.-2025-21_41_28-Photoroom.png",
+  panisch:"https://informatik-pruefung.de/wp-content/uploads/2025/10/ChatGPT-Image-9.-Okt.-2025-21_37_52-Photoroom.png",
+};
+const QUIPS=["Guter Versuch. Leider falsch.","Das Ticket bleibt offen. Nochmal.","Ich habe Azubis gesehen die das beim ersten Versuch hatten. Aber du schaffst das.","Denkfehler. Schau dir den Hint an.","Fast – aber fast reicht nicht in der Datenbank.","Noch mal. Du bist nah dran.","Falsche Syntax. Schau dir das Beispiel an.","Das gibt einen Fehler in Produktion. Probier es nochmal.","Methodisch vorgehen: erst kleiner SELECT, dann erweitern.","Nicht ganz. Was fehlt in deiner Abfrage?"];
+let quipI=0;const quip=()=>QUIPS[quipI++%QUIPS.length];
+
+const CHAPTERS=[
+  {id:0,icon:"🏢",label:"IT-Firma"},
+  {id:1,icon:"🏆",label:"Ranking"},
+  {id:2,icon:"📜",label:"CTEs"},
+  {id:3,icon:"🔍",label:"EXISTS"},
+  {id:4,icon:"🔗",label:"Self-JOIN"},
+  {id:5,icon:"🏗️",label:"DDL"},
+  {id:6,icon:"🎓",label:"Meister"},
+];
+
+const SCRIPT=[
+{type:"chapter",ch:0,title:"Der Wiederaufbau",desc:"Wochen nach dem Sturm. Kai braucht Theo für den IT-Wiederaufbau."},
+{type:"dialog",who:"theo",text:"Kai, die Insel sieht besser aus. Aber die IT-Systeme?",face:"normal"},
+{type:"dialog",who:"kai",text:"Noch ein Durcheinander. Ich zeige dir neue SQL-Konzepte – eins nach dem anderen."},
+{type:"dialog",who:"theo",text:"Und danach?",face:"fragend"},
+{type:"dialog",who:"kai",text:"Danach kommt dein Boot. Das verspreche ich."},
+
+{type:"chapter",ch:1,title:"Zeilen nummerieren",desc:"ROW_NUMBER und RANK fügen Nummern hinzu – ohne GROUP BY."},
+{type:"dialog",who:"kai",text:"Window Functions – sie berechnen wie GROUP BY, aber zerstören keine Zeilen. Fangen wir mit ROW_NUMBER an."},
+{type:"task",ch:1,num:1,pts:12,lbl:"ROW_NUMBER",
+  text:"Zeige NAME, GEHALT und eine <b>Zeilennummer</b> – teuerste zuerst.",
+  hint:"SELECT ???, ???, ???() OVER (ORDER BY ??? ???) AS ??? FROM ???",
+  wrongHints:["SELECT ???, ???, ???() OVER (ORDER BY ??? ???) AS ??? FROM ???","SELECT NAME, GEHALT, ROW_NUMBER() OVER (ORDER BY ??? DESC) AS ZEILE FROM ???","SELECT NAME, GEHALT, ROW_NUMBER() OVER (ORDER BY GEHALT DESC) AS ZEILE FROM MITARBEITER"],
+  check:/ROW_NUMBER\s*\(\s*\)\s+OVER\s*\(/i,
+  win:"Jede Zeile hat eine Nummer. ROW_NUMBER zählt immer durch!",
+  winDialog:{who:"kai",text:"ROW_NUMBER() OVER (ORDER BY ...) – die Sortierung im OVER bestimmt die Reihenfolge der Nummerierung."}},
+{type:"task",ch:1,num:2,pts:12,lbl:"RANK",
+  text:"Zeige NAME, GEHALT und <b>Rang</b> – teuerste zuerst.\n<small>Bei gleichem Gehalt: gleicher Rang</small>",
+  hint:"SELECT ???, ???, ???() OVER (ORDER BY ??? ???) AS ??? FROM ???",
+  wrongHints:["SELECT ???, ???, ???() OVER (ORDER BY ??? ???) AS ??? FROM ???","SELECT NAME, GEHALT, RANK() OVER (ORDER BY ??? DESC) AS RANG FROM ???","SELECT NAME, GEHALT, RANK() OVER (ORDER BY GEHALT DESC) AS RANG FROM MITARBEITER"],
+  check:/RANK\s*\(\s*\)\s+OVER\s*\(/i,
+  win:"Clara führt mit Rang 1. RANK überspringt bei Gleichstand!",
+  winDialog:{who:"kai",text:"RANK() = bei Gleichstand gleiche Nummer, dann Lücke. ROW_NUMBER() = immer eindeutig."}},
+{type:"task",ch:1,num:3,pts:12,lbl:"SUM OVER",
+  text:"Zeige NAME, GEHALT und das <b>Gesamtgehalt aller</b> in jeder Zeile.",
+  hint:"SELECT ???, ???, ???(???) OVER (???) AS ??? FROM ???",
+  wrongHints:["SELECT ???, ???, ???(???) OVER (???) AS ??? FROM ???","SELECT NAME, GEHALT, SUM(GEHALT) OVER (???) AS GESAMT FROM ???","SELECT NAME, GEHALT, SUM(GEHALT) OVER () AS GESAMT FROM MITARBEITER"],
+  check:/SUM\s*\(\s*GEHALT\s*\)\s+OVER\s*\(\s*\)/i,
+  win:"Jede Zeile sieht die Gesamtsumme. Das geht nur mit Window Functions!",
+  winDialog:{who:"kai",text:"OVER() ohne alles = alle Zeilen. OVER(ORDER BY ...) = laufende Summe. OVER(PARTITION BY ...) = pro Gruppe."}},
+{type:"task",ch:1,num:4,pts:12,lbl:"PARTITION BY",
+  text:"Zeige NAME, ABTEILUNG, GEHALT und den Rang <b>innerhalb der Abteilung</b>.",
+  hint:"SELECT ???, ???, ???, ???() OVER (??? BY ??? ORDER BY ??? ???) AS ??? FROM ???",
+  wrongHints:["SELECT ???, ???, ???, ???() OVER (??? BY ??? ORDER BY ??? ???) AS ??? FROM ???","SELECT NAME, ABTEILUNG, GEHALT, RANK() OVER (PARTITION BY ??? ORDER BY GEHALT DESC) AS RANG FROM ???","SELECT NAME, ABTEILUNG, GEHALT, RANK() OVER (PARTITION BY ABTEILUNG ORDER BY GEHALT DESC) AS RANG FROM MITARBEITER"],
+  check:/RANK\s*\(\s*\)\s+OVER\s*\(\s*PARTITION\s+BY/i,
+  win:"Jede Abteilung hat ihre eigene Rangliste. PARTITION BY!",
+  winDialog:{who:"kai",text:"PARTITION BY = Gruppen für Window Functions. In jeder Gruppe startet die Berechnung neu."}},
+
+{type:"chapter",ch:2,title:"Abfragen strukturieren",desc:"CTEs geben Zwischenergebnissen Namen – mit WITH ... AS."},
+{type:"dialog",who:"kai",text:"CTEs – Zwischenergebnisse bekommen Namen. Das macht komplexe Abfragen lesbar."},
+{type:"task",ch:2,num:5,pts:12,lbl:"CTE einfach",
+  text:"CTE <b>GUTE_ZAHLER</b> (Gehalt über 4000). Zeige deren Namen.",
+  hint:"WITH ??? AS (SELECT * FROM ??? WHERE ??? > ???) SELECT ??? FROM ???",
+  wrongHints:["WITH ??? AS (SELECT * FROM ??? WHERE ??? > ???) SELECT ??? FROM ???","WITH GUTE_ZAHLER AS (SELECT * FROM MITARBEITER WHERE GEHALT > ???) SELECT ??? FROM GUTE_ZAHLER","WITH GUTE_ZAHLER AS (SELECT * FROM MITARBEITER WHERE GEHALT > 4000) SELECT NAME FROM GUTE_ZAHLER"],
+  check:/WITH\s+\w+\s+AS\s*\(/i,
+  win:"Topverdiener gefunden. CTE gemacht!",
+  winDialog:{who:"kai",text:"WITH Name AS (Abfrage) – die CTE existiert nur für diese eine Abfrage."}},
+{type:"task",ch:2,num:6,pts:12,lbl:"CTE mit Filter",
+  text:"CTE <b>ENTWICKLER</b> (Abteilung = 'Entwicklung'). Zeige Namen und Gehalt sortiert absteigend.",
+  hint:"WITH ??? AS (SELECT * FROM ??? WHERE ??? = '???') SELECT ???, ??? FROM ??? ORDER BY ???",
+  wrongHints:["WITH ??? AS (SELECT * FROM ??? WHERE ??? = '???') SELECT ???, ??? FROM ??? ORDER BY ???","WITH ENTWICKLER AS (SELECT * FROM MITARBEITER WHERE ABTEILUNG = '???') SELECT NAME, GEHALT FROM ENTWICKLER ORDER BY ???","WITH ENTWICKLER AS (SELECT * FROM MITARBEITER WHERE ABTEILUNG = 'Entwicklung') SELECT NAME, GEHALT FROM ENTWICKLER ORDER BY GEHALT DESC"],
+  check:/WITH\s+\w+\s+AS\s*\([\s\S]+ABTEILUNG[\s\S]+SELECT[\s\S]+FROM\s+\w+/i,
+  win:"Entwickler nach Gehalt. CTE + ORDER BY!",
+  winDialog:{who:"kai",text:"CTEs können wie normale Tabellen verwendet werden – mit WHERE, ORDER BY, JOIN."}},
+{type:"task",ch:2,num:7,pts:12,lbl:"CTE mit JOIN",
+  text:"CTE <b>AKTIVE</b> (Projekte mit Status = 'aktiv'). Zeige Mitarbeiternamen und Projektnamen.",
+  hint:"WITH ??? AS (SELECT * FROM ??? WHERE ??? = '???') SELECT ???.???, ???.??? FROM ??? JOIN ??? ON ??? JOIN ??? ON ???",
+  wrongHints:["WITH AKTIVE AS (SELECT * FROM PROJEKT WHERE STATUS = 'aktiv')","Zwei JOINs: erst ZUWEISUNG (über MID), dann AKTIVE (über PID).","WITH AKTIVE AS (...) SELECT m.NAME, p.NAME FROM MITARBEITER m JOIN ZUWEISUNG z ON z.MID = m.MID JOIN AKTIVE p ON p.PID = z.PID"],
+  check:/WITH\s+\w+\s+AS\s*\([\s\S]+JOIN\s+\w+/i,
+  win:"Mitarbeiter auf aktiven Projekten. CTE + JOIN!",
+  winDialog:{who:"kai",text:"CTEs können in JOINs verwendet werden wie normale Tabellen."}},
+
+{type:"chapter",ch:3,title:"Existenz prüfen",desc:"EXISTS prüft ob eine Unterabfrage Ergebnisse hat – schnell und lesbar."},
+{type:"dialog",who:"kai",text:"EXISTS prüft ob Daten vorhanden sind. Schneller als IN bei großen Tabellen."},
+{type:"task",ch:3,num:8,pts:12,lbl:"EXISTS",
+  text:"Zeige Mitarbeiter die <b>mindestens eine Zuweisung</b> haben.",
+  hint:"SELECT ???.??? FROM ??? ??? WHERE ??? (SELECT 1 FROM ??? WHERE ???)",
+  wrongHints:["SELECT ???.??? FROM ??? ??? WHERE ??? (SELECT 1 FROM ??? WHERE ???)","SELECT m.NAME FROM MITARBEITER m WHERE EXISTS (SELECT 1 FROM ZUWEISUNG z WHERE z.MID = ???)","SELECT m.NAME FROM MITARBEITER m WHERE EXISTS (SELECT 1 FROM ZUWEISUNG z WHERE z.MID = m.MID)"],
+  check:/WHERE\s+EXISTS\s*\(/i,
+  win:"Mitarbeiter mit Zuweisungen. EXISTS!",
+  winDialog:{who:"kai",text:"EXISTS (SELECT 1 ...) – stoppt sobald die erste Zeile gefunden wird. Oft schneller als IN."}},
+{type:"task",ch:3,num:9,pts:12,lbl:"NOT EXISTS",
+  text:"Zeige Mitarbeiter die <b>kein offenes Ticket</b> bearbeiten.",
+  hint:"SELECT ???.??? FROM ??? ??? WHERE ??? EXISTS (SELECT 1 FROM ??? WHERE ???)",
+  wrongHints:["SELECT ???.??? FROM ??? ??? WHERE ??? EXISTS (SELECT 1 FROM ??? WHERE ???)","SELECT m.NAME FROM MITARBEITER m WHERE NOT EXISTS (SELECT 1 FROM TICKET t WHERE t.BEARBEITER_MID = m.MID AND t.STATUS = '???')","SELECT m.NAME FROM MITARBEITER m WHERE NOT EXISTS (SELECT 1 FROM TICKET t WHERE t.BEARBEITER_MID = m.MID AND t.STATUS = 'offen')"],
+  check:/WHERE\s+NOT\s+EXISTS\s*\(/i,
+  win:"Freie Mitarbeiter. NOT EXISTS!",
+  winDialog:{who:"kai",text:"NOT EXISTS = kehrt die Prüfung um. Wenn die Unterabfrage leer ist, ist NOT EXISTS wahr."}},
+{type:"task",ch:3,num:10,pts:12,lbl:"IN Subquery",
+  text:"Zeige Mitarbeiter die <b>mehr als 20 Stunden</b> auf einem Projekt arbeiten.\n<small>WHERE MID IN (SELECT MID FROM ZUWEISUNG ...)</small>",
+  hint:"SELECT ??? FROM ??? WHERE ??? ??? (SELECT ??? FROM ??? WHERE ??? > ???)",
+  wrongHints:["SELECT ??? FROM ??? WHERE ??? ??? (SELECT ??? FROM ??? WHERE ??? > ???)","SELECT NAME FROM MITARBEITER WHERE MID IN (SELECT MID FROM ZUWEISUNG WHERE STUNDEN > ???)","SELECT NAME FROM MITARBEITER WHERE MID IN (SELECT MID FROM ZUWEISUNG WHERE STUNDEN > 20)"],
+  check:/WHERE\s+MID\s+IN\s*\(\s*SELECT/i,
+  win:"Vielarbeiter gefunden. IN mit Unterabfrage!",
+  winDialog:{who:"kai",text:"IN vs EXISTS: bei kleinen Mengen ist IN oft lesbarer. EXISTS stoppt früh bei großen Datenmengen."}},
+
+{type:"chapter",ch:4,title:"Hierarchien",desc:"Self-JOIN verbindet eine Tabelle mit sich selbst."},
+{type:"dialog",who:"kai",text:"Wer ist wessen Vorgesetzter? Beide stehen in MITARBEITER. Self-JOIN löst das."},
+{type:"task",ch:4,num:11,pts:12,lbl:"Self-JOIN",
+  text:"Zeige Mitarbeitername und den Namen seines <b>Vorgesetzten</b>. Auch ohne Vorgesetzten.",
+  hint:"SELECT ???.???, ???.??? AS ??? FROM ??? ??? LEFT JOIN ??? ??? ON ???",
+  wrongHints:["SELECT ???.???, ???.??? AS ??? FROM ??? ??? LEFT JOIN ??? ??? ON ???","SELECT m.NAME, v.NAME AS VORGESETZTER FROM MITARBEITER m LEFT JOIN MITARBEITER v ON v.MID = ???","SELECT m.NAME, v.NAME AS VORGESETZTER FROM MITARBEITER m LEFT JOIN MITARBEITER v ON v.MID = m.VORGESETZTER_MID"],
+  check:/FROM\s+MITARBEITER\s+\w+\s+LEFT\s+JOIN\s+MITARBEITER\s+\w+\s+ON/i,
+  win:"Hierarchie sichtbar. Self-JOIN!",
+  winDialog:{who:"kai",text:"Self-JOIN = eine Tabelle zweimal mit verschiedenen Aliases. Klassisch für Hierarchien."}},
+
+{type:"chapter",ch:5,title:"Neue Strukturen",desc:"CREATE TABLE und INSERT legen neue Tabellen an und füllen sie."},
+{type:"dialog",who:"kai",text:"DDL – Data Definition Language. Du legst selbst Tabellen an."},
+{type:"task",ch:5,num:12,pts:12,lbl:"CREATE TABLE",
+  text:"Lege eine Tabelle <b>STURMLOG</b> an: logid (INTEGER), ereignis (TEXT), datum (TEXT).",
+  hint:"CREATE TABLE ??? (??? ???, ??? ???, ??? ???)",
+  wrongHints:["CREATE TABLE ??? (??? ???, ??? ???, ??? ???)","CREATE TABLE STURMLOG (logid INTEGER, ereignis ???, datum ???)","CREATE TABLE STURMLOG (logid INTEGER, ereignis TEXT, datum TEXT)"],
+  check:/CREATE\s+TABLE\s+STURMLOG\s*\(/i,
+  win:"STURMLOG angelegt!",
+  winDialog:{who:"kai",text:"CREATE TABLE ist DDL. PRIMARY KEY verhindert doppelte Einträge."}},
+{type:"task",ch:5,num:13,pts:10,lbl:"INSERT",
+  text:"Füge einen Eintrag in STURMLOG ein: (1, 'Sturm beginnt', '2024-01-01').",
+  hint:"INSERT INTO ??? VALUES (???, '???', '???')",
+  wrongHints:["INSERT INTO ??? VALUES (???, '???', '???')","INSERT INTO STURMLOG VALUES (1, '???', '???')","INSERT INTO STURMLOG VALUES (1, 'Sturm beginnt', '2024-01-01')"],
+  check:/INSERT\s+INTO\s+STURMLOG\s+VALUES/i,
+  win:"Erster Eintrag im Sturmlog!",
+  winDialog:{who:"kai",text:"INSERT INTO Tabelle VALUES (Wert1, Wert2). Alternativ mit Spaltenliste für mehr Kontrolle."}},
+
+{type:"chapter",ch:6,title:"Finale – und Abreise",desc:"Alles zusammen. Dann kommt das Boot."},
+{type:"dialog",who:"kai",text:"Letzte Aufgaben. Dann ist die Insel wirklich gerettet. Und dein Boot liegt bereit."},
+{type:"task",ch:6,num:14,pts:12,lbl:"CTE + RANK",
+  text:"CTE mit RANK() pro Abteilung. Zeige nur <b>Rang 1</b> je Abteilung.",
+  hint:"WITH ??? AS (SELECT ..., ???() OVER (??? BY ??? ...) AS ??? FROM ???) SELECT ??? FROM ??? WHERE ??? = ???",
+  wrongHints:["WITH ??? AS (SELECT ..., ???() OVER (??? BY ??? ...) AS ??? FROM ???) SELECT ??? FROM ??? WHERE ??? = ???","WITH r AS (... RANK() OVER (PARTITION BY ABTEILUNG ORDER BY GEHALT DESC) AS RANG ...) SELECT NAME, ABTEILUNG FROM r WHERE RANG = ???","WITH r AS (SELECT NAME, ABTEILUNG, RANK() OVER (PARTITION BY ABTEILUNG ORDER BY GEHALT DESC) AS RANG FROM MITARBEITER) SELECT NAME, ABTEILUNG FROM r WHERE RANG = 1"],
+  check:/WITH\s+\w+\s+AS\s*\([\s\S]+RANK\s*\(\s*\)\s+OVER[\s\S]+WHERE\s+\w+\s*=\s*1/i,
+  win:"Topverdiener je Abteilung. CTE + Window Function!",
+  winDialog:{who:"kai",text:"CTE als Wrapper für Window Functions – dann im äußeren SELECT auf RANG filtern."}},
+{type:"task",ch:6,num:15,pts:12,lbl:"CTE + EXISTS",
+  text:"CTE der Mitarbeiter mit Zuweisungen (via EXISTS). Zeige Namen und Gehalt.",
+  hint:"WITH ??? AS (SELECT * FROM ??? WHERE ??? (SELECT 1 FROM ??? WHERE ???)) SELECT ???, ??? FROM ???",
+  wrongHints:["WITH ??? AS (SELECT * FROM ??? WHERE ??? (SELECT 1 FROM ??? WHERE ???)) SELECT ???, ??? FROM ???","WITH aktive AS (SELECT * FROM MITARBEITER m WHERE EXISTS (SELECT 1 FROM ZUWEISUNG z WHERE z.MID = ???)) SELECT NAME, GEHALT FROM aktive","WITH aktive AS (SELECT * FROM MITARBEITER m WHERE EXISTS (SELECT 1 FROM ZUWEISUNG z WHERE z.MID = m.MID)) SELECT NAME, GEHALT FROM aktive"],
+  check:/WITH\s+\w+\s+AS\s*\([\s\S]+EXISTS[\s\S]+\)/i,
+  win:"Aktive Mitarbeiter. CTE + EXISTS!",
+  winDialog:{who:"kai",text:"CTE + EXISTS – ein Muster das in fast jedem größeren System vorkommt."}},
+{type:"task",ch:6,num:16,pts:12,lbl:"Abteilungsbericht",
+  text:"Zeige Abteilungsname, Mitarbeiteranzahl und Durchschnittsgehalt – sortiert.",
+  hint:"SELECT ???, ???(???) AS ???, ???(???) AS ??? FROM ??? ??? JOIN ??? ??? ON ??? GROUP BY ??? ORDER BY ???",
+  wrongHints:["SELECT ???, ???(???) AS ???, ???(???) AS ??? FROM ??? ??? JOIN ??? ??? ON ??? GROUP BY ??? ORDER BY ???","SELECT a.NAME, COUNT(m.MID) AS ANZAHL, AVG(m.GEHALT) AS SCHNITT FROM MITARBEITER m JOIN ABTEILUNG a ON ??? GROUP BY a.AID ORDER BY ???","SELECT a.NAME, COUNT(m.MID) AS ANZAHL, AVG(m.GEHALT) AS SCHNITT FROM MITARBEITER m JOIN ABTEILUNG a ON a.NAME = m.ABTEILUNG GROUP BY a.AID ORDER BY AVG(m.GEHALT) DESC"],
+  check:/JOIN\s+ABTEILUNG[\s\S]+COUNT[\s\S]+AVG[\s\S]+GROUP\s+BY/i,
+  win:"Vollständiger Abteilungsbericht!",
+  winDialog:{who:"kai",text:"JOIN + mehrere Aggregatfunktionen + GROUP BY – typisches Reporting-Muster."}},
+{type:"task",ch:6,num:17,pts:12,lbl:"Self-JOIN + COUNT",
+  text:"Zeige jeden Vorgesetzten und wie viele direkte Mitarbeiter er hat.",
+  hint:"SELECT ???.???, ???(???) AS ??? FROM ??? ??? JOIN ??? ??? ON ??? GROUP BY ???",
+  wrongHints:["SELECT ???.???, ???(???) AS ??? FROM ??? ??? JOIN ??? ??? ON ??? GROUP BY ???","SELECT v.NAME, COUNT(m.MID) AS ANZAHL FROM MITARBEITER m JOIN MITARBEITER v ON v.MID = m.VORGESETZTER_MID GROUP BY ???","SELECT v.NAME, COUNT(m.MID) AS ANZAHL FROM MITARBEITER m JOIN MITARBEITER v ON v.MID = m.VORGESETZTER_MID GROUP BY v.MID"],
+  check:/FROM\s+MITARBEITER\s+\w+\s+JOIN\s+MITARBEITER\s+\w+[\s\S]+GROUP\s+BY/i,
+  win:"Teamgrößen sichtbar. Self-JOIN + GROUP BY!",
+  winDialog:{who:"kai",text:"Self-JOIN + GROUP BY – häufig in HR-Systemen für Teamauswertungen."}},
+{type:"task",ch:6,num:18,pts:12,lbl:"NOT EXISTS + ORDER",
+  text:"Zeige Mitarbeiter ohne offenes Ticket – <b>sortiert nach Gehalt</b>.",
+  hint:"SELECT ???.???, ???.??? FROM ??? ??? WHERE ??? EXISTS (...) ORDER BY ??? ???",
+  wrongHints:["SELECT ???.???, ???.??? FROM ??? ??? WHERE ??? EXISTS (...) ORDER BY ??? ???","SELECT m.NAME, m.GEHALT FROM MITARBEITER m WHERE NOT EXISTS (SELECT 1 FROM TICKET t WHERE ... AND t.STATUS = '???') ORDER BY ???","SELECT m.NAME, m.GEHALT FROM MITARBEITER m WHERE NOT EXISTS (SELECT 1 FROM TICKET t WHERE t.BEARBEITER_MID = m.MID AND t.STATUS = 'offen') ORDER BY m.GEHALT DESC"],
+  check:/WHERE\s+NOT\s+EXISTS[\s\S]+ORDER\s+BY[\s\S]+GEHALT/i,
+  win:"Freie Mitarbeiter, sortiert. NOT EXISTS + ORDER BY!",
+  winDialog:{who:"kai",text:"NOT EXISTS + ORDER BY – alle Bausteine lassen sich kombinieren."}},
+{type:"task",ch:6,num:19,pts:14,lbl:"CTE-Kette",
+  text:"CTE der Entwickler, dann Rang nach Gehalt, dann nur die <b>Top 2</b>.",
+  hint:"WITH ??? AS (...), ??? AS (SELECT *, ???() OVER (...) AS ??? FROM ???) SELECT * FROM ??? WHERE ??? <= ???",
+  wrongHints:["WITH ??? AS (...), ??? AS (SELECT *, ???() OVER (...) AS ??? FROM ???) SELECT * FROM ??? WHERE ??? <= ???","WITH e AS (...), r AS (SELECT *, RANK() OVER (ORDER BY GEHALT DESC) AS RANG FROM e) SELECT * FROM r WHERE RANG <= ???","WITH e AS (SELECT * FROM MITARBEITER WHERE ABTEILUNG = 'Entwicklung'), r AS (SELECT *, RANK() OVER (ORDER BY GEHALT DESC) AS RANG FROM e) SELECT * FROM r WHERE RANG <= 2"],
+  check:/WITH\s+\w+\s+AS\s*\([\s\S]+RANK[\s\S]+WHERE\s+\w+\s*<=\s*2/i,
+  win:"Top 2 Entwickler. CTE-Kette + RANK!",
+  winDialog:{who:"kai",text:"CTEs können andere CTEs referenzieren: WITH a AS (...), b AS (SELECT ... FROM a)."}},
+{type:"task",ch:6,num:20,pts:16,lbl:"Abschluss",
+  text:"Topverdiener je Abteilung (RANK = 1) mit Abteilungsbudget – nur Abteilungen mit Budget über 50000.",
+  hint:"WITH ??? AS (... ???() OVER (PARTITION BY ??? ...) AS ??? ...) SELECT ... FROM ??? JOIN ??? ON ??? WHERE ??? = 1 AND ??? > ???",
+  wrongHints:["CTE: SELECT ..., RANK() OVER (PARTITION BY ABTEILUNG ORDER BY GEHALT DESC) AS RANG FROM MITARBEITER","Dann: JOIN ABTEILUNG a ON a.NAME = r.ABTEILUNG WHERE r.RANG = 1 AND a.BUDGET > 50000","WITH r AS (...PARTITION BY ABTEILUNG...) SELECT r.NAME, a.NAME, a.BUDGET FROM r JOIN ABTEILUNG a ON a.NAME = r.ABTEILUNG WHERE r.RANG = 1 AND a.BUDGET > 50000"],
+  check:/WITH\s+\w+\s+AS\s*\([\s\S]+PARTITION\s+BY[\s\S]+JOIN\s+ABTEILUNG[\s\S]+WHERE[\s\S]+RANG\s*=\s*1/i,
+  win:"Topverdiener mit Budget. Level 3 vollständig gemeistert!",
+  winDialog:{who:"kai",text:"CTE + Window Function + JOIN + Filter. Das ist Enterprise-SQL."}},
+{type:"dialog",who:"theo",text:"Aufgabe 20. Ich bin durch.",face:"normal"},
+{type:"dialog",who:"kai",text:"Window Functions, CTEs, EXISTS, Self-JOIN, DDL – alles sitzt. Du bist kein Azubi mehr."},
+{type:"dialog",who:"theo",text:"Kai... ich höre ein Motorgeräusch.",face:"fragend"},
+{type:"dialog",who:"kai",text:"Das ist das Schiff. Wir haben es aus dem Sturm geborgen. Ich habe Wort gehalten."},
+{type:"dialog",who:"theo",text:"Endlich. Ich war seit Level 1 auf dieser Insel!",face:"normal"},
+{type:"dialog",who:"kai",text:"Du bist als Gestrandeter angekommen. Du gehst als SQL-Experte."},
+{type:"dialog",who:"theo",text:"Danke – Taro, Mira, Kai. Passt auf die Insel auf.",face:"normal"},
+{type:"dialog",who:"kai",text:"Gute Heimreise, Theo. SQL Island wird dich nicht vergessen."},
+{type:"end"},
+];
+const TOTAL_TASKS=SCRIPT.filter(s=>s.type==="task").length;
+
+initSqlJs({locateFile:f=>`https://sql.js.org/dist/${f}`}).then(SQL=>{
+  db=new SQL.Database();
+  db.run(`CREATE TABLE mitarbeiter (mid INTEGER PRIMARY KEY, name TEXT, abteilung TEXT, gehalt INTEGER, vorgesetzter_mid INTEGER, einstellungsdatum TEXT);`);
+  db.run(`CREATE TABLE abteilung (aid INTEGER PRIMARY KEY, name TEXT, leiter_mid INTEGER, budget INTEGER);`);
+  db.run(`CREATE TABLE projekt (pid INTEGER PRIMARY KEY, name TEXT, status TEXT, budget INTEGER, abteilung TEXT);`);
+  db.run(`CREATE TABLE zuweisung (mid INTEGER, pid INTEGER, rolle TEXT, stunden INTEGER);`);
+  db.run(`CREATE TABLE ticket (tid INTEGER PRIMARY KEY, titel TEXT, bearbeiter_mid INTEGER, prioritaet TEXT, status TEXT, erstellt TEXT);`);
+  db.run(`INSERT INTO mitarbeiter VALUES
+    (1,'Anna','Entwicklung',5200,3,'2021-03-01'),
+    (2,'Ben','Entwicklung',4800,3,'2022-06-15'),
+    (3,'Clara','Entwicklung',6500,NULL,'2019-01-10'),
+    (4,'David','Support',3800,6,'2023-02-01'),
+    (5,'Eva','Support',3600,6,'2023-08-20'),
+    (6,'Frank','Support',4200,NULL,'2020-05-12'),
+    (7,'Gina','Vertrieb',4500,NULL,'2021-11-03'),
+    (8,'Hans','Vertrieb',3900,7,'2022-09-01');`);
+  db.run(`INSERT INTO abteilung VALUES
+    (1,'Entwicklung',3,80000),
+    (2,'Support',6,45000),
+    (3,'Vertrieb',7,60000);`);
+  db.run(`INSERT INTO projekt VALUES
+    (1,'Webshop Relaunch','aktiv',25000,'Entwicklung'),
+    (2,'CRM Migration','abgeschlossen',18000,'Entwicklung'),
+    (3,'Helpdesk 2.0','aktiv',12000,'Support'),
+    (4,'Kundenportal','geplant',30000,'Vertrieb');`);
+  db.run(`INSERT INTO zuweisung VALUES
+    (1,1,'Frontend',25),
+    (2,1,'Backend',30),
+    (3,2,'Architektur',10),
+    (4,3,'Support',20),
+    (5,3,'Analyse',15),
+    (1,2,'Entwicklung',8);`);
+  db.run(`INSERT INTO ticket VALUES
+    (1,'Login funktioniert nicht',4,'hoch','offen','2024-01-15'),
+    (2,'E-Mail Versand fehlerhaft',5,'mittel','offen','2024-01-16'),
+    (3,'Performance Problem',4,'niedrig','geschlossen','2024-01-10'),
+    (4,'Passwort Reset',6,'niedrig','offen','2024-01-17'),
+    (5,'SSL Zertifikat abgelaufen',3,'kritisch','geschlossen','2024-01-05');`);
+  dbReady=true;runBtn.disabled=false;
+  // Auto-restore progress for logged-in users
+  if(window._loadProgress){
+    var _restored=window._loadProgress();
+    if(_restored){
+      // Skip startScreen and vidStrip, jump straight in
+      var _ss=_q("startScreen");if(_ss)_ss.classList.add("gone");
+      var _vs=_q("vidStrip");if(_vs)_vs.classList.add("gone");
+      run();
+    }
+  }
+});
+
+function buildMap(){
+  const t=_q("track");t.innerHTML="";
+  // Restore persisted done chapters
+  var _uid3=(document.getElementById("sqlisland-nonce-l3")?.dataset?.userId)||"";
+  var _savedCh=0;
+  try{if(_uid3&&_uid3!=="guest"){var _ck2="si_ch_l3_"+_uid3;_savedCh=parseInt(localStorage.getItem(_ck2)||"0");}}catch(e){}
+  CHAPTERS.forEach((c,i)=>{
+    const n=document.createElement("div");n.className="trk-node";
+    n.innerHTML=`<div class="trk-dot" id="td${i}">${i<_savedCh?"✓":c.icon}</div><div class="trk-lbl" id="tl${i}">${c.label}</div>`;
+    if(i<CHAPTERS.length-1){const ln2=document.createElement("div");ln2.className="trk-line"+(i<_savedCh?" done":"");ln2.id=`tln${i}`;t.appendChild(n);t.appendChild(ln2);}
+    else t.appendChild(n);
+    // Mark done
+    if(i<_savedCh){
+      const d=_q(`td${i}`),l=_q(`tl${i}`);
+      if(d)d.classList.add("done");if(l)l.classList.add("done");
+    }
+    // Make done chapters clickable to jump back
+    const dot=n.querySelector(`#td${i}`);
+    if(dot)dot.addEventListener("click",()=>{
+      if(i<=_savedCh&&stepIdx>0){
+        // Find the chapter start in SCRIPT
+        var chStart=0;
+        for(var s=0;s<SCRIPT.length;s++){if(SCRIPT[s].type==="chapter"&&SCRIPT[s].ch===i){chStart=s;break;}}
+        stepIdx=chStart;
+        taskRow.classList.remove("show");
+        silence();
+        run();
+      }
+    });
+  });
+}
+function updMap(active){
+  // Persist highest completed chapter
+  try{
+    var _uid2=(document.getElementById("sqlisland-nonce-l3")?.dataset?.userId)||"";
+    if(_uid2&&_uid2!=="guest"){
+      var _ck="si_ch_l3_"+_uid2;
+      var _prev=0;try{_prev=parseInt(localStorage.getItem(_ck)||"0");}catch(e){}
+      if(active>_prev)localStorage.setItem(_ck,active);
+    }
+  }catch(e){}
+  CHAPTERS.forEach((_,i)=>{
+    const d=_q(`td${i}`),l=_q(`tl${i}`),ln=_q(`tln${i}`);
+    d.classList.remove("done","active");l.classList.remove("done","active");
+    if(i<active){d.classList.add("done");d.innerHTML="✓";l.classList.add("done");if(ln)ln.classList.add("done");}
+    else if(i===active){d.classList.add("active");d.innerHTML=CHAPTERS[i].icon;l.classList.add("active");}
+    else d.innerHTML=CHAPTERS[i].icon;
+  });
+  _q("tbChapter").textContent=CHAPTERS[active]?.label||"–";
+}
+function addScore(pts,isGood){
+  const actual=isGood?pts*combo:0;
+  if(isGood){score+=actual;}
+  const el=_q("tbScore");el.textContent=score+" P";
+  el.classList.add("bump");setTimeout(()=>el.classList.remove("bump"),250);
+  toast(isGood?`+${actual} P${combo>1?" ×"+combo+" Combo!":""}`:"-"+PENALTY+" P",isGood?"g":"b");
+  if(isGood&&combo>1)setTimeout(()=>toast("🔥 ×"+combo+" Combo!","c"),320);
+}
+function hitCombo(){comboStreak++;combo=comboStreak>=5?2:1;updCombo();}
+function breakCombo(){comboStreak=Math.max(0,comboStreak-1);if(comboStreak===0)combo=1;updCombo();}
+function updCombo(){const b=_q("comboBadge");b.textContent="×"+combo;b.className="combo"+(combo>=4?" c4":combo===3?" c3":combo===2?" c2":"");}
+function loseLife(){
+  if(lives<=0)return;lives--;
+  document.querySelectorAll("#hearts .heart")[lives]?.classList.add("gone");
+  if(lives===0){
+    setTimeout(()=>{
+      const cost=refillCount<2?15:25;refillCount++;
+      score=Math.max(0,score-cost);_q('tbScore').textContent=score+' P';
+      lives=MAX_LIVES;document.querySelectorAll("#hearts .heart").forEach(h=>h.classList.remove("gone"));
+      const r=_q("lifeRefill");r.style.display="flex";
+      r.innerHTML='<span>Leben aufgefüllt · -'+cost+' P</span>';
+      speak("kai","Alle Leben weg. Das hat dich "+cost+" Punkte gekostet. Aber du bekommst eine neue Chance – schau dir den Hinweis an!");
+      setTimeout(()=>{r.style.display="none";},3000);
+    },300);
+  }
+}
+
+function toast(msg,type="g"){const w=_q("toastWrap"),e=document.createElement("div");e.className="t-item "+type;e.textContent=msg;w.appendChild(e);setTimeout(()=>e.remove(),2700);}
+function speak(who,html){
+  const wT=imgTheo.parentElement,wM=imgTaro.parentElement;
+  bTheo.classList.remove("show");bTaro.classList.remove("show");chFlash.classList.remove("show");
+  if(who==="theo"){bTheo.innerHTML=html;bTheo.classList.add("show");}
+  else{bTaro.innerHTML=html;bTaro.classList.add("show");}
+  imgTheo.classList.remove("on","off");imgTaro.classList.remove("on","off");
+  wT.classList.remove("on");wM.classList.remove("on");
+  if(who==="theo"){imgTheo.classList.add("on");wT.classList.add("on");imgTaro.classList.add("off");}
+  else{imgTaro.classList.add("on");wM.classList.add("on");imgTheo.classList.add("off");}
+}
+
+function silence(){
+  const wT=imgTheo.parentElement,wK=imgKai.parentElement;
+  bTheo.classList.remove("show");bKai.classList.remove("show");chFlash.classList.remove("show");
+  imgTheo.classList.remove("on","off");imgKai.classList.remove("on","off");
+  wT.classList.remove("on");wK.classList.remove("on");
+}
+function showChFlash(s){
+  silence();_q("cfIcon").textContent=CHAPTERS[s.ch].icon;_q("cfEye").textContent=`Kapitel ${s.ch+1} von ${CHAPTERS.length}`;
+  _q("cfTitle").textContent=s.title;_q("cfDesc").textContent=s.desc||"";chFlash.classList.add("show");
+}
+function showOk(msg,pts){fbEr.classList.remove("show");fbEr.classList.remove("show");_q("fbOkMsg").textContent="✓ "+msg;_q("fbOkPts").textContent=pts!=null?"+"+pts*combo+" P":"";fbOk.classList.add("show");setTimeout(()=>fbOk.classList.remove("show"),3500);}
+function showEr(msg){fbOk.classList.remove("show");_q("fbErMsg").textContent="✗ "+msg;_q("fbErPts").textContent="";fbEr.classList.add("show");}
+
+function run(){
+  if(stepIdx>=SCRIPT.length)return;
+  const s=SCRIPT[stepIdx];
+  if(s.type==="chapter"){chapterStart=stepIdx;updMap(s.ch);showChFlash(s);stepIdx++;setTimeout(run,4000);}
+  else if(s.type==="dialog"){
+    if(s.face)imgTheo.src=FACE[s.face]||FACE.normal;
+    _q("skipBtn").classList.add("show");silence();
+    setTimeout(()=>{speak(s.who,s.text);const _tlen=s.text.replace(/<[^>]*>/g,"").length;const delay=Math.min(4500,Math.max(1000,800+_tlen*55));stepIdx++;setTimeout(run,delay);},180);
+  }else if(s.type==="task"){
+    _q("skipBtn").classList.remove("show");silence();con.classList.add("show");taskRow.classList.add("show");
+    _q("tBadge").textContent=s.num;_q("tLbl").textContent=s.lbl;_q("tPts").textContent="+"+s.pts+" P";
+    _q("tText").innerHTML=s.text;_q("tHintTxt").textContent=(s.wrongHints&&s.wrongHints.length>0)?s.wrongHints[0]:s.hint;_q("tHint").style.display="inline-flex";_q("tHint").classList.remove("open");
+    fbOk.classList.remove("show");fbEr.classList.remove("show");taskAttempts=0;taskIdx=stepIdx;
+  }else if(s.type==="end"){endGame();}
+}
+
+function runSQL(){
+  const q=sqlInput.value.trim();if(!q||!dbReady)return;
+  try{
+    const res=db.exec(q);
+    if(!res.length){cOut.innerHTML='<span class="dim">-- Kein Ergebnis / Befehl ausgeführt.</span>';}
+    else{
+      const{columns:cols,values:vals}=res[0];
+      let h="<table><tr>"+cols.map(c=>`<th>${c}</th>`).join("")+"</tr>";
+      vals.forEach(r=>{h+="<tr>"+r.map(v=>`<td>${v!==null?v:'<span class="dim">NULL</span>'}</td>`).join("")+"</tr>";});
+      cOut.innerHTML=h+"</table>";
+    }
+    if(taskIdx!==null){const t=SCRIPT[taskIdx];if(t.check&&t.check.test(q))taskSolved(t);else taskWrong(t);}
+  }catch(e){
+    cOut.innerHTML=`<span style="color:var(--er);background:#1a0000;display:inline-block;padding:3px 9px;border-radius:4px;">⚠ ${e.message}</span>`;
+    if(taskIdx!==null)taskWrong(SCRIPT[taskIdx]);
+  }
+}
+
+function taskSolved(task){
+  const saved=taskIdx;taskIdx=null;tasksDone++;
+  hitCombo();addScore(task.pts,true);showOk(task.win,task.pts);
+  awardTaskPts(task);if(window._saveProgress)window._saveProgress();
+  setTimeout(()=>{
+    taskRow.classList.remove("show");
+    if(task.winDialog){
+      const wd=task.winDialog;if(wd.face)imgTheo.src=FACE[wd.face]||FACE.normal;
+      speak(wd.who,wd.text);
+      if(window._merkeAdd&&task.lbl){
+        var _sqlEx=task.hint&&task.hint.indexOf('???')<0?task.hint:'';
+        window._merkeAdd(task.lbl,wd.text,_sqlEx);
+      }
+      const _wlen=wd.text.replace(/<[^>]*>/g,"").length;const d=Math.min(5000,Math.max(1200,900+_wlen*58));
+      stepIdx=saved+1;setTimeout(run,d+400);
+    }else{stepIdx=saved+1;setTimeout(run,500);}
+  },600);
+}
+function taskWrong(task){  taskAttempts++;loseLife();
+taskAttempts++;
+  var hints=task.wrongHints&&task.wrongHints.length>0?task.wrongHints:[];
+  var hi=Math.min(taskAttempts-1,hints.length-1);
+  var bannerMsg=hints.length>0?hints[hi]:task.hint||'Schau dir das Muster an.';
+  var charQuips=["Nicht ganz – schau auf die rote Meldung.","Nochmal. Mit jedem Versuch wird mehr aufgedeckt.","Du bist nah dran – der Hinweis unten hilft.","Fast! Nochmal.","Noch ein Versuch."];
+  var charMsg=charQuips[Math.min(taskAttempts-1,charQuips.length-1)];
+  var hintBox=_q("tHint"),hintTxt=_q("tHintTxt");
+  if(taskAttempts>=2&&hints.length>=2){
+    hintTxt.textContent=hints[Math.min(taskAttempts-2,hints.length-1)];
+    hintBox.style.display="flex";
+  }else if(taskAttempts===1){
+    hintBox.style.display="none";
+  }
+  showEr(bannerMsg);
+  speak("kai",charMsg);
+}
+
+function endGame(){if(window._clearProgress)window._clearProgress();
+  silence();taskRow.classList.remove("show");fbOk.classList.remove("show");fbEr.classList.remove("show");
+  updMap(CHAPTERS.length-1);
+  _q("finalN").textContent=score;
+  const g=score>=450?"🎓 SQL-Meister":score>=300?"⭐ Sehr gut":score>=180?"👍 Gut":"📚 Weiter üben";
+  _q("finalS").textContent=`${tasksDone} von ${TOTAL_TASKS} Aufgaben · ${g}`;
+  finalEl.classList.add("show");
+  awardPts(50);
+}
+
+function awardTaskPts(task){
+  const userId=(document.getElementById("sqlisland-nonce-l3")?.dataset?.userId||"guest");
+  const key=`si3_task_${userId}_${task.num}`;
+  if(localStorage.getItem(key))return;
+  const n=document.getElementById("sqlisland-nonce-l3");
+  if(!n?.dataset?.nonce)return;
+  const pts=Math.min(Math.max(1,Math.round(task.pts*(1+(combo-1)*0.3))),80);
+  fetch("/wp-admin/admin-ajax.php",{method:"POST",credentials:"same-origin",
+    headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams({action:"sqlisland3_task_reward",nonce:n.dataset.nonce,task_num:task.num,pts}).toString()
+  }).then(async r=>{
+    const raw=await r.text();let d=null;try{d=JSON.parse(raw);}catch(_){}
+    if(d?.success){localStorage.setItem(key,"1");console.log("[SI3] Task "+task.num+" +"+pts+" P");}
+    else if(d?.data?.message==="Bereits gebucht"){localStorage.setItem(key+"_pts","1");}
+  }).catch(e=>console.error("[SI3] Task award error:",e));
+}
+
+function awardPts(finalScore){
+  const userId=(document.getElementById("sqlisland-nonce-l3")?.dataset?.userId||"guest");
+  const key=`sqlisland_l3_${userId}`;
+  if(localStorage.getItem(key))return;
+  const n=document.getElementById("sqlisland-nonce-l3");
+  if(!n?.dataset?.nonce){console.warn("[SI3] No nonce – add the sqlisland_nonce_l3 shortcode.");return;}
+  const pts=Math.min(Math.max(0,Math.round(finalScore)),1200);
+  fetch("/wp-admin/admin-ajax.php",{method:"POST",credentials:"same-origin",
+    headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams({action:"sqlisland_reward_l3",nonce:n.dataset.nonce,pts}).toString()
+  }).then(async r=>{
+    const raw=await r.text();let d=null;try{d=JSON.parse(raw);}catch(_){}
+    if(d?.success){localStorage.setItem(key,"1");console.log("[SI3] Complete!");}
+    else if(d?.data?.message==="Bereits gebucht"){localStorage.setItem(key+"_pts","1");}
+    else console.warn("[SI3] Award failed:",d);
+  }).catch(e=>console.error("[SI3] Fetch error:",e));
+}
+
+const helpOl=_q("helpOl");
+var _hb=_q("helpBtn");if(_hb)_hb.addEventListener("click",()=>helpOl.classList.add("open"));
+var _hc=_q("hClose");if(_hc)_hc.addEventListener("click",()=>helpOl.classList.remove("open"));
+if(helpOl)helpOl.addEventListener("click",e=>{if(e.target===helpOl)helpOl.classList.remove("open");});
+sqlInput.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();runSQL();}});
+runBtn.addEventListener("click",runSQL);
+(()=>{
+  const strip=_q("vidStrip"),thumb=_q("vidThumb"),vid=_q("introVid"),dismiss=_q("vidDismiss");
+  thumb.addEventListener("click",()=>{if(vid.paused){vid.muted=false;vid.play().catch(()=>{vid.muted=true;vid.play();});thumb.classList.add("playing");}else{vid.pause();thumb.classList.remove("playing");}});
+  vid.addEventListener("ended",()=>{thumb.classList.remove("playing");setTimeout(()=>strip.classList.add("gone"),800);});
+  dismiss.addEventListener("click",()=>strip.classList.add("gone"));
+})();
+_q("skipBtn").addEventListener("click",()=>{
+  while(stepIdx<SCRIPT.length){const s=SCRIPT[stepIdx];if(s.type==="task"||s.type==="end")break;stepIdx++;}
+  _q("skipBtn").classList.remove("show");
+  bTheo.classList.remove("show");bKai.classList.remove("show");chFlash.classList.remove("show");
+  imgTheo.classList.remove("on","off");imgKai.classList.remove("on","off");
+  imgTheo.parentElement.classList.remove("on");imgKai.parentElement.classList.remove("on");
+  run();
+});
+buildMap();run();
+
+// Fullscreen
+(function(){
+  var btn=document.getElementById('fsBtn');
+  if(!btn)return;
+  function updateIcon(){
+    btn.textContent=document.fullscreenElement?'⛶':'⛶';
+    btn.title=document.fullscreenElement?'Vollbild beenden':'Vollbild';
+    btn.textContent=document.fullscreenElement?'✕ Vollbild':'⛶ Vollbild';
+  }
+  btn.addEventListener('click',function(){
+    var el=document.getElementById('si')||document.documentElement;
+    if(!document.fullscreenElement){
+      (el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen).call(el);
+    }else{
+      (document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen).call(document);
+    }
+  });
+  document.addEventListener('fullscreenchange',updateIcon);
+  document.addEventListener('webkitfullscreenchange',updateIcon);
+})();
+
+_q("rewindBtn").addEventListener("click",()=>{
+  if(taskIdx!==null)return;
+  stepIdx=chapterStart;
+  _q("skipBtn").classList.remove("show");
+  _q("rewindBtn").classList.remove("show");
+  silence();
+  run();
+});
+
+// Merke system
+(function(){
+  var STORE_KEY='merke_notes_'+(''+Math.floor(Date.now()/864e5));
+  // Use a simpler key - just store all notes per level
+  var LEVEL_KEY='merke_'+window.location.pathname.replace(/\//g,'_');
+  var notes=[];
+  try{var s=localStorage.getItem(LEVEL_KEY);if(s)notes=JSON.parse(s);}catch(e){}
+
+  function save(){try{localStorage.setItem(LEVEL_KEY,JSON.stringify(notes));}catch(e){}}
+
+  function addNote(lbl,text,sqlExample){
+    // Don't add duplicates
+    if(notes.some(function(n){return n.text===text;}))return;
+    notes.push({lbl:lbl,text:text,sql:sqlExample||''});
+    save();
+    renderNotes();
+    // Flash the button
+    var btn=document.getElementById('merkeBtn');
+    if(btn){btn.classList.add('pulse','has-notes');setTimeout(function(){btn.classList.remove('pulse');},700);}
+  }
+
+  function renderNotes(){
+    var list=document.getElementById('merkeList');
+    var empty=document.getElementById('merkeEmpty');
+    if(!list||!empty)return;
+    if(notes.length===0){empty.style.display='block';list.innerHTML='';return;}
+    empty.style.display='none';
+    list.innerHTML=notes.map(function(n,i){
+      return '<div class="merke-item">'
+        +'<div class="merke-item-lbl">'+(n.lbl||'Merksatz')+'</div>'
+        +'<div class="merke-item-text">'+n.text+'</div>'
+        +(n.sql?'<div class="merke-item-sql">'+n.sql+'</div>':'')
+        +'</div>';
+    }).join('');
+  }
+
+  // Expose addNote globally for taskSolved to call
+  window._merkeAdd=addNote;
+
+  // Button toggle
+  var btn=document.getElementById('merkeBtn');
+  var panel=document.getElementById('merkePanel');
+  var closeBtn=document.getElementById('merkeClose');
+  if(btn)btn.addEventListener('click',function(){panel&&panel.classList.add('open');renderNotes();});
+  if(closeBtn)closeBtn.addEventListener('click',function(){panel&&panel.classList.remove('open');});
+
+  renderNotes();
+})();
+
+
+// Pre-populate SQL reference notes
+(function(){
+  var LEVEL_KEY='merke_'+window.location.pathname.replace(/\//g,'_');
+  var REF_KEY=LEVEL_KEY+'_ref_v2';
+  if(!localStorage.getItem(REF_KEY)){
+    var existing=[];
+    try{var s=localStorage.getItem(LEVEL_KEY);if(s)existing=JSON.parse(s);}catch(e){}
+    var refs=[{"lbl": "SELECT – Daten abfragen", "text": "SELECT holt Daten aus einer Tabelle. * = alle Spalten. Einzelne Spalten mit Komma trennen.", "sql": "SELECT * FROM Tabelle\nSELECT Name, Spalte2 FROM Tabelle"}, {"lbl": "WHERE – Zeilen filtern", "text": "WHERE filtert Zeilen nach einer Bedingung. Zahlen ohne, Text mit einfachen Anführungszeichen.", "sql": "WHERE Spalte = 42\nWHERE Name = 'Lara'\nWHERE Gold > 20"}, {"lbl": "ORDER BY – Sortieren", "text": "ORDER BY sortiert das Ergebnis. ASC = aufsteigend (Standard), DESC = absteigend.", "sql": "ORDER BY Spalte\nORDER BY Gold DESC"}, {"lbl": "WHERE + AND/OR", "text": "AND = beide Bedingungen müssen wahr sein. OR = mindestens eine.", "sql": "WHERE DORFNR = 1 AND GOLD > 10\nWHERE STATUS = 'aktiv' OR GOLD > 50"}, {"lbl": "Aggregatfunktionen", "text": "Berechnen Werte über viele Zeilen: SUM addiert, COUNT zählt, MAX/MIN findet Extremwerte, AVG berechnet den Durchschnitt.", "sql": "SELECT SUM(Gold) FROM Tabelle\nSELECT COUNT(*) FROM Tabelle\nSELECT MAX(Gold), AVG(Gold) FROM Tabelle"}, {"lbl": "JOIN – Tabellen verbinden", "text": "JOIN verbindet zwei Tabellen über einen gemeinsamen Wert. ON sagt welche Spalten zusammengehören.", "sql": "SELECT t1.Name, t2.Name\nFROM Tabelle1 t1\nJOIN Tabelle2 t2 ON t2.ID = t1.FremdID"}, {"lbl": "GROUP BY – Gruppieren", "text": "GROUP BY fasst Zeilen mit gleichem Wert zusammen. Aggregatfunktionen rechnen dann pro Gruppe.", "sql": "SELECT Spalte, SUM(Gold)\nFROM Tabelle\nGROUP BY Spalte"}, {"lbl": "HAVING – Gruppen filtern", "text": "HAVING filtert nach GROUP BY – wie WHERE, aber für Gruppen.", "sql": "GROUP BY DORFNR\nHAVING SUM(GOLD) > 50"}, {"lbl": "LIKE – Textmuster suchen", "text": "LIKE sucht Textmuster. % = beliebig viele Zeichen, _ = genau ein Zeichen.", "sql": "WHERE Name LIKE 'A%'      -- beginnt mit A\nWHERE Name LIKE '%a%'    -- enthält a\nWHERE Name LIKE '_ara'   -- endet auf ara"}, {"lbl": "IS NULL – Leere Felder", "text": "NULL bedeutet: kein Wert. Nie = NULL schreiben, immer IS NULL oder IS NOT NULL.", "sql": "WHERE Status IS NULL\nWHERE Status IS NOT NULL"}, {"lbl": "LEFT JOIN – Alle links", "text": "LEFT JOIN zeigt alle Zeilen der linken Tabelle – auch wenn rechts kein Treffer. Fehlende Werte = NULL.", "sql": "FROM Tabelle1 t1\nLEFT JOIN Tabelle2 t2 ON t2.ID = t1.ID\n-- Zeilen ohne Treffer: t2.Spalte IS NULL"}, {"lbl": "CASE WHEN – Bedingungen", "text": "CASE WHEN ist das IF/ELSE von SQL. Die erste passende Bedingung gewinnt.", "sql": "CASE\n  WHEN Gold > 100 THEN 'Reich'\n  WHEN Gold > 50  THEN 'Mittel'\n  ELSE 'Arm'\nEND AS Kategorie"}, {"lbl": "UPDATE – Werte ändern", "text": "UPDATE ändert bestehende Zeilen. IMMER mit WHERE – sonst werden alle Zeilen geändert!", "sql": "UPDATE Tabelle\nSET Spalte = 'Wert'\nWHERE Name = 'Lara'"}, {"lbl": "DELETE – Zeilen löschen", "text": "DELETE löscht Zeilen dauerhaft. IMMER mit WHERE – sonst wird alles gelöscht!", "sql": "DELETE FROM Tabelle\nWHERE Bedingung"}, {"lbl": "UNION – Listen zusammenführen", "text": "UNION verbindet zwei SELECT-Ergebnisse. Duplikate werden entfernt. Beide SELECTs brauchen gleich viele Spalten.", "sql": "SELECT Name FROM Tabelle1\nUNION\nSELECT Name FROM Tabelle2"}, {"lbl": "Unterabfragen (Subquery)", "text": "Eine SELECT-Abfrage in Klammern als Teil einer anderen. Die innere läuft zuerst.", "sql": "WHERE Gold = (SELECT MAX(Gold) FROM Tabelle)\nWHERE Gold > (SELECT AVG(Gold) FROM Tabelle)"}, {"lbl": "WITH ... AS (CTE)", "text": "CTEs geben einer Unterabfrage einen Namen. Macht lange Abfragen lesbar.", "sql": "WITH name AS (\n  SELECT * FROM Tabelle WHERE ...\n)\nSELECT * FROM name"}, {"lbl": "Window Functions", "text": "Wie GROUP BY, aber die Zeilen bleiben erhalten. OVER() definiert den Bereich.", "sql": "RANK() OVER (ORDER BY Gehalt DESC) AS Rang\nSUM(Gehalt) OVER () AS Gesamt\nRANK() OVER (PARTITION BY Abt ORDER BY Gehalt DESC)"}, {"lbl": "EXISTS / NOT EXISTS", "text": "EXISTS prüft ob eine Unterabfrage Ergebnisse hat. NOT EXISTS kehrt die Prüfung um.", "sql": "WHERE EXISTS (SELECT 1 FROM t2 WHERE t2.ID = t1.ID)\nWHERE NOT EXISTS (SELECT 1 FROM t2 WHERE ...)"}, {"lbl": "Self-JOIN", "text": "Eine Tabelle mit sich selbst verbinden – z.B. für Hierarchien. Zwei Aliases verwenden.", "sql": "FROM Mitarbeiter m\nLEFT JOIN Mitarbeiter v\n  ON v.MID = m.VORGESETZTER_MID"}, {"lbl": "CREATE TABLE / INSERT", "text": "DDL: CREATE TABLE legt Struktur an. INSERT fügt Zeilen ein.", "sql": "CREATE TABLE Name (id INTEGER, name TEXT)\nINSERT INTO Name VALUES (1, 'Beispiel')"}];
+    var added=false;
+    refs.forEach(function(r){
+      if(!existing.some(function(n){return n.lbl===r.lbl;})){
+        existing.unshift(r);added=true;
+      }
+    });
+    if(added){
+      try{localStorage.setItem(LEVEL_KEY,JSON.stringify(existing));localStorage.setItem(REF_KEY,'1');}catch(e){}
+    }
+  }
+})();
+
+
+// Progress save/restore
+(function(){
+  var _uid=(document.getElementById("sqlisland-nonce")?.dataset?.userId)||"";
+  if(!_uid||_uid==="guest")return; // only for logged-in users
+  var PKEY="si_prog_"+_uid+"_"+window.location.pathname.replace(/\//g,"_");
+
+  window._saveProgress=function(){
+    try{
+      localStorage.setItem(PKEY,JSON.stringify({
+        stepIdx:stepIdx,
+        score:score,
+        combo:combo,
+        lives:lives,
+        tasksDone:tasksDone,
+        refillCount:refillCount,
+        ts:Date.now()
+      }));
+    }catch(e){}
+  };
+
+  window._loadProgress=function(){
+    try{
+      var raw=localStorage.getItem(PKEY);
+      if(!raw)return false;
+      var d=JSON.parse(raw);
+      if(!d||typeof d.stepIdx!=="number")return false;
+      // Restore state
+      stepIdx=d.stepIdx;
+      score=d.score||0;
+      combo=d.combo||1;
+      lives=d.lives||MAX_LIVES;
+      tasksDone=d.tasksDone||0;
+      refillCount=d.refillCount||0;
+      // Update UI
+      _q("tbScore").textContent=score+" P";
+      _q("comboBadge").textContent="×"+combo;
+      // Restore hearts
+      document.querySelectorAll("#hearts .heart").forEach(function(h,i){
+        if(i>=lives)h.classList.add("gone");else h.classList.remove("gone");
+      });
+      // Show restore toast
+      var toast=document.createElement("div");
+      toast.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a2a1a;border:1px solid #1D9E75;color:#5DCAA5;padding:8px 18px;border-radius:8px;font-size:.8rem;font-weight:700;z-index:999;pointer-events:none";
+      toast.textContent="↩ Fortschritt wiederhergestellt";
+      document.body.appendChild(toast);
+      setTimeout(function(){toast.remove();},2800);
+      return true;
+    }catch(e){return false;}
+  };
+
+  window._clearProgress=function(){
+    try{localStorage.removeItem(PKEY);}catch(e){}
+  };
+})();
+
+
+var _hintEl=_q("tHint");
+if(_hintEl)_hintEl.addEventListener("click",function(){_hintEl.classList.toggle("open");});
+
+// Level lock check
+(function(){
+  var nEl=document.getElementById("sqlisland-nonce-l3");
+  // Fallback: try any nonce element for userId
+  var uid=nEl?.dataset?.userId||document.querySelector("[data-user-id]")?.dataset?.userId||"";
+  if(!uid||uid==="0"||uid===""){
+    var ls=document.getElementById("lockedScreen");
+    if(ls){ls.querySelector(".locked-sub").textContent="Bitte melde dich an und schließe das vorherige Level ab.";ls.classList.remove("hidden");}
+    return;
+  }
+  var key="sqlisland_l2_"+uid;
+  var done=false;
+  try{done=!!localStorage.getItem(key);}catch(e){}
+  if(!done){
+    var ls=document.getElementById("lockedScreen");
+    if(ls)ls.classList.remove("hidden");
+  }else{
+    var ls=document.getElementById("lockedScreen");
+    if(ls)ls.classList.add("hidden");
+  }
+})();
+
+var _vd=_q("vidDismiss");if(_vd)_vd.addEventListener("click",function(){var vs=_q("vidStrip");if(vs)vs.classList.add("gone");});
+window.runSQL=runSQL;
+window.showHelp=()=>helpOl.classList.add("open");
+
+// Bug report
+(function(){var _c={q:'',ans:0};function _g(){var o=['+','-','*'],op=o[Math.floor(Math.random()*3)],a,b,ans;if(op==='+'){a=Math.floor(Math.random()*20)+1;b=Math.floor(Math.random()*20)+1;ans=a+b;}else if(op==='-'){a=Math.floor(Math.random()*20)+10;b=Math.floor(Math.random()*10)+1;ans=a-b;}else{a=Math.floor(Math.random()*9)+2;b=Math.floor(Math.random()*9)+2;ans=a*b;}return{q:a+' '+op+' '+b+' =',ans};}
+function _sc(){_c=_g();var e=document.getElementById('brCaptchaQ');if(e)e.textContent=_c.q;}
+function _o(){document.getElementById('brMsg').value='';document.getElementById('brCaptchaA').value='';document.getElementById('brStatus').textContent='';document.getElementById('brStatus').className='br-status';_sc();document.getElementById('brOverlay').classList.add('open');setTimeout(function(){var m=document.getElementById('brMsg');if(m)m.focus();},150);}
+function _cl(){document.getElementById('brOverlay').classList.remove('open');}
+var s=document.createElement('style');
+s.textContent='.br-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9998;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}.br-overlay.open{opacity:1;pointer-events:all}.br-box{background:#1c1c1c;border:1px solid #333;border-radius:12px;width:92%;max-width:420px;padding:20px 20px 16px;display:flex;flex-direction:column;gap:10px}.br-title{font-size:.9rem;font-weight:900;color:#5eb8b8;display:flex;align-items:center;gap:8px}.br-label{font-size:.7rem;font-weight:700;color:#777;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}.br-textarea{width:100%;background:#111;border:1px solid #333;border-radius:6px;color:#ddd;padding:9px 11px;font-family:inherit;font-size:.82rem;resize:vertical;min-height:80px;outline:none}.br-textarea:focus{border-color:#5eb8b8}.br-captcha{display:flex;align-items:center;gap:10px;background:#111;border:1px solid #333;border-radius:6px;padding:8px 11px}.br-captcha-q{font-size:.85rem;font-weight:700;color:#ddd}.br-captcha-input{background:transparent;border:none;border-bottom:1px solid #555;color:#5eb8b8;font-size:.9rem;font-weight:700;font-family:monospace;width:52px;text-align:center;outline:none;padding:2px 4px}.br-actions{display:flex;gap:8px;justify-content:flex-end}.br-cancel{background:transparent;border:1px solid #333;border-radius:6px;color:#555;font-size:.75rem;font-weight:600;padding:6px 14px;cursor:pointer;font-family:inherit}.br-send{background:#5eb8b8;border:none;border-radius:6px;color:#000;font-size:.75rem;font-weight:800;padding:6px 16px;cursor:pointer;font-family:inherit}.br-send:disabled{opacity:.4;cursor:not-allowed}.br-status{font-size:.76rem;text-align:center;min-height:18px;font-weight:700}.br-status.ok{color:#48b06e}.br-status.er{color:#d95050}';
+document.head.appendChild(s);
+var w=document.createElement('div');
+w.innerHTML='<div class="br-overlay" id="brOverlay"><div class="br-box"><div class="br-title"><span>\uD83D\uDC1B<\/span> Bug melden<\/div><div><div class="br-label">Nachricht<\/div><textarea class="br-textarea" id="brMsg" placeholder="Was ist passiert?"><\/textarea><\/div><div><div class="br-label">Sicherheitscheck<\/div><div class="br-captcha"><div class="br-captcha-q" id="brCaptchaQ">?<\/div><input class="br-captcha-input" id="brCaptchaA" type="number" placeholder="?"><\/div><\/div><div class="br-status" id="brStatus"><\/div><div class="br-actions"><button class="br-cancel" id="brCancel">Abbrechen<\/button><button class="br-send" id="brSend">Absenden<\/button><\/div><\/div><\/div>';
+document.body.appendChild(w);
+([document.getElementById('brBtn')]||[]).forEach(function(b){if(b)b.addEventListener('click',_o);});
+document.getElementById('brCancel').addEventListener('click',_cl);
+document.getElementById('brOverlay').addEventListener('click',function(e){if(e.target===document.getElementById('brOverlay'))_cl();});
+document.getElementById('brSend').addEventListener('click',function(){
+  var msg=document.getElementById('brMsg').value.trim(),ans=parseInt(document.getElementById('brCaptchaA').value,10),st=document.getElementById('brStatus'),btn=document.getElementById('brSend');
+  if(!msg){st.textContent='Bitte beschreibe den Bug.';st.className='br-status er';return;}
+  if(isNaN(ans)||ans!==_c.ans){st.textContent='Falsche Antwort.';st.className='br-status er';_sc();document.getElementById('brCaptchaA').value='';return;}
+  btn.disabled=true;st.textContent='Wird gesendet...';st.className='br-status';
+  var ne=document.querySelector('[data-nonce]'),n=ne&&ne.dataset?ne.dataset.nonce||'':'';
+  fetch('/wp-admin/admin-ajax.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({action:'ip_bug_report',nonce:n,message:msg,game:document.title,url:window.location.href}).toString()}).then(function(r){return r.text();}).then(function(raw){var d=null;try{d=JSON.parse(raw);}catch(e){}if(d&&d.success){st.textContent='\u2713 Gesendet!';st.className='br-status ok';setTimeout(_cl,2200);}else{st.textContent='Fehler.';st.className='br-status er';btn.disabled=false;_sc();}}).catch(function(){st.textContent='Netzwerkfehler.';st.className='br-status er';btn.disabled=false;_sc();});
+});})();
+});
+</script>
+</body>
+</html>

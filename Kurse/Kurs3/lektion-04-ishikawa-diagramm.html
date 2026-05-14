@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ishikawa-Diagramm (Ursache-Wirkungs-Diagramm)</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.svg-wrap{overflow-x:auto;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was ist das Ishikawa-Diagramm?</h2>
+
+<p>Das <strong>Ishikawa-Diagramm</strong> – auch <strong>Ursache-Wirkungs-Diagramm</strong> oder <strong>Fischgrätendiagramm</strong> genannt – wurde von Kaoru Ishikawa in den 1960er Jahren entwickelt. Es ist ein strukturiertes Werkzeug zur visuellen Analyse der Ursachen eines Problems oder Qualitätsmangels.</p>
+
+<p>Die Form ähnelt einem Fischskelett: Die Wirkung (das Problem) steht rechts im „Fischkopf". Von der zentralen horizontalen Linie (der „Wirbelsäule") gehen schräge Äste ab, die Hauptursachenkategorien darstellen. Von diesen Ästen gehen wiederum kleinere Äste ab – die konkreten Einzelursachen.</p>
+
+<p>Das Ziel ist nicht, sofort Lösungen zu finden, sondern zunächst <strong>alle möglichen Ursachen strukturiert sichtbar zu machen</strong>, bevor mit der eigentlichen Analyse begonnen wird.</p>
+
+<h2>2) Die klassischen Kategorien</h2>
+
+<p>Im industriellen Umfeld werden oft die <strong>6M-Kategorien</strong> verwendet. In der IT wird das Modell angepasst:</p>
+
+<table>
+  <thead><tr><th>Kategorie (IT-adaptiert)</th><th>Bedeutung</th><th>IT-Beispiele</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Mensch</strong></td><td>Fehler durch Personen: mangelndes Wissen, Kommunikation, Überlastung</td><td>Entwickler kannte Anforderung nicht, Missverständnis im Team, fehlende Schulung</td></tr>
+    <tr><td><strong>Methode</strong></td><td>Prozesse und Vorgehensweisen: fehlerhafte Abläufe, fehlende Standards</td><td>Kein Code Review, kein Testprozess, unklare Anforderungserhebung</td></tr>
+    <tr><td><strong>Maschine / Technik</strong></td><td>Hardware und Infrastruktur: Ausfälle, Leistungsprobleme</td><td>Server überlastet, veraltete Hardware, Netzwerkprobleme</td></tr>
+    <tr><td><strong>Material / Software</strong></td><td>Eingesetzte Software-Komponenten: Bibliotheken, Frameworks, APIs</td><td>Buggy Dependency, inkompatible Library-Version, fehlerhafte API</td></tr>
+    <tr><td><strong>Milieu / Umgebung</strong></td><td>Betriebsumgebung: Unterschiede zwischen Entwicklung und Produktion</td><td>Dev/Prod-Unterschiede, Firewall-Regeln, OS-Unterschied</td></tr>
+    <tr><td><strong>Management</strong></td><td>Organisatorische Rahmenbedingungen: unrealistische Planung, fehlende Ressourcen</td><td>Zu enger Zeitplan, unklare Verantwortlichkeiten, fehlendes Budget für Tests</td></tr>
+  </tbody>
+</table>
+
+<h2>3) Vollständiges Beispiel: Anwendung stürzt in Produktion ab</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Ishikawa-Diagramm – „Anwendung stürzt nach Deployment ab"</div>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:500px;">
+
+      <!-- Wirbelsäule -->
+      <line x1="60" y1="190" x2="660" y2="190" stroke="#f5a800" stroke-width="2.5"/>
+
+      <!-- Fischkopf (Wirkung) -->
+      <rect x="660" y="162" width="90" height="56" rx="6" fill="#2a0d0d" stroke="#c0392b" stroke-width="2"/>
+      <text x="705" y="185" text-anchor="middle" fill="#f08080" font-size="10" font-weight="bold">App stürzt</text>
+      <text x="705" y="198" text-anchor="middle" fill="#f08080" font-size="10" font-weight="bold">nach Deploy</text>
+      <text x="705" y="211" text-anchor="middle" fill="#f08080" font-size="10" font-weight="bold">ab</text>
+
+      <!-- Kategorie 1: Mensch (oben links) -->
+      <line x1="160" y1="190" x2="210" y2="110" stroke="#f5a800" stroke-width="2"/>
+      <text x="155" y="103" text-anchor="middle" fill="#f5a800" font-size="11" font-weight="bold">Mensch</text>
+      <line x1="175" y1="162" x2="210" y2="148" stroke="#888" stroke-width="1"/>
+      <text x="145" y="152" text-anchor="end" fill="#bbb" font-size="9">Kein Review</text>
+      <line x1="185" y1="147" x2="210" y2="132" stroke="#888" stroke-width="1"/>
+      <text x="152" y="132" text-anchor="end" fill="#bbb" font-size="9">Anforderung unklar</text>
+
+      <!-- Kategorie 2: Methode (oben mitte) -->
+      <line x1="310" y1="190" x2="360" y2="100" stroke="#f5a800" stroke-width="2"/>
+      <text x="340" y="93" text-anchor="middle" fill="#f5a800" font-size="11" font-weight="bold">Methode</text>
+      <line x1="325" y1="158" x2="360" y2="140" stroke="#888" stroke-width="1"/>
+      <text x="298" y="150" text-anchor="end" fill="#bbb" font-size="9">Kein Staging-Test</text>
+      <line x1="335" y1="140" x2="360" y2="122" stroke="#888" stroke-width="1"/>
+      <text x="302" y="130" text-anchor="end" fill="#bbb" font-size="9">Deployment-Doku fehlt</text>
+
+      <!-- Kategorie 3: Technik (oben rechts) -->
+      <line x1="510" y1="190" x2="560" y2="100" stroke="#f5a800" stroke-width="2"/>
+      <text x="575" y="93" text-anchor="middle" fill="#f5a800" font-size="11" font-weight="bold">Technik</text>
+      <line x1="525" y1="158" x2="560" y2="140" stroke="#888" stroke-width="1"/>
+      <text x="598" y="150" text-anchor="start" fill="#bbb" font-size="9">Server weniger RAM</text>
+      <line x1="535" y1="140" x2="560" y2="122" stroke="#888" stroke-width="1"/>
+      <text x="598" y="130" text-anchor="start" fill="#bbb" font-size="9">Prod-Config fehlt</text>
+
+      <!-- Kategorie 4: Software (unten links) -->
+      <line x1="160" y1="190" x2="210" y2="270" stroke="#4f8ef7" stroke-width="2"/>
+      <text x="155" y="295" text-anchor="middle" fill="#4f8ef7" font-size="11" font-weight="bold">Software</text>
+      <line x1="175" y1="218" x2="210" y2="232" stroke="#888" stroke-width="1"/>
+      <text x="145" y="236" text-anchor="end" fill="#bbb" font-size="9">Library-Version</text>
+      <line x1="185" y1="238" x2="210" y2="252" stroke="#888" stroke-width="1"/>
+      <text x="152" y="256" text-anchor="end" fill="#bbb" font-size="9">Fehlende Env-Variable</text>
+
+      <!-- Kategorie 5: Umgebung (unten mitte) -->
+      <line x1="360" y1="190" x2="410" y2="280" stroke="#4f8ef7" stroke-width="2"/>
+      <text x="415" y="298" text-anchor="middle" fill="#4f8ef7" font-size="11" font-weight="bold">Umgebung</text>
+      <line x1="375" y1="222" x2="410" y2="238" stroke="#888" stroke-width="1"/>
+      <text x="345" y="242" text-anchor="end" fill="#bbb" font-size="9">Dev≠Prod OS</text>
+      <line x1="385" y1="240" x2="410" y2="256" stroke="#888" stroke-width="1"/>
+      <text x="352" y="260" text-anchor="end" fill="#bbb" font-size="9">Firewall-Regel fehlt</text>
+
+      <!-- Kategorie 6: Management (unten rechts) -->
+      <line x1="510" y1="190" x2="555" y2="272" stroke="#4f8ef7" stroke-width="2"/>
+      <text x="578" y="290" text-anchor="middle" fill="#4f8ef7" font-size="11" font-weight="bold">Management</text>
+      <line x1="525" y1="222" x2="555" y2="238" stroke="#888" stroke-width="1"/>
+      <text x="598" y="242" text-anchor="start" fill="#bbb" font-size="9">Kein Test-Budget</text>
+      <line x1="535" y1="242" x2="555" y2="256" stroke="#888" stroke-width="1"/>
+      <text x="598" y="260" text-anchor="start" fill="#bbb" font-size="9">Zeitdruck bei Deploy</text>
+
+    </svg>
+  </div>
+  <div class="sim-note">Das Diagramm macht alle möglichen Ursachen sichtbar, bevor bewertet wird, welche davon tatsächlich das Problem verursacht haben. Die nächste Methode – die <a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/fuenf-why-methode/" style="color:var(--gelb)">5-Why-Methode</a> – hilft, von den gefundenen Ursachen zu den Wurzelursachen zu gelangen.</div>
+</div>
+
+<h2>4) Vorgehen in der Praxis</h2>
+
+<ol>
+  <li><strong>Problem (Wirkung) klar definieren:</strong> Die Beschreibung muss präzise sein. „System läuft schlecht" ist zu vage. „API-Antwortzeit überschreitet 5 Sekunden bei mehr als 100 gleichzeitigen Nutzern" ist präzise.</li>
+  <li><strong>Brainstorming im Team:</strong> Alle Beteiligten nennen mögliche Ursachen. Keine Bewertung in dieser Phase – alle Ideen werden aufgenommen.</li>
+  <li><strong>Ursachen kategorisieren:</strong> Jede Ursache wird einer der Hauptkategorien (Mensch, Methode, Technik …) zugeordnet und als Ast eingetragen.</li>
+  <li><strong>Ursachen priorisieren:</strong> Das Team einigt sich, welche Ursachen am wahrscheinlichsten sind. Diese werden zuerst untersucht.</li>
+  <li><strong>Tiefere Ursachenanalyse:</strong> Mit der <a href="https://informatik-pruefung.de/kurse/qualitaetsmanagement/lektionen/fuenf-why-methode/">5-Why-Methode</a> wird für die wahrscheinlichsten Ursachen weiter gefragt.</li>
+</ol>
+
+<h2>5) Stärken und Grenzen</h2>
+
+<table>
+  <thead><tr><th>Stärken</th><th>Grenzen</th></tr></thead>
+  <tbody>
+    <tr><td>Visuell – alle Ursachen auf einen Blick</td><td>Zeigt keine Gewichtung oder Wahrscheinlichkeit der Ursachen</td></tr>
+    <tr><td>Fördert strukturiertes Teambrainstorming</td><td>Kann bei komplexen Problemen sehr groß und unübersichtlich werden</td></tr>
+    <tr><td>Verhindert vorschnelle Schlüsse</td><td>Identifiziert Ursachen, aber keine Lösungen</td></tr>
+    <tr><td>Einfach zu erstellen – kein Spezial-Tool nötig</td><td>Qualität hängt stark von der Erfahrung des Teams ab</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Das Ishikawa-Diagramm (Fischgrätendiagramm) visualisiert strukturiert alle möglichen Ursachen eines Problems. Es gliedert Ursachen in Kategorien (Mensch, Methode, Maschine/Technik, Material/Software, Milieu/Umgebung, Management). Das Vorgehen: Problem definieren → Brainstorming → Kategorisieren → Priorisieren → Tiefere Analyse mit 5-Why. Das Diagramm ist ein Analysewerkzeug, kein Lösungswerkzeug – es macht Ursachen sichtbar, bewertet sie aber nicht.</p>
+
+</div>
+</body>
+</html>

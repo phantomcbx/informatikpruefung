@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Man-in-the-Middle und Replay-Angriffe</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.hinweis{background:var(--gelb-bg);border-left:4px solid var(--gelb);padding:.85rem 1rem;border-radius:0 5px 5px 0;margin:1rem 0;font-size:.93rem;}
+
+/* MitM-Diagramm */
+.mitm-flow{display:flex;align-items:center;gap:0;justify-content:center;flex-wrap:wrap;margin:.5rem 0 1rem;}
+.mitm-node{background:#252525;border-radius:8px;padding:.75rem 1.1rem;text-align:center;min-width:110px;}
+.mitm-node .icon{font-size:1.4rem;}
+.mitm-node .label{font-size:.78rem;color:#bbb;margin-top:.2rem;}
+.mitm-arrow{display:flex;flex-direction:column;align-items:center;padding:0 .4rem;}
+.mitm-arrow .line{width:38px;height:2px;background:var(--gelb);}
+.mitm-arrow .txt{font-size:.65rem;color:#888;white-space:nowrap;}
+.mitm-node.attacker{border:2px solid #c0392b;}
+.mitm-node.attacker .icon::after{content:''}
+.mitm-attack-box{width:100%;background:#2a0d0d;border:1px solid #5a2a2a;border-radius:6px;padding:.6rem 1rem;margin-top:.5rem;}
+.mitm-attack-box .title{font-size:.75rem;font-weight:700;color:#f08080;margin-bottom:.25rem;}
+.mitm-attack-box .txt{font-size:.82rem;color:#ccc;line-height:1.6;}
+
+/* Varianten */
+.var-item{background:#252525;border-radius:5px;padding:.8rem 1rem;margin-bottom:.45rem;border-left:3px solid #c0392b;}
+.var-titel{font-size:.88rem;font-weight:700;color:#eee;margin-bottom:.2rem;}
+.var-txt{font-size:.84rem;color:#bbb;line-height:1.6;}
+.var-schutz{font-size:.79rem;color:#80d080;margin-top:.25rem;}
+.var-schutz::before{content:'Schutz: ';}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Das Prinzip des Man-in-the-Middle</h2>
+
+<p>Ein <strong>Man-in-the-Middle-Angriff (MitM)</strong> liegt vor, wenn ein Angreifer sich in die Kommunikation zwischen zwei Parteien einschleust – ohne dass diese es bemerken. Der Angreifer kann die Kommunikation mitlesen, verändern oder sogar komplett fälschen, während beide Seiten glauben, direkt miteinander zu kommunizieren.</p>
+
+<p>Das Besondere an MitM-Angriffen ist ihre Heimtücke: Im Gegensatz zu einem Denial-of-Service-Angriff, der sofort auffällt, können MitM-Angriffe über lange Zeit unbemerkt bleiben. Wenn ein Angreifer passiv mithört, ohne etwas zu verändern, bemerken beide Kommunikationsparteien nichts. Der Angreifer sammelt in dieser Zeit Zugangsdaten, Geschäftsdaten oder Schlüsselmaterial.</p>
+
+<p>MitM-Angriffe sind besonders relevant in öffentlichen Netzwerken: Wer sich im Café, am Flughafen oder im Hotel in ein ungesichertes WLAN einwählt, riskiert, dass ein Angreifer im selben Netzwerk den Traffic mitliest. Ohne Verschlüsselung oder VPN sind alle Daten potenziell einsehbar.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Man-in-the-Middle: Kommunikationsablauf</div>
+  <div class="mitm-flow">
+    <div class="mitm-node">
+      <div class="icon">👤</div>
+      <div class="label">Alice<br>(Client)</div>
+    </div>
+    <div class="mitm-arrow">
+      <div class="line"></div>
+      <div class="txt">→ Daten →</div>
+    </div>
+    <div class="mitm-node attacker">
+      <div class="icon">🕵️</div>
+      <div class="label">Angreifer<br>(MitM)</div>
+    </div>
+    <div class="mitm-arrow">
+      <div class="line"></div>
+      <div class="txt">→ Daten →</div>
+    </div>
+    <div class="mitm-node">
+      <div class="icon">🖥️</div>
+      <div class="label">Server<br>(Bob)</div>
+    </div>
+  </div>
+  <div class="mitm-attack-box">
+    <div class="title">Was der Angreifer tun kann:</div>
+    <div class="txt">
+      <strong>Mitlesen:</strong> Alle übermittelten Daten (Passwörter, Kreditkarten, E-Mails) einsehen – ohne Verschlüsselung im Klartext.<br>
+      <strong>Manipulieren:</strong> Nachrichten verändern, bevor sie weitergeleitet werden – z.B. Banküberweisung umleiten, Beträge ändern.<br>
+      <strong>Einschleusen:</strong> Eigene Inhalte in die Kommunikation einbringen, z.B. Malware-Download statt legitimer Software.
+    </div>
+  </div>
+  <div class="sim-note">Grundvoraussetzung aller MitM-Angriffe: Der Angreifer muss sich in den Kommunikationspfad bringen. Das gelingt über ARP-Spoofing, DNS-Poisoning, gefälschte WLAN-Hotspots oder kompromittierte Router.</div>
+</div>
+
+<h2>2) MitM-Varianten in der Praxis</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Varianten von Man-in-the-Middle-Angriffen</div>
+
+  <div class="var-item">
+    <div class="var-titel">ARP-Spoofing / ARP-Poisoning</div>
+    <div class="var-txt">Das Address Resolution Protocol (ARP) verbindet IP-Adressen mit MAC-Adressen im lokalen Netzwerk. Ein Angreifer sendet gefälschte ARP-Antworten und behauptet, seine MAC-Adresse gehöre zur IP-Adresse des Gateways. Alle Pakete im lokalen Netz laufen dann über den Angreifer. Funktioniert nur im selben Netzwerksegment.</div>
+    <div class="var-schutz">Dynamic ARP Inspection (DAI) auf Switches, VLAN-Segmentierung, VPN</div>
+  </div>
+
+  <div class="var-item">
+    <div class="var-titel">DNS Spoofing / DNS Cache Poisoning</div>
+    <div class="var-txt">Gefälschte DNS-Antworten leiten den Nutzer statt auf die echte Website auf eine Fälschung um. Der Nutzer gibt seine Zugangsdaten auf einer täuschend echt aussehenden Phishing-Seite ein – der Browser zeigt dabei die richtige Domain an, aber der DNS hat die falsche IP zurückgegeben.</div>
+    <div class="var-schutz">DNSSEC (DNS Security Extensions), HTTPS, Certificate Transparency</div>
+  </div>
+
+  <div class="var-item">
+    <div class="var-titel">SSL Stripping</div>
+    <div class="var-txt">Der Angreifer zwischen Client und Server entfernt die HTTPS-Verschlüsselung. Gegenüber dem Client gibt er vor, der Server zu sein und kommuniziert mit ihm über HTTP (unverschlüsselt). Gegenüber dem echten Server verhält er sich wie ein normaler HTTPS-Client. Der Nutzer sieht kein Schloss in der Adressleiste – oder bemerkt es nicht.</div>
+    <div class="var-schutz">HSTS (HTTP Strict Transport Security), HSTS Preload, Nutzer-Aufklärung: immer auf HTTPS achten</div>
+  </div>
+
+  <div class="var-item">
+    <div class="var-titel">Böser Zwilling (Evil Twin WLAN)</div>
+    <div class="var-txt">Ein Angreifer richtet einen WLAN-Hotspot mit demselben Namen (SSID) wie ein legitimes Netzwerk ein – z.B. „Cafe_Free_WiFi". Geräte verbinden sich automatisch, wenn das Signal stärker ist. Der gesamte Datenverkehr läuft über den Angreifer.</div>
+    <div class="var-schutz">VPN in öffentlichen Netzwerken, 802.1X-Authentifizierung, Zertifikatsprüfung</div>
+  </div>
+
+</div>
+
+<h2>3) Replay-Angriffe</h2>
+
+<p>Ein <strong>Replay-Angriff</strong> ist eine besondere Form, bei der ein Angreifer eine zuvor aufgezeichnete, legitime Kommunikation zu einem späteren Zeitpunkt erneut einspielt. Er muss dabei den Inhalt nicht verstehen oder entschlüsseln – es reicht, ihn erneut zu senden.</p>
+
+<p>Ein klassisches Beispiel: Ein Nutzer sendet eine Authentifizierungsanfrage an einen Server. Der Angreifer zeichnet diese Anfrage auf. Zu einem späteren Zeitpunkt sendet der Angreifer dieselbe Anfrage erneut – und wird vom Server als der legitime Nutzer behandelt, weil die Anfrage technisch korrekt ist. Das kann für Überweisungen, Login-Versuche oder die Aktivierung von Systemen ausgenutzt werden.</p>
+
+<p>Die Lösung gegen Replay-Angriffe ist der Einsatz von <strong>Timestamps</strong> und <strong>Nonces</strong> (Number used Once): Eine Nonce ist ein einmaliger, zufälliger Wert, der in jede Anfrage eingebaut wird. Der Server akzeptiert jede Nonce nur einmal – eine wiederholte Anfrage mit derselben Nonce wird abgelehnt. Dieses Prinzip steckt unter anderem im TLS-Handshake, in OAuth2 und in modernen Authentifizierungsprotokollen.</p>
+
+<h2>4) Schutzmaßnahmen gegen MitM und Replay</h2>
+
+<table>
+  <thead><tr><th>Maßnahme</th><th>Schützt gegen</th></tr></thead>
+  <tbody>
+    <tr><td><strong>TLS/HTTPS</strong></td><td>Verschlüsselung des Datenverkehrs, verhindert Mitlesen und SSL Stripping (mit HSTS)</td></tr>
+    <tr><td><strong>Zertifikatsprüfung</strong></td><td>Stellt sicher, dass das Server-Zertifikat echt ist – Angreifer kann kein gültiges Zertifikat für eine fremde Domain ausstellen</td></tr>
+    <tr><td><strong>VPN</strong></td><td>Verschlüsselter Tunnel schützt in unsicheren Netzwerken (öffentliches WLAN)</td></tr>
+    <tr><td><strong>HSTS / HSTS Preload</strong></td><td>Browser erzwingt HTTPS – SSL Stripping wird unmöglich</td></tr>
+    <tr><td><strong>DNSSEC</strong></td><td>DNS-Antworten werden kryptografisch signiert – DNS Spoofing erkennbar</td></tr>
+    <tr><td><strong>Nonces und Timestamps</strong></td><td>Replay-Angriffe – jede Anfrage einmalig, Wiederholung wird erkannt und abgelehnt</td></tr>
+    <tr><td><strong>Certificate Pinning</strong></td><td>Apps akzeptieren nur genau definierte Zertifikate – Angreifer mit eigenem (vermeintlich gültigem) Zertifikat scheitert</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Bei einem Man-in-the-Middle-Angriff schaltet sich ein Angreifer in eine Kommunikation ein und kann Daten mitlesen, manipulieren oder einschleusen. Varianten sind ARP-Spoofing (lokales Netz), DNS-Spoofing (Domain-Umleitung), SSL Stripping (HTTPS entfernen) und Evil-Twin-WLAN. Replay-Angriffe spielen aufgezeichnete Anfragen erneut ein; Gegenmaßnahme sind Nonces und Timestamps. Allgemeiner Schutz: TLS/HTTPS, HSTS, VPN in öffentlichen Netzen, DNSSEC und Zertifikatsprüfung.</p>
+
+</div>
+</body>
+</html>

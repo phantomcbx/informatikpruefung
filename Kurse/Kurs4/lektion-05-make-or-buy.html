@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Make-or-Buy-Entscheidung</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Entscheidungsbaum */
+.ebaum{display:flex;flex-direction:column;gap:.5rem;}
+.eb-frage{background:#252525;border-radius:6px;padding:1rem 1.1rem;border-left:3px solid var(--gelb);}
+.eb-frage-text{font-size:.92rem;font-weight:600;color:#eee;margin-bottom:.65rem;}
+.eb-antworten{display:flex;gap:.5rem;flex-wrap:wrap;}
+.eb-antwort{background:#1a1a1a;border:2px solid #444;border-radius:5px;padding:.4rem .9rem;cursor:pointer;font-size:.84rem;color:#ccc;transition:.15s;}
+.eb-antwort:hover{border-color:var(--gelb);color:#eee;}
+.eb-antwort.sel{border-color:var(--gelb);background:#2a2200;color:var(--gelb);}
+.eb-ergebnis{background:#1f2a1f;border:2px solid #27ae60;border-radius:6px;padding:1.1rem 1.2rem;display:none;}
+.eb-ergebnis.make{background:#2a1a1a;border-color:#f5a800;}
+.eb-ergebnis.show{display:block;}
+.eb-empfehlung{font-size:1rem;font-weight:700;color:#80d080;margin-bottom:.4rem;}
+.eb-ergebnis.make .eb-empfehlung{color:var(--gelb);}
+.eb-erkl{font-size:.87rem;color:#bbb;line-height:1.65;}
+.eb-reset{background:none;border:1px solid #555;color:#888;border-radius:4px;padding:.25rem .75rem;font-size:.8rem;cursor:pointer;margin-top:.75rem;}
+.eb-reset:hover{border-color:var(--gelb);color:var(--gelb);}
+
+/* Kostenvergleich */
+.kv-rechner{background:#1f1f1f;border:1px solid #333;border-radius:6px;padding:1.1rem;}
+.kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem;}
+.kv-label{font-size:.82rem;color:#bbb;margin-bottom:.2rem;}
+.kv-input{width:100%;background:#252525;border:1px solid #444;border-radius:4px;padding:.4rem .6rem;color:#eee;font-family:monospace;font-size:.86rem;}
+.kv-input:focus{outline:none;border-color:var(--gelb);}
+.kv-result{background:#2a2200;border-radius:5px;padding:.9rem;margin-top:.5rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;}
+.kv-res{text-align:center;}
+.kv-res-lbl{font-size:.72rem;color:#888;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.2rem;}
+.kv-res-val{font-size:1.1rem;font-weight:700;font-family:monospace;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Make-or-Buy – die Grundfrage</h2>
+
+<p>Jedes Unternehmen steht regelmäßig vor der Frage: Soll eine IT-Leistung selbst erbracht werden (<strong>Make</strong>) oder von einem externen Anbieter bezogen werden (<strong>Buy</strong>)? Diese Entscheidung betrifft Software-Entwicklung, IT-Infrastruktur, Support, Cloud-Dienste und vieles mehr.</p>
+
+<p>Es gibt keine universell richtige Antwort. Die Entscheidung hängt von Kosten, strategischer Bedeutung, verfügbaren Kompetenzen und Risiken ab.</p>
+
+<h2>2) Interaktiver Entscheidungsbaum</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Make-or-Buy – Schritt für Schritt entscheiden</div>
+  <div class="ebaum" id="ebaum"></div>
+</div>
+
+<h2>3) Kostenvergleich Make vs. Buy – Rechner</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Make-or-Buy Kostenvergleich über mehrere Jahre</div>
+  <div class="kv-rechner">
+    <div style="font-size:.82rem;color:#888;margin-bottom:.65rem;">Make-Kosten (Eigenentwicklung):</div>
+    <div class="kv-grid">
+      <div><div class="kv-label">Einmalige Entwicklungskosten (€)</div><input class="kv-input" id="m-einmal" type="number" value="120000" oninput="kvRechne()"></div>
+      <div><div class="kv-label">Jährliche Betriebskosten (€)</div><input class="kv-input" id="m-jaehrlich" type="number" value="15000" oninput="kvRechne()"></div>
+    </div>
+    <div style="font-size:.82rem;color:#888;margin-bottom:.65rem;">Buy-Kosten (Lizenz / SaaS):</div>
+    <div class="kv-grid">
+      <div><div class="kv-label">Einmalige Einführungskosten (€)</div><input class="kv-input" id="b-einmal" type="number" value="20000" oninput="kvRechne()"></div>
+      <div><div class="kv-label">Jährliche Lizenz-/Abokosten (€)</div><input class="kv-input" id="b-jaehrlich" type="number" value="35000" oninput="kvRechne()"></div>
+    </div>
+    <div class="kv-grid" style="margin-top:.25rem;">
+      <div><div class="kv-label">Betrachtungszeitraum (Jahre)</div><input class="kv-input" id="kv-jahre" type="number" value="5" oninput="kvRechne()"></div>
+    </div>
+    <div class="kv-result" id="kv-result"></div>
+  </div>
+  <div class="sim-note">Der Kostenvergleich zeigt nur die monetäre Dimension. Strategische Aspekte (Kernkompetenz, Datenschutz, Flexibilität) müssen zusätzlich bewertet werden.</div>
+</div>
+
+<h2>4) Typische IT-Szenarien</h2>
+
+<table>
+  <thead><tr><th>Szenario</th><th>Tendenz</th><th>Begründung</th></tr></thead>
+  <tbody>
+    <tr><td>Standard-CRM-System</td><td>Buy (SaaS)</td><td>Kein strategischer Vorteil durch Eigenentwicklung, geringe Switching Costs, viele gute Anbieter</td></tr>
+    <tr><td>Kernalgorithmus des Produkts</td><td>Make</td><td>Wettbewerbsvorteil, geistiges Eigentum, kein Anbieter bietet exakt das Benötigte</td></tr>
+    <tr><td>E-Mail-Infrastruktur</td><td>Buy (Cloud)</td><td>Commodity-Dienst, hoher Aufwand für Eigenbetrieb, viele spezialisierte Anbieter</td></tr>
+    <tr><td>Spezialisiertes Branchentool</td><td>Analyse nötig</td><td>Marktrecherche: gibt es passende Produkte? Make wenn Anforderungen zu spezifisch.</td></tr>
+    <tr><td>IT-Security-Monitoring</td><td>Buy (MSSP)</td><td>24/7-Betrieb schwer selbst zu stemmen, Fachkräftemangel, spezialisierte Anbieter effektiver</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Make-or-Buy bewertet, ob eine IT-Leistung intern erbracht oder extern bezogen werden soll. Für Make spricht: strategischer Vorteil, hohe Individualität, Datenschutz-Anforderungen, langfristig günstig. Für Buy spricht: schnellere Verfügbarkeit, kein Investitionsrisiko, Spezialisierung des Anbieters, geringere Anfangsinvestition. Der Kostenvergleich zeigt den Break-Even-Zeitpunkt: bis dahin ist Buy günstiger, danach Make. Strategische und qualitative Faktoren werden ergänzend über eine Nutzwertanalyse bewertet.</p>
+
+</div>
+<script>
+const fragen=[
+  {
+    id:'q1',text:'Ist die benötigte Funktion ein strategischer Wettbewerbsvorteil für euer Unternehmen?',
+    antworten:[
+      {text:'Ja – es ist unser Kerngeschäft oder einzigartiger Algorithmus',weiter:'q2make'},
+      {text:'Nein – es ist Standard-IT, die viele Unternehmen brauchen',weiter:'q2buy'},
+    ]
+  },
+  {
+    id:'q2make',text:'Habt ihr intern das nötige Fachwissen und die Kapazität für Entwicklung und Betrieb?',
+    antworten:[
+      {text:'Ja – wir haben die Ressourcen und das Know-how',weiter:'q3make'},
+      {text:'Nein – uns fehlen Personal oder Kompetenzen',weiter:'erg-hybrid'},
+    ]
+  },
+  {
+    id:'q2buy',text:'Gibt es geeignete Anbieter auf dem Markt, die eure Anforderungen erfüllen?',
+    antworten:[
+      {text:'Ja – es gibt passende Standardlösungen',weiter:'q3buy'},
+      {text:'Nein – unsere Anforderungen sind zu spezifisch',weiter:'q2make'},
+    ]
+  },
+  {
+    id:'q3make',text:'Ist langfristig Make auch wirtschaftlich günstiger als Buy?',
+    antworten:[
+      {text:'Ja – der Kostenvergleich zeigt Vorteil für Make',weiter:'erg-make'},
+      {text:'Nein / Unklar – Buy ist kurzfristig günstiger',weiter:'erg-hybrid'},
+    ]
+  },
+  {
+    id:'q3buy',text:'Sind Datenschutz und Compliance mit einem externen Anbieter gewährleistet?',
+    antworten:[
+      {text:'Ja – der Anbieter ist DSGVO-konform und vertrauenswürdig',weiter:'erg-buy'},
+      {text:'Nein / Unsicher – Datenschutzbedenken bestehen',weiter:'erg-make'},
+    ]
+  },
+];
+
+const ergebnisse={
+  'erg-make':{cls:'make',empf:'→ Empfehlung: Make (Eigenentwicklung)',erkl:'Die Funktion ist strategisch wichtig oder Datenschutzanforderungen sprechen gegen externe Lösungen. Investiere in Eigenentwicklung und Kompetenzaufbau. Achte auf realistische Kostenkalkulation inklusive Betrieb und Wartung.'},
+  'erg-buy':{cls:'',empf:'→ Empfehlung: Buy (externe Lösung)',erkl:'Standard-IT mit guten Marktlösungen und DSGVO-konformen Anbietern – hier lohnt sich der Kauf oder die Miete einer fertigen Lösung. Spart Entwicklungszeit und Investitionsrisiko. TCO-Vergleich über die Nutzungsdauer beachten.'},
+  'erg-hybrid':{cls:'make',empf:'→ Empfehlung: Hybride Lösung prüfen',erkl:'Kaufe eine Standardlösung als Basis und erweitere sie mit internen Anpassungen – oder lagere bestimmte Teile aus und behalte die Kernfunktionen intern. Eine Nutzwertanalyse mit allen relevanten Kriterien kann helfen, die optimale Aufteilung zu finden.'},
+};
+
+let pfad=[];
+let aktuelleFrageId='q1';
+
+function renderBaum(){
+  const container=document.getElementById('ebaum');
+  container.innerHTML='';
+  pfad.forEach((schritt,i)=>{
+    const frage=fragen.find(f=>f.id===schritt.frageId);
+    const div=document.createElement('div');
+    div.className='eb-frage';
+    div.innerHTML=`<div class="eb-frage-text">${frage.text}</div>
+    <div class="eb-antworten">${frage.antworten.map((a,j)=>`
+      <div class="eb-antwort${schritt.antwortIdx===j?' sel':''}" style="${schritt.antwortIdx===j?'':'opacity:.4'}">${a.text}</div>
+    `).join('')}</div>`;
+    container.appendChild(div);
+  });
+  if(aktuelleFrageId&&!aktuelleFrageId.startsWith('erg')){
+    const frage=fragen.find(f=>f.id===aktuelleFrageId);
+    if(frage){
+      const div=document.createElement('div');
+      div.className='eb-frage';
+      div.innerHTML=`<div class="eb-frage-text">${frage.text}</div>
+      <div class="eb-antworten">${frage.antworten.map((a,j)=>`
+        <div class="eb-antwort" onclick="waehleAntwort('${aktuelleFrageId}',${j},'${a.weiter}')">${a.text}</div>
+      `).join('')}</div>`;
+      container.appendChild(div);
+    }
+  } else if(aktuelleFrageId&&aktuelleFrageId.startsWith('erg')){
+    const e=ergebnisse[aktuelleFrageId];
+    const div=document.createElement('div');
+    div.className='eb-ergebnis show '+(e.cls);
+    div.innerHTML=`<div class="eb-empfehlung">${e.empf}</div><div class="eb-erkl">${e.erkl}</div>
+    <button class="eb-reset" onclick="resetBaum()">Von vorne beginnen</button>`;
+    container.appendChild(div);
+  }
+}
+
+function waehleAntwort(frageId,idx,weiter){
+  pfad.push({frageId,antwortIdx:idx});
+  aktuelleFrageId=weiter;
+  renderBaum();
+}
+function resetBaum(){pfad=[];aktuelleFrageId='q1';renderBaum();}
+
+function kvRechne(){
+  const mE=+document.getElementById('m-einmal').value||0;
+  const mJ=+document.getElementById('m-jaehrlich').value||0;
+  const bE=+document.getElementById('b-einmal').value||0;
+  const bJ=+document.getElementById('b-jaehrlich').value||0;
+  const j=+document.getElementById('kv-jahre').value||1;
+  const make=mE+mJ*j,buy=bE+bJ*j;
+  const diff=Math.abs(make-buy);
+  const guenstiger=make<buy?'Make':'Buy';
+  const breakEven=mJ!==bJ?(mE-bE)/(bJ-mJ):null;
+  document.getElementById('kv-result').innerHTML=
+    `<div class="kv-res"><div class="kv-res-lbl">Make gesamt (${j} J.)</div><div class="kv-res-val" style="color:${make<=buy?'#80d080':'#f08080'}">${make.toLocaleString('de-DE')} €</div></div>`+
+    `<div class="kv-res"><div class="kv-res-lbl">Buy gesamt (${j} J.)</div><div class="kv-res-val" style="color:${buy<=make?'#80d080':'#f08080'}">${buy.toLocaleString('de-DE')} €</div></div>`+
+    `<div class="kv-res"><div class="kv-res-lbl">Günstiger / Differenz</div><div class="kv-res-val" style="color:var(--gelb)">${guenstiger} · ${diff.toLocaleString('de-DE')} €${breakEven&&breakEven>0?'<div style="font-size:.72rem;color:#888;margin-top:.2rem;">Break-Even: Jahr '+breakEven.toFixed(1)+'</div>':''}</div></div>`;
+}
+
+renderBaum();
+kvRechne();
+</script>
+</body>
+</html>

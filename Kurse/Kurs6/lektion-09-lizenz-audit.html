@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lizenz-Audit und Software Asset Management</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.hinweis{background:var(--gelb-bg);border-left:4px solid var(--gelb);padding:.85rem 1rem;border-radius:0 5px 5px 0;margin:1rem 0;font-size:.93rem;}
+
+/* Audit-Ergebnis */
+.audit-table{width:100%;border-collapse:collapse;font-size:.87rem;}
+.audit-table th{background:#252525;color:var(--gelb);padding:.45rem .7rem;border:1px solid #333;}
+.audit-table td{padding:.4rem .7rem;border:1px solid #2a2a2a;color:#ccc;}
+.audit-table tr:nth-child(even) td{background:#1e1e1e;}
+.audit-table .gut{color:#80d080;}
+.audit-table .warn{color:var(--gelb);}
+.audit-table .kritisch{color:#f08080;font-weight:700;}
+.audit-table .diff-plus{color:#f08080;}
+.audit-table .diff-minus{color:#80d080;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was ist ein Lizenz-Audit?</h2>
+
+<p>Ein <strong>Lizenz-Audit</strong> ist eine formelle Überprüfung, bei der ein Softwarehersteller oder ein von ihm beauftragter Prüfer feststellt, ob ein Unternehmen seine Softwarelizenzen entsprechend den Vertragsbedingungen einsetzt. Das Unternehmen ist typischerweise vertraglich verpflichtet, ein solches Audit zu dulden und die nötigen Informationen bereitzustellen.</p>
+
+<p>Audits können erhebliche finanzielle Konsequenzen haben. Unternehmen, die mehr Software einsetzen als lizenziert (Unterlizenzierung), müssen Nachzahlungen leisten – oft zu höheren Preisen als reguläre Lizenzen, zuzüglich rückwirkender Gebühren. Oracle ist berühmt-berüchtigt für aggressive Auditpolitik: Das Unternehmen sendet regelmäßig Anfragen an Bestandskunden und nutzt komplexe Lizenzzählregeln (Named User, Processor-Lizenzen mit Faktoren für Virtualisierung), um erhebliche Nachzahlungen zu generieren. Einige dieser Audits enden mit Forderungen im siebenstelligen Bereich.</p>
+
+<p>Aber auch „normale" Hersteller wie Microsoft, SAP oder Adobe führen Audits durch. Für IT-Fachleute ist das Verständnis von Lizenz-Audits deshalb nicht nur für die Prüfung relevant – es ist eine ganz konkrete Berufsanforderung.</p>
+
+<h2>2) Typischer Ablauf eines Lizenz-Audits</h2>
+
+<ol>
+  <li><strong>Ankündigung:</strong> Der Hersteller schickt eine formelle Anfrage, oft mit kurzer Fristsetzung (14–30 Tage). Das Unternehmen kann selten ablehnen, wenn es vertraglich zur Duldung verpflichtet ist.</li>
+  <li><strong>Erfassung der installierten Software:</strong> Das Unternehmen muss eine vollständige Übersicht aller Installationen und Nutzer erstellen. Entweder selbst oder durch Tools des Herstellers.</li>
+  <li><strong>Abgleich mit Lizenzen:</strong> Die erfassten Nutzungen werden den vorliegenden Lizenzkäufen gegenübergestellt. Lizenztypen, Nutzungsbedingungen und Zählregeln müssen beachtet werden.</li>
+  <li><strong>Ergebnismitteilung:</strong> Der Prüfer präsentiert das Ergebnis. Bei Unterlizenzierung wird eine Nachzahlung gefordert.</li>
+  <li><strong>Verhandlung und Abschluss:</strong> Das Ergebnis ist oft verhandelbar. Unternehmen mit gutem SAM-System sind in einer stärkeren Verhandlungsposition.</li>
+</ol>
+
+<h2>3) Beispiel-Audit-Ergebnis</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Fiktives Audit-Ergebnis – Microsoft Server 2022</div>
+  <table class="audit-table">
+    <thead>
+      <tr>
+        <th>Produkt</th>
+        <th>Lizenziert</th>
+        <th>Eingesetzt</th>
+        <th>Differenz</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Windows Server 2022 Datacenter</td>
+        <td>4 Instanzen</td>
+        <td>4 Instanzen</td>
+        <td class="diff-minus">0</td>
+        <td class="gut">✓ OK</td>
+      </tr>
+      <tr>
+        <td>SQL Server 2022 Standard</td>
+        <td>5 Cores</td>
+        <td>8 Cores</td>
+        <td class="diff-plus">+3 Cores</td>
+        <td class="kritisch">✗ Unterlizenziert</td>
+      </tr>
+      <tr>
+        <td>Microsoft 365 Business</td>
+        <td>80 Nutzer</td>
+        <td>75 Nutzer</td>
+        <td class="diff-minus">−5</td>
+        <td class="warn">⚠ Überlizenziert</td>
+      </tr>
+      <tr>
+        <td>Remote Desktop CAL</td>
+        <td>20 CALs</td>
+        <td>34 Nutzer</td>
+        <td class="diff-plus">+14</td>
+        <td class="kritisch">✗ Unterlizenziert</td>
+      </tr>
+      <tr>
+        <td>Windows 11 Pro</td>
+        <td>120 Geräte</td>
+        <td>118 Geräte</td>
+        <td class="diff-minus">−2</td>
+        <td class="gut">✓ OK</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="sim-note">Nachzahlungsforderung: SQL Server +3 Cores + RDS-CAL +14 → je nach Listenpreis und rückwirkender Berechnung schnell 15.000–40.000 € Nachzahlung plus Strafaufschlag. Die überlizenzierte M365 kann nicht gegengerechnet werden.</div>
+</div>
+
+<h2>4) Software Asset Management (SAM)</h2>
+
+<p><strong>Software Asset Management (SAM)</strong> ist die systematische Verwaltung aller Softwarelizenzen, -installationen und -nutzungen eines Unternehmens. Ein gutes SAM-System ist die beste Vorbereitung auf ein Audit – und senkt gleichzeitig die Lizenzkosten durch Identifikation ungenutzter Lizenzen.</p>
+
+<p>SAM umfasst drei Kernprozesse: Inventarisierung (was ist installiert?), Lizenzmanagement (was ist lizenziert, zu welchen Bedingungen?) und Compliance-Monitoring (stimmt beides überein?). SAM-Tools wie Microsoft SCCM/Intune, Snow Software, Flexera oder ManageEngine automatisieren die Erfassung durch Agenten auf den Geräten.</p>
+
+<div class="hinweis">
+  <strong>Für IT-Azubis wichtig:</strong> SAM ist nicht nur eine Frage der Kostenoptimierung – es ist eine Compliance-Anforderung. Wer als IT-Administrator verantwortlich ist und keine Lizenzübersicht führt, macht sich bei einem Audit mitverantwortlich für die Folgen.
+</div>
+
+<h2>Zusammenfassung</h2>
+
+<p>Ein Lizenz-Audit ist eine formelle Prüfung, ob lizenzierte und eingesetzte Software übereinstimmen. Unterlizenzierung führt zu teuren Nachzahlungen. Oracle, Microsoft und SAP führen regelmäßig Audits durch. SAM (Software Asset Management) ist das systematische Inventar aller Lizenzen und Installationen und die wichtigste Schutzmaßnahme. SAM identifiziert gleichzeitig Überlizenzierung und senkt Kosten.</p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertragsarten im IT-Umfeld</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Vertrags-Spiel */
+.vt-szenarien{display:flex;flex-direction:column;gap:.65rem;}
+.vt-sz{background:#252525;border-radius:6px;padding:.9rem 1rem;}
+.vt-beschr{font-size:.88rem;color:#eee;margin-bottom:.6rem;}
+.vt-opts{display:flex;gap:.4rem;flex-wrap:wrap;}
+.vt-opt{background:#1a1a1a;border:2px solid #333;border-radius:4px;padding:.35rem .75rem;cursor:pointer;font-size:.82rem;color:#ccc;transition:.12s;}
+.vt-opt:hover:not(.locked){border-color:var(--gelb);}
+.vt-opt.richtig{border-color:#27ae60;background:#0d2318;color:#80d080;}
+.vt-opt.falsch{border-color:#c0392b;background:#2a0d0d;color:#f08080;}
+.vt-opt.locked{cursor:default;}
+.vt-fb{font-size:.82rem;color:#bbb;margin-top:.4rem;display:none;line-height:1.6;}
+.vt-fb.show{display:block;}
+
+/* Vertrags-Karten */
+.vk-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;}
+.vk-card{background:#252525;border-radius:6px;padding:1rem 1.1rem;border-left:3px solid var(--gelb);}
+.vk-titel{font-size:.9rem;font-weight:700;color:#eee;margin-bottom:.3rem;}
+.vk-kernpunkt{font-size:.82rem;color:var(--gelb);font-weight:600;margin-bottom:.2rem;}
+.vk-txt{font-size:.82rem;color:#bbb;line-height:1.6;}
+.vk-it{font-size:.77rem;color:#888;margin-top:.3rem;font-style:italic;}
+.vk-it::before{content:'IT-Beispiel: ';}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Warum der Vertragstyp so wichtig ist</h2>
+
+<p>Im IT-Bereich werden ständig Leistungen beauftragt – Software entwickeln, Hardware kaufen, Wartung durchführen, Cloud nutzen. Welcher Vertragstyp gilt, bestimmt: Wer hat welche Pflichten? Was sind die Gewährleistungsrechte? Wann ist die Vergütung fällig? Wer trägt das Risiko bei Nichterfüllung?</p>
+
+<p>Ein falscher Vertragstyp kann teuer werden: Wenn ein Entwickler als „Dienstleistung" beauftragt wird (Dienstvertrag), schuldet er nur Bemühen – kein Ergebnis. Wird dasselbe als Werkvertrag vereinbart, schuldet er das fertige Werk und haftet für Mängel.</p>
+
+<h2>2) Die vier wichtigsten Vertragstypen</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Vertragstypen im IT-Umfeld</div>
+  <div class="vk-grid">
+    <div class="vk-card">
+      <div class="vk-titel">Kaufvertrag (§ 433 BGB)</div>
+      <div class="vk-kernpunkt">Schuldet: Eigentumsübertragung</div>
+      <div class="vk-txt">Verkäufer überträgt Eigentum an der Sache. Käufer zahlt Kaufpreis. Gewährleistung: 2 Jahre ab Lieferung. Mängel müssen gerügt werden.</div>
+      <div class="vk-it">Laptop-Kauf, Server-Beschaffung, Kauf von Software-Datenträgern</div>
+    </div>
+    <div class="vk-card">
+      <div class="vk-titel">Werkvertrag (§ 631 BGB)</div>
+      <div class="vk-kernpunkt">Schuldet: Konkretes Ergebnis (Werk)</div>
+      <div class="vk-txt">Auftragnehmer schuldet ein mangelfreies Werk. Vergütung fällig erst nach Abnahme. Gewährleistung: 2 Jahre nach Abnahme. Auftraggeber hat Abnahmerecht und -pflicht.</div>
+      <div class="vk-it">Softwareentwicklung nach Lastenheft, Website-Erstellung, Netzwerkinstallation mit abnahmepflichtiger Leistung</div>
+    </div>
+    <div class="vk-card">
+      <div class="vk-titel">Dienstvertrag (§ 611 BGB)</div>
+      <div class="vk-kernpunkt">Schuldet: Tätigkeit (kein Ergebnis)</div>
+      <div class="vk-txt">Auftragnehmer schuldet die Erbringung von Dienstleistungen – unabhängig vom Erfolg. Vergütung zeitbasiert (Stunden/Tage). Kein Gewährleistungsrecht auf ein Ergebnis.</div>
+      <div class="vk-it">IT-Beratung nach Tagessatz, Projektmanagement, externe Fachkraft im Unternehmen einsetzen</div>
+    </div>
+    <div class="vk-card">
+      <div class="vk-titel">Mietvertrag (§ 535 BGB)</div>
+      <div class="vk-kernpunkt">Schuldet: Gebrauchsüberlassung</div>
+      <div class="vk-txt">Vermieter überlässt Gebrauch einer Sache gegen Mietzins. Kein Eigentumsübergang. Vermieter muss mangelfreien Zustand während der Mietzeit erhalten.</div>
+      <div class="vk-it">Cloud-Server mieten, Software-Abo (SaaS), Hardware-Leasing, Rechenzentrums-Fläche</div>
+    </div>
+  </div>
+  <div class="sim-note">Kritischer Unterschied Werkvertrag vs. Dienstvertrag: Beim Werkvertrag wird ein Ergebnis geschuldet und das Vergütungsrisiko liegt beim Auftragnehmer (kein fertiges Werk = kein Geld). Beim Dienstvertrag wird nur die Tätigkeit geschuldet – der Auftraggeber bezahlt auch wenn das Projekt scheitert.</div>
+</div>
+
+<h2>3) Welcher Vertrag passt? – Szenarien-Spiel</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Erkenne den richtigen Vertragstyp</div>
+  <div class="vt-szenarien" id="vt-szenarien"></div>
+</div>
+
+<h2>4) Wichtige Klauseln in IT-Verträgen</h2>
+
+<table>
+  <thead><tr><th>Klausel</th><th>Bedeutung</th></tr></thead>
+  <tbody>
+    <tr><td><strong>SLA-Klausel</strong></td><td>Definiert Verfügbarkeits-, Reaktionszeit- und Lösungszeitgarantien. Bei Verletzung: Vertragsstrafe oder Kündigung. Mehr dazu im Kurs <a href="https://informatik-pruefung.de/kurse/it-recht-lizenzen/lektionen/service-level-agreement/">IT-Recht</a>.</td></tr>
+    <tr><td><strong>Datenschutzklausel / AV-Vertrag</strong></td><td>Wenn der Auftragnehmer personenbezogene Daten verarbeitet, ist ein Auftragsverarbeitungsvertrag (<a href="https://informatik-pruefung.de/kurse/dsgvo-datenschutz/lektionen/auftragsverarbeitungsvertrag/">AVV</a>) nach DSGVO verpflichtend.</td></tr>
+    <tr><td><strong>Haftungsbegrenzung</strong></td><td>Viele IT-Verträge begrenzen die Haftung auf den Auftragswert. AGB-rechtlich muss das korrekt formuliert sein, sonst unwirksam.</td></tr>
+    <tr><td><strong>Urheberrechtsklausel</strong></td><td>Wem gehört der entwickelte Code? Ohne explizite Übertragung der Nutzungsrechte behält der Entwickler das Urheberrecht.</td></tr>
+    <tr><td><strong>Abnahmeregeln</strong></td><td>Beim Werkvertrag: Wann gilt das Werk als abgenommen? Welche Testfälle müssen bestehen? Stillschweigende Abnahme nach x Tagen?</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Kaufvertrag: Eigentumsübergang, Gewährleistung 2 Jahre. Werkvertrag: Konkretes Ergebnis wird geschuldet, Vergütung erst nach Abnahme, Mängelgewährleistung 2 Jahre. Dienstvertrag: Tätigkeit wird geschuldet (kein Ergebnis), zeitbasierte Vergütung, kein Gewährleistungsrecht auf Erfolg. Mietvertrag: Gebrauchsüberlassung ohne Eigentumsübergang. Wichtige Klauseln: SLA, AVV (DSGVO), Haftungsbegrenzung, Urheberrecht, Abnahmeregeln.</p>
+
+</div>
+<script>
+const vtSzenarien=[
+  {
+    beschr:'🏢 Ein Unternehmen beauftragt eine Agentur, eine Webanwendung zu entwickeln. Die Anforderungen sind im Pflichtenheft definiert. Abnahme erfolgt nach erfolgreichen Tests. Welcher Vertrag?',
+    opts:['Kaufvertrag','Werkvertrag','Dienstvertrag','Mietvertrag'],
+    r:1,
+    e:'Werkvertrag: Es wird ein konkretes Werk (die fertige Webanwendung nach Pflichtenheft) geschuldet. Vergütung fällig nach Abnahme. Die Agentur haftet für Mängel (2 Jahre Gewährleistung).'
+  },
+  {
+    beschr:'💻 Ein Unternehmen bucht 50 Microsoft-365-Lizenzen für monatlich 15 €/Nutzer. Die Software läuft auf Microsoft-Servern. Welcher Vertrag?',
+    opts:['Kaufvertrag','Werkvertrag','Dienstvertrag','Mietvertrag / SaaS-Abo'],
+    r:3,
+    e:'Mietvertrag (bzw. SaaS-Abonnement): Es wird kein Eigentum übertragen. Microsoft überlässt die Nutzung der Software gegen monatliche Zahlung. Bei Kündigung endet das Nutzungsrecht.'
+  },
+  {
+    beschr:'🧑‍💻 Ein IT-Beratungsunternehmen stellt für 6 Monate einen Senior-Consultant zur Verfügung, der nach Tagessatz abrechnet. Welcher Vertrag gilt typischerweise?',
+    opts:['Kaufvertrag','Werkvertrag','Dienstvertrag','Mietvertrag'],
+    r:2,
+    e:'Dienstvertrag: Die Tätigkeit wird geschuldet (Consulting nach Tagessatz) – kein konkretes Ergebnis. Das Unternehmen bezahlt für die aufgewendete Zeit, nicht für den Projekterfolg.'
+  },
+  {
+    beschr:'🖨 Ein Unternehmen kauft 20 Drucker bei einem Händler. Welcher Vertrag?',
+    opts:['Kaufvertrag','Werkvertrag','Dienstvertrag','Mietvertrag'],
+    r:0,
+    e:'Kaufvertrag: Eigentum an den Druckern geht auf den Käufer über. Gewährleistung: 2 Jahre. Offensichtliche Mängel müssen unverzüglich gerügt werden.'
+  },
+];
+
+document.getElementById('vt-szenarien').innerHTML=vtSzenarien.map((s,i)=>`
+  <div class="vt-sz" id="vtsz-${i}">
+    <div class="vt-beschr">${s.beschr}</div>
+    <div class="vt-opts">${s.opts.map((o,j)=>`<div class="vt-opt" onclick="checkVT(${i},${j})">${o}</div>`).join('')}</div>
+    <div class="vt-fb" id="vtfb-${i}"></div>
+  </div>`).join('');
+
+function checkVT(qi,oi){
+  const item=document.getElementById('vtsz-'+qi);
+  if(item.dataset.done)return;
+  item.dataset.done='1';
+  const q=vtSzenarien[qi];
+  item.querySelectorAll('.vt-opt').forEach((o,j)=>{o.classList.add('locked');if(j===q.r)o.classList.add('richtig');else if(j===oi&&oi!==q.r)o.classList.add('falsch');});
+  const fb=document.getElementById('vtfb-'+qi);
+  fb.className='vt-fb show';
+  fb.textContent=(oi===q.r?'✓ Richtig! ':'✗ Falsch. ')+q.e;
+}
+</script>
+</body>
+</html>

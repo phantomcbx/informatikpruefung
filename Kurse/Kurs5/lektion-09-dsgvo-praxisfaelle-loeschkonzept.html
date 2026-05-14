@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSGVO in der Praxis – Löschkonzept und Fallbeispiele</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Fallbeispiele */
+.fall-item{background:#252525;border-radius:6px;overflow:hidden;margin-bottom:.6rem;cursor:pointer;border:2px solid #333;transition:.15s;}
+.fall-item:hover,.fall-item.open{border-color:var(--gelb);}
+.fall-head{display:flex;align-items:center;gap:.9rem;padding:.75rem 1rem;}
+.fall-icon{font-size:1.1rem;flex-shrink:0;}
+.fall-titel{font-size:.9rem;font-weight:700;color:#eee;flex:1;}
+.fall-arrow{color:#888;font-size:.8rem;transition:transform .2s;}
+.fall-item.open .fall-arrow{transform:rotate(90deg);}
+.fall-body{display:none;padding:.9rem 1.1rem;background:#1f1f1f;border-top:1px solid #2e2e2e;font-size:.87rem;color:#bbb;line-height:1.75;}
+.fall-item.open .fall-body{display:block;}
+.fall-problem{font-size:.83rem;color:#f08080;margin:.5rem 0 .25rem;font-weight:700;}
+.fall-loesung{font-size:.83rem;color:#80d080;font-weight:700;margin-top:.6rem;}
+.fall-norm{display:inline-block;background:#2a2200;color:var(--gelb);font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:8px;margin-left:.3rem;}
+
+/* Löschfristen-Tabelle markiert */
+.lf-pflicht{color:#f08080;font-size:.82rem;}
+.lf-empf{color:var(--gelb);font-size:.82rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Das Löschkonzept – warum Daten löschen so schwierig ist</h2>
+
+<p>Das Recht auf Löschung klingt simpel: Nutzer verlangt Löschung, Daten werden gelöscht. In der Praxis ist es deutlich komplizierter. Die meisten Unternehmen haben keine systematische Übersicht darüber, wo überall Daten eines bestimmten Nutzers gespeichert sind. Daten können in der Produktionsdatenbank, in Backups, in Export-Dateien, in E-Mail-Archiven, in Analytics-Tools und beim Cloud-Anbieter liegen – oft gleichzeitig.</p>
+
+<p>Ein <strong>Löschkonzept</strong> ist deshalb ein essenzielles Dokument der DSGVO-Compliance. Es legt für jeden Datentyp fest: wie lange er aufbewahrt wird, wann und wie er gelöscht wird und wer dafür zuständig ist. Dabei müssen gesetzliche Aufbewahrungspflichten berücksichtigt werden – denn nicht alles darf sofort gelöscht werden, auch wenn ein Nutzer es verlangt.</p>
+
+<p>Der Konflikt zwischen Löschrecht und Aufbewahrungspflicht ist eines der häufigsten Prüfungsthemen. Die Faustregel: Gesetzliche Aufbewahrungspflichten haben Vorrang vor dem Löschanspruch – aber nur solange, bis die Pflicht erfüllt ist. Danach muss die Löschung unverzüglich erfolgen.</p>
+
+<table>
+  <thead><tr><th>Datenkategorie</th><th>Aufbewahrungsfrist</th><th>Rechtsgrundlage</th></tr></thead>
+  <tbody>
+    <tr><td>Rechnungen, Buchungsbelege</td><td class="lf-pflicht">10 Jahre</td><td>§ 147 AO, § 257 HGB</td></tr>
+    <tr><td>Handels- und Geschäftsbriefe (inkl. E-Mail)</td><td class="lf-pflicht">6 Jahre</td><td>§ 257 HGB</td></tr>
+    <tr><td>Lohnunterlagen</td><td class="lf-pflicht">10 Jahre</td><td>§ 147 AO</td></tr>
+    <tr><td>Bewerbungsunterlagen nach Absage</td><td class="lf-empf">Max. 6 Monate</td><td>AGG (Antidiskriminierungsschutz), dann löschen</td></tr>
+    <tr><td>Kundendaten nach Vertragsende</td><td class="lf-empf">Bis Ablauf aller Fristen</td><td>Solange Gewährleistung oder Ansprüche möglich</td></tr>
+    <tr><td>Server-Logs (IP-Adressen)</td><td class="lf-empf">7 Tage bis max. 4 Wochen</td><td>Nur so lange wie für Fehlerdiagnose nötig</td></tr>
+    <tr><td>Videoüberwachungs-Aufnahmen</td><td class="lf-empf">Max. 72 Stunden</td><td>Wenn kein Vorfall – längere Speicherung unzulässig</td></tr>
+    <tr><td>Newsletter-Einwilligungen</td><td class="lf-empf">Solange Newsletter-Versand läuft + Nachweisverpflichtung</td><td>Rechenschaftspflicht DSGVO</td></tr>
+  </tbody>
+</table>
+
+<h2>2) Praxisfälle – häufige Datenschutzverstöße</h2>
+
+<p>Die folgenden Fälle basieren auf typischen Situationen, die in realen Unternehmen auftreten und in Bußgeldverfahren oder Abmahnungen geendet haben. Sie dienen dazu, das abstrakte Datenschutzrecht an konkreten Beispielen greifbar zu machen. Klappe jeden Fall auf, um das Problem und die korrekte Lösung zu sehen.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Praxisfälle – Wo liegt der DSGVO-Verstoß?</div>
+
+  <div class="fall-item" onclick="toggleFall(this)">
+    <div class="fall-head"><div class="fall-icon">📧</div><div class="fall-titel">Fall 1: „Opt-out reicht doch für den Newsletter"</div><div class="fall-arrow">›</div></div>
+    <div class="fall-body">
+      Beim Kaufabschluss wird der Nutzer mit einem vorausgefüllten Häkchen für den Newsletter eingetragen. Er kann ihn abwählen (Opt-out), aber die meisten übersehen das. Das Unternehmen argumentiert: „Der Nutzer hat nicht widersprochen, also hat er zugestimmt."
+      <div class="fall-problem">Verstoß: Vorausgefüllte Felder und Opt-out sind keine wirksame Einwilligung. Eine Einwilligung muss durch eine aktive Handlung (Opt-in) erteilt werden. <span class="fall-norm">Art. 6 + Art. 7 DSGVO</span></div>
+      <div class="fall-loesung">Lösung: Leere Checkbox für Newsletter, explizite Opt-in-Handlung, separate Einwilligung die nicht mit dem Kaufvertrag verknüpft ist.</div>
+    </div>
+  </div>
+
+  <div class="fall-item" onclick="toggleFall(this)">
+    <div class="fall-head"><div class="fall-icon">☁️</div><div class="fall-titel">Fall 2: CRM-System eines US-Anbieters ohne AVV</div><div class="fall-arrow">›</div></div>
+    <div class="fall-body">
+      Ein Unternehmen nutzt ein US-amerikanisches CRM-System für Kundendaten. Das System wurde per Kreditkarte gebucht und läuft seit Jahren. Ein AVV wurde nie abgeschlossen, weil der Geschäftsführer dachte, die AGB des Anbieters würden ausreichen.
+      <div class="fall-problem">Gleich zwei Verstöße: (1) Fehlender AVV nach Art. 28 DSGVO. (2) Datenübermittlung in die USA ohne gültiges Übertragungsinstrument – die AGB ersetzen keine Standardvertragsklauseln. <span class="fall-norm">Art. 28 + Art. 44 ff. DSGVO</span></div>
+      <div class="fall-loesung">Lösung: AVV beim Anbieter abschließen (die meisten großen US-Anbieter bieten ihn an). Prüfen, ob Standardvertragsklauseln oder EU-US Data Privacy Framework als Übertragungsgrundlage gilt. Ggf. auf EU-Serverstandort wechseln.</div>
+    </div>
+  </div>
+
+  <div class="fall-item" onclick="toggleFall(this)">
+    <div class="fall-head"><div class="fall-icon">🔓</div><div class="fall-titel">Fall 3: Ehemaliger Mitarbeiter hat noch Systemzugang</div><div class="fall-arrow">›</div></div>
+    <div class="fall-body">
+      Eine Mitarbeiterin kündigt. Ihre Zugangsdaten werden erst drei Wochen später deaktiviert – die IT-Abteilung hat die Abmeldung nicht erhalten. In dieser Zeit greift die Mitarbeiterin noch auf das CRM zu und exportiert Kundendaten.
+      <div class="fall-problem">Verstoß: Fehlende Zugriffskontrolle (TOM) und fehlendes Offboarding-Prozedere. Der Datenzugriff war unbefugt – das stellt eine meldepflichtige Datenschutzverletzung dar. <span class="fall-norm">Art. 32 DSGVO + Art. 33 DSGVO (Meldepflicht)</span></div>
+      <div class="fall-loesung">Lösung: Standardisierter Offboarding-Prozess mit sofortiger Deaktivierung aller Zugänge am letzten Arbeitstag. Automatisierte Erinnerungen an IT beim HR-Prozess. Regelmäßige Berechtigungsprüfung (wer hat noch Zugang zu was?).</div>
+    </div>
+  </div>
+
+  <div class="fall-item" onclick="toggleFall(this)">
+    <div class="fall-head"><div class="fall-icon">🗑️</div><div class="fall-titel">Fall 4: „Löschen" durch Umbenennen des Ordners</div><div class="fall-arrow">›</div></div>
+    <div class="fall-body">
+      Ein Nutzer stellt einen Löschantrag. Das Unternehmen verschiebt den Datensatz in einem Ordner namens „Archiv_gelöscht" und teilt dem Nutzer mit, die Daten seien gelöscht. Tatsächlich sind die Daten noch vollständig vorhanden und abrufbar.
+      <div class="fall-problem">Verstoß: Eine bloße Umbenennung oder Verschiebung ist keine Löschung im datenschutzrechtlichen Sinne. Daten müssen so vernichtet werden, dass eine Wiederherstellung nicht mehr möglich ist. Die unwahre Auskunft an den Nutzer ist ein zusätzlicher Verstoß. <span class="fall-norm">Art. 17 DSGVO</span></div>
+      <div class="fall-loesung">Lösung: Daten technisch sicher löschen (DSGVO-konformes Löschverfahren, z.B. nach DIN 66399). Backups einbeziehen. Anschließend dem Nutzer wahrheitsgemäß bestätigen.</div>
+    </div>
+  </div>
+
+  <div class="fall-item" onclick="toggleFall(this)">
+    <div class="fall-head"><div class="fall-icon">📱</div><div class="fall-titel">Fall 5: App fordert zu viele Berechtigungen</div><div class="fall-arrow">›</div></div>
+    <div class="fall-body">
+      Eine To-do-App fordert beim ersten Start Zugriff auf Mikrofon, Kontakte, Standort und Kamera – obwohl keine dieser Funktionen für eine To-do-App nötig wäre. Die AGB enthalten irgendwo einen Hinweis darauf.
+      <div class="fall-problem">Verstoß gegen das Datenminimierungsprinzip: Es dürfen nur die Daten erhoben werden, die für den Zweck unbedingt nötig sind. Versteckter Hinweis in AGB ersetzt nicht die Transparenzpflicht beim Datenerheben. <span class="fall-norm">Art. 5 Abs. 1 c + Art. 13 DSGVO</span></div>
+      <div class="fall-loesung">Lösung: Privacy by Design – nur die wirklich notwendigen Berechtigungen anfragen. Berechtigungen kontextbezogen anfordern (erst wenn die Funktion genutzt wird). Klar erklären, wofür jede Berechtigung verwendet wird.</div>
+    </div>
+  </div>
+</div>
+
+<h2>Zusammenfassung</h2>
+
+<p>Ein Löschkonzept dokumentiert für jeden Datentyp die Aufbewahrungsfrist und den Löschprozess. Gesetzliche Aufbewahrungspflichten (Rechnungen 10 Jahre, Handelsbriefe 6 Jahre) haben Vorrang vor dem Löschanspruch. Häufige Praxisverstöße: Opt-out statt Opt-in beim Newsletter, fehlender AVV bei Cloud-Diensten, aktive Zugänge nach Mitarbeiterausscheiden, Scheinlöschung durch Umbenennen und übermäßige App-Berechtigungen gegen das Datenminimierungsprinzip.</p>
+
+</div>
+<script>
+function toggleFall(el){el.classList.toggle('open');}
+</script>
+</body>
+</html>

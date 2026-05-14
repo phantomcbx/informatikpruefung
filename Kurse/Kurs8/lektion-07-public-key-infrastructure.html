@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Public Key Infrastructure (PKI)</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.pki-tree{display:flex;flex-direction:column;gap:.4rem;}
+.pki-level{display:flex;gap:.75rem;align-items:flex-start;padding:.7rem 1rem;border-radius:6px;}
+.pki-level.root{background:#2a2200;border-left:4px solid var(--gelb);margin-left:0;}
+.pki-level.inter{background:#1a2a3a;border-left:4px solid #4f8ef7;margin-left:1.5rem;}
+.pki-level.end{background:#0d2318;border-left:4px solid #27ae60;margin-left:3rem;}
+.pki-icon{font-size:1rem;flex-shrink:0;margin-top:.15rem;}
+.pki-txt{font-size:.86rem;line-height:1.65;}
+.pki-txt strong{display:block;font-size:.88rem;}
+.root .pki-txt strong{color:var(--gelb);}
+.inter .pki-txt strong{color:#8ab4d4;}
+.end .pki-txt strong{color:#80d080;}
+.pki-txt span{color:#999;font-size:.82rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Die PKI – Vertrauen im großen Maßstab</h2>
+
+<p><a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/digitale-signatur-zertifikate/">Digitale Zertifikate</a> lösen das Identitätsproblem – aber nur, wenn wir der ausstellenden Stelle vertrauen. Wer bestätigt eigentlich, dass ein Zertifikat echt ist? Die Antwort ist die <strong>Public Key Infrastructure (PKI)</strong>: ein System aus Vertrauensankern, Prozessen und Organisationen, das die Ausstellung, Verwaltung und den Widerruf von Zertifikaten regelt.</p>
+
+<p>Die PKI funktioniert nach dem Prinzip der Vertrauenskette: Dein Browser vertraut einer kleinen Anzahl von Stammzertifizierungsstellen (Root CAs), deren Zertifikate fest in das Betriebssystem oder den Browser eingebaut sind. Diese Root CAs signieren Zertifikate für Intermediate CAs, die wiederum Server-Zertifikate ausstellen. Weil der Browser der Root CA vertraut, vertraut er transitiv auch dem Serverzertifikat – vorausgesetzt die Kette ist vollständig und gültig.</p>
+
+<div class="sim">
+  <div class="sim-lbl">PKI-Vertrauenshierarchie</div>
+  <div class="pki-tree">
+    <div class="pki-level root">
+      <div class="pki-icon">🏛️</div>
+      <div class="pki-txt">
+        <strong>Root CA (Stammzertifizierungsstelle)</strong>
+        <span>Selbst-signiert. Im Browser/OS vorinstalliert. Offline aufbewahrt und extrem gesichert. Beispiele: DigiCert Root, Let's Encrypt Root X1, T-TeleSec GlobalRoot.</span>
+      </div>
+    </div>
+    <div class="pki-level inter">
+      <div class="pki-icon">🏢</div>
+      <div class="pki-txt">
+        <strong>Intermediate CA (Zwischenzertifizierungsstelle)</strong>
+        <span>Von der Root CA signiert. Stellt Server-Zertifikate aus. Bei Kompromittierung kann sie widerrufen werden, ohne die Root zu gefährden.</span>
+      </div>
+    </div>
+    <div class="pki-level end">
+      <div class="pki-icon">🌐</div>
+      <div class="pki-txt">
+        <strong>End-Entity-Zertifikat (Serverzertifikat)</strong>
+        <span>Das <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/digitale-signatur-zertifikate/" style="color:#80d080">X.509-Zertifikat</a> für www.musterbank.de. Von der Intermediate CA signiert. Gültig 90 Tage (Let's Encrypt) bis 1 Jahr.</span>
+      </div>
+    </div>
+  </div>
+  <div class="sim-note">Der Browser prüft beim <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/tls-ssl-https-handshake/" style="color:var(--gelb)">TLS-Handshake</a>: Ist das Serverzertifikat von einer vertrauenswürdigen CA signiert? → Intermediate CA im Zertifikat vorhanden? → Root CA im Trust Store? Fehlt ein Glied: Sicherheitswarnung.</div>
+</div>
+
+<h2>2) Zertifikatswiderruf und Certificate Transparency</h2>
+
+<p>Zertifikate können vor Ablauf ungültig werden – wenn der Private Key kompromittiert wurde oder die Organisation aufgehört hat zu existieren. Widerrufsmechanismen:</p>
+
+<table>
+  <thead><tr><th>Mechanismus</th><th>Funktionsweise</th></tr></thead>
+  <tbody>
+    <tr><td><strong>CRL</strong> (Certificate Revocation List)</td><td>Regelmäßig veröffentlichte Liste widerrufener <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/digitale-signatur-zertifikate/">Zertifikate</a> – Browser lädt herunter und prüft</td></tr>
+    <tr><td><strong>OCSP</strong> (Online Certificate Status Protocol)</td><td>Echtzeit-Statusabfrage für ein einzelnes Zertifikat bei der CA</td></tr>
+    <tr><td><strong>OCSP Stapling</strong></td><td>Server liefert signierte OCSP-Antwort gleich mit – kein separater Browser-Request</td></tr>
+    <tr><td><strong>Certificate Transparency (CT)</strong></td><td>Alle CAs müssen ausgestellte Zertifikate in öffentlichen Logs eintragen – Missbrauch erkennbar. Relevant für <a href="https://informatik-pruefung.de/kurse/it-sicherheit-grundlagen/lektionen/man-in-the-middle/">MitM-Schutz</a>.</td></tr>
+  </tbody>
+</table>
+
+<h2>3) Let's Encrypt – HTTPS für alle</h2>
+
+<p>Bis 2015 kosteten <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/digitale-signatur-zertifikate/">TLS-Zertifikate</a> Geld und mussten manuell beantragt und installiert werden. <strong>Let's Encrypt</strong> hat das verändert: kostenlose DV-Zertifikate, per ACME-Protokoll vollautomatisch ausgestellt und alle 90 Tage erneuert. Das hat maßgeblich dazu beigetragen, dass HTTPS heute zum Standard wurde – über 90 % aller aufgerufenen Seiten laufen per <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/tls-ssl-https-handshake/">HTTPS</a>. Die kurze Laufzeit erzwingt Automatisierung und verkürzt Kompromittierungsfenster.</p>
+
+<h2>Zusammenfassung</h2>
+
+<p>PKI organisiert Vertrauen in der Public-Key-Kryptografie durch Root CAs → Intermediate CAs → End-Entity-Zertifikate. Browser vertrauen Root CAs transitiv. CRL und OCSP ermöglichen Zertifikatswiderruf. Certificate Transparency macht CA-Missbrauch erkennbar. Let's Encrypt macht <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/tls-ssl-https-handshake/">HTTPS</a> für alle zugänglich. Der konkrete Einsatz im Verbindungsaufbau → <a href="https://informatik-pruefung.de/kurse/verschluesselung-kryptografie/lektionen/tls-ssl-https-handshake/">L8 TLS-Handshake</a>.</p>
+
+</div>
+</body>
+</html>

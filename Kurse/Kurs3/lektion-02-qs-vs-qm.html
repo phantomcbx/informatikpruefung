@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qualitätssicherung vs. Qualitätsmanagement</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Pyramide QM */
+.qm-pyramid{display:flex;flex-direction:column;gap:.4rem;margin:.5rem 0;}
+.qm-layer{border-radius:5px;padding:.65rem 1rem;font-size:.86rem;}
+.qm-layer strong{display:block;font-size:.9rem;margin-bottom:.15rem;}
+.l-total{background:#2a2200;border:1px solid var(--gelb);color:var(--gelb);}
+.l-total strong{color:var(--gelb);}
+.l-qa{background:#1a2a3a;border:1px solid #4f8ef7;color:#8ab4d4;}
+.l-qa strong{color:#8ab4d4;}
+.l-qc{background:#2a1a1a;border:1px solid #e67e22;color:#e67e22;}
+.l-qc strong{color:#e67e22;}
+
+/* Qualitätskosten */
+.qkosten-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:.5rem 0;}
+.qk-card{background:#252525;border-radius:6px;padding:.9rem 1rem;}
+.qk-titel{font-size:.83rem;font-weight:700;margin-bottom:.4rem;}
+.qk-card.prev .qk-titel{color:#80d080;}
+.qk-card.fehl .qk-titel{color:#f08080;}
+.qk-txt{font-size:.82rem;color:#bbb;line-height:1.6;}
+.qk-bsp{font-size:.77rem;color:#888;margin-top:.3rem;font-style:italic;}
+.qk-bsp::before{content:'Beispiele: ';}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Zwei Seiten derselben Medaille</h2>
+
+<p>Die Begriffe <strong>Qualitätssicherung (QS)</strong> und <strong>Qualitätsmanagement (QM)</strong> werden im Alltag oft synonym verwendet – sind es aber nicht. Sie beschreiben unterschiedliche Ebenen der Qualitätsarbeit, die aber eng zusammenhängen.</p>
+
+<ul>
+  <li><strong>Qualitätssicherung (QS):</strong> Alle operativen Maßnahmen, die direkt prüfen oder sicherstellen, dass ein Produkt die Qualitätsanforderungen erfüllt. QS ist produktbezogen und meist technisch: Tests, Reviews, Inspektionen. Sie läuft während und nach der Entwicklung.</li>
+  <li><strong>Qualitätsmanagement (QM):</strong> Die übergeordnete Steuerung und Koordination aller qualitätsbezogenen Aktivitäten einer Organisation. QM umfasst QS, geht aber darüber hinaus: Qualitätspolitik, Qualitätsziele, Prozesse, Dokumentation, Audits, kontinuierliche Verbesserung.</li>
+</ul>
+
+<div class="sim">
+  <div class="sim-lbl">Einordnung: QC, QA und QM</div>
+  <div class="qm-pyramid">
+    <div class="qm-layer l-total">
+      <strong>Qualitätsmanagement (QM)</strong>
+      Strategische Steuerung aller qualitätsbezogenen Aktivitäten. Umfasst Qualitätspolitik, Ziele, Prozesse, Dokumentation, Audits. Basis: ISO 9001. Entscheidet: Was ist Qualität für uns, und wie erreichen wir sie systematisch?
+    </div>
+    <div class="qm-layer l-qa">
+      <strong>Qualitätssicherung (QA – Quality Assurance)</strong>
+      Prozessorientiert. Stellt sicher, dass die richtigen Prozesse angewendet werden, die zu Qualität führen. Code Reviews, Testprozesse definieren, Coding Guidelines. Verhindert Fehler durch gute Prozesse.
+    </div>
+    <div class="qm-layer l-qc">
+      <strong>Qualitätskontrolle (QC – Quality Control)</strong>
+      Produktorientiert. Prüft das fertige (oder teilfertige) Produkt auf Fehler. Unit-Tests, Systemtests, Abnahmetests, manuelle Prüfungen. Findet Fehler nach der Entstehung.
+    </div>
+  </div>
+  <div class="sim-note">Merksatz: QC findet Fehler – QA verhindert sie – QM koordiniert beides. In der Praxis werden QA und QC oft zusammen als „QS" bezeichnet.</div>
+</div>
+
+<h2>2) Qualitätsmerkmale im Entwicklungsprozess verankern</h2>
+
+<p>Ein häufiger Fehler: Qualitätssicherung beginnt erst am Ende des Projekts – wenn die Software „fertig" ist. Dann sind Fehler teuer zu beheben. Je früher ein Fehler entdeckt wird, desto günstiger ist die Korrektur. Dies nennt man das <strong>Fehlerkostenprinzip</strong> (oder „Cost of Quality"):</p>
+
+<table>
+  <thead><tr><th>Phase der Fehlerentdeckung</th><th>Relative Behebungskosten</th></tr></thead>
+  <tbody>
+    <tr><td>Anforderungsphase</td><td>1× (Basis)</td></tr>
+    <tr><td>Design / Architektur</td><td>ca. 5×</td></tr>
+    <tr><td>Implementierung</td><td>ca. 10×</td></tr>
+    <tr><td>Test vor Auslieferung</td><td>ca. 20×</td></tr>
+    <tr><td>Produktion (nach Auslieferung)</td><td>ca. 100×</td></tr>
+  </tbody>
+</table>
+
+<p>Daher ist das Ziel moderner QS, Qualität in den gesamten Entwicklungsprozess einzubauen – von der Anforderungsanalyse bis zum Betrieb – statt sie am Ende „hineinzuprüfen".</p>
+
+<h2>3) Qualitätskosten</h2>
+
+<p>Qualitätsarbeit kostet Geld – aber Qualitätsmängel kosten mehr. Die Gesamtqualitätskosten setzen sich aus zwei Teilen zusammen:</p>
+
+<div class="sim">
+  <div class="sim-lbl">Qualitätskosten – Prävention vs. Fehlerkosten</div>
+  <div class="qkosten-grid">
+    <div class="qk-card prev">
+      <div class="qk-titel">Präventionskosten (gut investiert)</div>
+      <div class="qk-txt">Entstehen durch proaktive Maßnahmen zur Fehlervermeidung. Senken langfristig die Gesamtkosten.</div>
+      <div class="qk-bsp">Schulungen, Code Reviews, Testautomatisierung aufbauen, QM-Prozesse definieren, Anforderungsreviews</div>
+    </div>
+    <div class="qk-card prev" style="border-top:3px solid #4f8ef7;">
+      <div class="qk-titel" style="color:#8ab4d4;">Prüfkosten (notwendig)</div>
+      <div class="qk-txt">Entstehen durch Überprüfung von Produkten und Prozessen. Notwendig, aber nicht wertschöpfend.</div>
+      <div class="qk-bsp">Manuelle Tests, Abnahmetests, Audits, Inspektionen, Messung von Qualitätskennzahlen</div>
+    </div>
+    <div class="qk-card fehl">
+      <div class="qk-titel">Interne Fehlerkosten (vermeidbar)</div>
+      <div class="qk-txt">Entstehen wenn Fehler vor der Auslieferung entdeckt werden. Teuer, aber besser als externe Fehler.</div>
+      <div class="qk-bsp">Nacharbeit, Bugfixing, erneutes Testen, Verzögerungen durch Fehler</div>
+    </div>
+    <div class="qk-card fehl">
+      <div class="qk-titel">Externe Fehlerkosten (sehr teuer)</div>
+      <div class="qk-txt">Entstehen wenn Fehler erst beim Kunden auftreten. Umfassen direkte Kosten und Reputationsschäden.</div>
+      <div class="qk-bsp">Garantieleistungen, Kundenbeschwerden, Produktrückrufe, Vertragsstrafen, Reputationsverlust</div>
+    </div>
+  </div>
+  <div class="sim-note">Die optimale Qualitätsstrategie: Mehr in Prävention investieren, um Fehlerkosten drastisch zu senken. Studien zeigen: Jeder Euro in Prävention spart 3–10 Euro an Fehlerkosten.</div>
+</div>
+
+<h2>4) Konstruktive vs. analytische QS-Maßnahmen</h2>
+
+<table>
+  <thead><tr><th>Typ</th><th>Beschreibung</th><th>Beispiele</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Konstruktive Maßnahmen</strong></td>
+      <td>Qualität wird eingebaut – Fehler werden von vornherein verhindert</td>
+      <td>Coding Standards, Design Reviews, Pair Programming, Checklisten für Anforderungen, bewährte Frameworks</td>
+    </tr>
+    <tr>
+      <td><strong>Analytische Maßnahmen</strong></td>
+      <td>Vorhandene Artefakte werden geprüft – Fehler werden gefunden</td>
+      <td>Unit-Tests, Integrationstests, Code-Inspektion, statische Code-Analyse, Penetrationstests</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>5) QM-Rollen in der Praxis</h2>
+
+<ul>
+  <li><strong>QM-Beauftragter:</strong> Verantwortet das QMS, koordiniert Audits, berichtet ans Management. Ist Ansprechpartner für ISO-9001-Zertifizierungen.</li>
+  <li><strong>QA-Engineer / Tester:</strong> Führt Tests durch, erstellt Testprotokolle, meldet Fehler, verifiziert Korrekturen.</li>
+  <li><strong>Entwickler:</strong> Schreiben Unit-Tests, führen Code Reviews durch, halten Coding Standards ein.</li>
+  <li><strong>Projektleiter:</strong> Stellt sicher, dass Qualitätsziele im <a href="https://informatik-pruefung.de/kurse/projektmanagement-methoden/lektionen/klassisches-projektmanagement/">Projektplan</a> berücksichtigt sind und Ressourcen für QS eingeplant werden.</li>
+</ul>
+
+<h2>Zusammenfassung</h2>
+
+<p>Qualitätskontrolle (QC) prüft fertige Produkte auf Fehler. Qualitätssicherung (QA) stellt durch Prozessgestaltung sicher, dass Fehler erst gar nicht entstehen. Qualitätsmanagement (QM) koordiniert beides und steuert die gesamte Qualitätsarbeit einer Organisation strategisch. Je früher ein Fehler entdeckt wird, desto günstiger ist seine Behebung – Fehler in der Produktion kosten bis zu 100× mehr als in der Anforderungsphase. Qualitätskosten bestehen aus Präventionskosten, Prüfkosten und Fehlerkosten. Mehr in Prävention zu investieren senkt die Gesamtkosten.</p>
+
+</div>
+</body>
+</html>

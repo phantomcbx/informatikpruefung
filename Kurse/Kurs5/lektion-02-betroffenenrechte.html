@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Betroffenenrechte nach DSGVO</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Rechte-Karten */
+.rechte-liste{display:flex;flex-direction:column;gap:.5rem;}
+.recht-item{background:#252525;border-radius:6px;overflow:hidden;}
+.recht-head{display:flex;align-items:center;gap:.85rem;padding:.75rem 1rem;cursor:pointer;user-select:none;}
+.recht-art{font-size:.72rem;font-weight:700;color:var(--gelb);background:#2a2200;padding:2px 10px;border-radius:8px;white-space:nowrap;flex-shrink:0;}
+.recht-titel{font-size:.92rem;font-weight:700;color:#eee;flex:1;}
+.recht-arrow{color:#888;font-size:.8rem;transition:transform .2s;}
+.recht-item.open .recht-arrow{transform:rotate(90deg);}
+.recht-body{display:none;padding:.9rem 1.1rem;background:#1f1f1f;border-top:1px solid #2e2e2e;font-size:.87rem;color:#bbb;line-height:1.75;}
+.recht-item.open .recht-body{display:block;}
+.recht-body strong{color:#eee;}
+.recht-body .frist{display:inline-block;background:#2a2200;color:var(--gelb);font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:8px;margin-left:.4rem;}
+.recht-body .ausnahme{display:block;font-size:.8rem;color:#888;margin-top:.4rem;font-style:italic;}
+.recht-body .ausnahme::before{content:'Ausnahmen: ';}
+
+/* Szenario-Quiz */
+.sq-item{background:#252525;border-radius:6px;padding:1rem 1.1rem;margin-bottom:.6rem;}
+.sq-frage{font-size:.88rem;color:#eee;margin-bottom:.6rem;font-weight:600;}
+.sq-opts{display:flex;gap:.4rem;flex-wrap:wrap;}
+.sq-opt{background:#1a1a1a;border:2px solid #333;border-radius:4px;padding:.35rem .8rem;cursor:pointer;font-size:.82rem;color:#ccc;transition:.12s;}
+.sq-opt:hover:not(.locked){border-color:var(--gelb);color:#eee;}
+.sq-opt.richtig{border-color:#27ae60;background:#0d2318;color:#80d080;}
+.sq-opt.falsch{border-color:#c0392b;background:#2a0d0d;color:#f08080;}
+.sq-opt.locked{cursor:default;}
+.sq-fb{font-size:.83rem;color:#bbb;margin-top:.4rem;display:none;line-height:1.6;}
+.sq-fb.show{display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Die Betroffenen stärken</h2>
+
+<p>Ein zentrales Ziel der DSGVO ist es, Menschen die Kontrolle über ihre eigenen Daten zurückzugeben. Dazu hat die Verordnung einen umfangreichen Katalog von <strong>Betroffenenrechten</strong> eingeführt – also Rechten, die jede natürliche Person gegenüber dem Unternehmen geltend machen kann, das ihre Daten verarbeitet.</p>
+
+<p>Für Unternehmen und IT-Fachleute bedeutet das: Sie müssen diese Rechte nicht nur theoretisch kennen, sondern technisch und organisatorisch in der Lage sein, sie fristgerecht zu erfüllen. Ein Unternehmen, das einer berechtigten Auskunftsanfrage nicht innerhalb eines Monats nachkommt, begeht bereits eine Datenschutzverletzung – unabhängig davon, ob die zugrundeliegende Verarbeitung rechtmäßig war.</p>
+
+<p>Die Betroffenenrechte klingen zunächst abstrakt, aber in der täglichen IT-Praxis begegnen sie einem ständig: Wenn ein Nutzer fragt, welche Daten ihr Unternehmen über ihn hat – Auskunftsrecht. Wenn jemand aus dem Newsletter-Verteiler gelöscht werden will – Widerspruchsrecht. Wenn ein Kunde eine Kopie seiner Daten für einen Anbieterwechsel haben möchte – Datenportabilität. Die folgende Übersicht zeigt alle Rechte mit ihren wichtigsten Fristen und Ausnahmen.</p>
+
+<h2>2) Die Betroffenenrechte im Überblick</h2>
+
+<p>Klappe jeden Eintrag auf, um Details, Fristen und Ausnahmen zu sehen.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Betroffenenrechte nach DSGVO Art. 12–22</div>
+  <div class="rechte-liste" id="rechte-liste">
+
+    <div class="recht-item" onclick="toggleR(this)">
+      <div class="recht-head">
+        <div class="recht-art">Art. 13/14</div>
+        <div class="recht-titel">Recht auf Information</div>
+        <div class="recht-arrow">›</div>
+      </div>
+      <div class="recht-body">
+        <strong>Was?</strong> Betroffene müssen informiert werden, wer ihre Daten verarbeitet, zu welchem Zweck, auf welcher Rechtsgrundlage, wie lange und welche Rechte sie haben. Diese Information muss aktiv bereitgestellt werden – nicht erst auf Anfrage.<br><br>
+        <strong>Wann?</strong><span class="frist">Zum Zeitpunkt der Erhebung</span><br>
+        <div class="ausnahme">Wenn die Person die Daten bereits kennt; Berufs- oder Amtsgeheimnisse</div>
+      </div>
+    </div>
+
+    <div class="recht-item" onclick="toggleR(this)">
+      <div class="recht-head">
+        <div class="recht-art">Art. 15</div>
+        <div class="recht-titel">Auskunftsrecht</div>
+        <div class="recht-arrow">›</div>
+      </div>
+      <div class="recht-body">
+        <strong>Was?</strong> Jede Person kann vom Verantwortlichen eine Bestätigung verlangen, ob und welche Daten verarbeitet werden. Bei Bestätigung muss eine Kopie der Daten und Auskunft über Zweck, Empfänger, Speicherdauer und Herkunft gegeben werden.<br><br>
+        <strong>Frist:</strong><span class="frist">1 Monat, verlängerbar auf 3 Monate</span><br>
+        <div class="ausnahme">Rechte Dritter müssen geschützt werden – Daten anderer Personen nicht in der Auskunft preisgeben</div>
+      </div>
+    </div>
+
+    <div class="recht-item" onclick="toggleR(this)">
+      <div class="recht-head">
+        <div class="recht-art">Art. 16</div>
+        <div class="recht-titel">Recht auf Berichtigung</div>
+        <div class="recht-arrow">›</div>
+      </div>
+      <div class="recht-body">
+        <strong>Was?</strong> Unrichtige personenbezogene Daten müssen unverzüglich berichtigt werden. Unvollständige Daten können durch ergänzende Erklärung vervollständigt werden.<br><br>
+        <strong>Frist:</strong><span class="frist">Unverzüglich</span><br>
+        <div class="ausnahme">Keine wesentlichen Ausnahmen – das Unternehmen muss aber die Richtigkeit prüfen können</div>
+      </div>
+    </div>
+
+    <div class="recht-item" onclick="toggleR(this)">
+      <div class="recht-head">
+        <div class="recht-art">Art. 17</div>
+        <div class="recht-titel">Recht auf Löschung („Recht auf Vergessenwerden")</div>
+        <div class="recht-arrow">›</div>
+      </div>
+      <div class="recht-body">
+        <strong>Was?</strong> Betroffene können verlangen, dass ihre Daten gelöscht werden – wenn die Daten nicht mehr benötigt werden, die Einwilligung widerrufen wurde, die Verarbeitung unrechtmäßig war oder Widerspruch eingelegt wurde.<br><br>
+        <strong>Frist:</strong><span class="frist">Unverzüglich</span><br>
+        <div class="ausnahme">Gesetzliche Aufbewahrungspflichten gehen vor (z.B. Rechnungen: 10 Jahre Steuerrecht). Auch bei laufenden Vertragsbeziehungen kann Löschung verweigert werden.</div>
+      </div>
+    </div>
+
+    <div class="recht-item" onclick="toggleR(this)">
+      <div class="recht-head">
+        <div class="recht-art">Art. 18</div>
+        <div class="recht-titel">Recht auf Einschränkung der Verarbeitung</div>
+        <div class="recht-arrow">›</div>
+      </div>
+      <div class="recht-body">
+        <strong>Was?</strong> Daten dürfen unter bestimmten Umständen nur noch gespeichert, nicht aber weiterverarbeitet werden – z.B. während eine Berichtigung geprüft wird oder solange der Löschantrag noch bearbeitet wird.<br><br>
+        <strong>Frist:</strong><span class="frist">Unverzüglich nach Geltendmachung</span><br>
+        <div class="ausnahme">Verarbeitung mit Einwilligung der Person oder zur Geltendmachung von Rechtsansprüchen bleibt zulässig</div>
+      </div>
+    </div>
+
+    <div class="recht-item" onclick="toggleR(this)">
+      <div class="recht-head">
+        <div class="recht-art">Art. 20</div>
+        <div class="recht-titel">Recht auf Datenportabilität</div>
+        <div class="recht-arrow">›</div>
+      </div>
+      <div class="recht-body">
+        <strong>Was?</strong> Betroffene können verlangen, ihre Daten in einem strukturierten, gängigen und maschinenlesbaren Format zu erhalten – und direkt an einen anderen Anbieter übertragen zu lassen. Ziel: Anbieterwechsel erleichtern, Monopole aufbrechen.<br><br>
+        <strong>Frist:</strong><span class="frist">1 Monat</span><br>
+        <div class="ausnahme">Gilt nur bei automatisierter Verarbeitung auf Basis von Einwilligung oder Vertrag. Nicht bei gesetzlichen Verpflichtungen oder öffentlichem Interesse.</div>
+      </div>
+    </div>
+
+    <div class="recht-item" onclick="toggleR(this)">
+      <div class="recht-head">
+        <div class="recht-art">Art. 21</div>
+        <div class="recht-titel">Widerspruchsrecht</div>
+        <div class="recht-arrow">›</div>
+      </div>
+      <div class="recht-body">
+        <strong>Was?</strong> Bei Verarbeitungen auf Basis berechtigter Interessen oder öffentlichem Interesse kann jederzeit Widerspruch eingelegt werden. Bei Direktwerbung muss dem Widerspruch immer stattgegeben werden – ohne Abwägung.<br><br>
+        <strong>Frist:</strong><span class="frist">Sofort – Verarbeitung muss eingestellt werden</span><br>
+        <div class="ausnahme">Gegen andere Rechtsgrundlagen (Vertrag, Gesetz) kann kein Widerspruch eingelegt werden</div>
+      </div>
+    </div>
+
+    <div class="recht-item" onclick="toggleR(this)">
+      <div class="recht-head">
+        <div class="recht-art">Art. 22</div>
+        <div class="recht-titel">Recht auf menschliche Überprüfung automatisierter Entscheidungen</div>
+        <div class="recht-arrow">›</div>
+      </div>
+      <div class="recht-body">
+        <strong>Was?</strong> Niemand darf ausschließlich aufgrund automatisierter Verarbeitung einer Entscheidung unterworfen werden, die rechtliche Wirkung hat oder ihn erheblich beeinträchtigt – ohne dass ein Mensch die Entscheidung überprüfen kann.<br><br>
+        <strong>Typische Fälle:</strong> Automatische Kreditablehnung, algorithmisches Bewerberscreening, automatisiertes Scoring.<br>
+        <div class="ausnahme">Bei Vertrag, Gesetz oder Einwilligung zulässig – aber immer mit Möglichkeit zur menschlichen Überprüfung</div>
+      </div>
+    </div>
+
+  </div>
+  <div class="sim-note">Alle Rechte können kostenlos ausgeübt werden. Bei offensichtlich unbegründeten oder exzessiven Anfragen darf ein Unternehmen eine angemessene Gebühr verlangen oder die Anfrage ablehnen – die Beweislast liegt jedoch beim Unternehmen.</div>
+</div>
+
+<h2>3) Welches Recht greift wann? – Szenarien</h2>
+
+<p>In der Prüfung und im Berufsalltag werden Szenarien beschrieben und man muss das passende Betroffenenrecht benennen. Die folgende Übung hilft, die Rechte auseinanderzuhalten – denn bei der Löschung, dem Widerspruch und der Einschränkung gibt es Überschneidungen, die auf den ersten Blick verwirrend wirken.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Szenario-Quiz – Welches Recht gilt?</div>
+
+  <div class="sq-item" id="sq1">
+    <div class="sq-frage">📧 Ein Nutzer schreibt: „Ich möchte wissen, welche Daten ihr Unternehmen über mich gespeichert hat und wofür ihr sie nutzt." Welches Recht macht er geltend?</div>
+    <div class="sq-opts">
+      <div class="sq-opt" onclick="checkSq('sq1','a')">Recht auf Löschung</div>
+      <div class="sq-opt" data-r onclick="checkSq('sq1','b')">Auskunftsrecht (Art. 15)</div>
+      <div class="sq-opt" onclick="checkSq('sq1','c')">Datenportabilität</div>
+      <div class="sq-opt" onclick="checkSq('sq1','d')">Widerspruchsrecht</div>
+    </div>
+    <div class="sq-fb" id="sq1-fb"></div>
+  </div>
+
+  <div class="sq-item" id="sq2">
+    <div class="sq-frage">📦 Ein ehemaliger Kunde möchte alle seine Bestelldaten als CSV-Datei exportiert bekommen, um zu einem anderen Shop-Anbieter zu wechseln. Welches Recht?</div>
+    <div class="sq-opts">
+      <div class="sq-opt" onclick="checkSq('sq2','a')">Auskunftsrecht</div>
+      <div class="sq-opt" onclick="checkSq('sq2','b')">Recht auf Berichtigung</div>
+      <div class="sq-opt" data-r onclick="checkSq('sq2','c')">Recht auf Datenportabilität (Art. 20)</div>
+      <div class="sq-opt" onclick="checkSq('sq2','d')">Recht auf Löschung</div>
+    </div>
+    <div class="sq-fb" id="sq2-fb"></div>
+  </div>
+
+  <div class="sq-item" id="sq3">
+    <div class="sq-frage">🚫 Ein Nutzer schreibt: „Bitte nehmt mich aus dem Marketing-Newsletter raus." Welches Recht übt er aus?</div>
+    <div class="sq-opts">
+      <div class="sq-opt" onclick="checkSq('sq3','a')">Recht auf Löschung</div>
+      <div class="sq-opt" onclick="checkSq('sq3','b')">Recht auf Einschränkung</div>
+      <div class="sq-opt" data-r onclick="checkSq('sq3','c')">Widerspruchsrecht (Art. 21) – oder Widerruf der Einwilligung</div>
+      <div class="sq-opt" onclick="checkSq('sq3','d')">Recht auf Datenportabilität</div>
+    </div>
+    <div class="sq-fb" id="sq3-fb"></div>
+  </div>
+
+</div>
+
+<h2>4) Technische Anforderungen an Unternehmen</h2>
+
+<p>Die Betroffenenrechte sind nicht nur juristische Theorie – sie stellen handfeste Anforderungen an IT-Systeme. Wer eine Datenbank entwirft oder ein CRM-System einführt, muss von Anfang an daran denken, wie Auskunfts-, Lösch- und Portabilitätsanfragen technisch umgesetzt werden sollen.</p>
+
+<p>Das Prinzip, das dahintersteht, heißt <strong>Privacy by Design</strong>: Datenschutzanforderungen werden beim Systemdesign berücksichtigt – nicht nachträglich hinzugefügt. In der Praxis bedeutet das konkret: Daten zu einem Nutzer müssen auffindbar sein (für die Auskunft), gezielt löschbar sein (für das Vergessen-werden-Recht) und in einem standardisierten Format exportierbar sein (für die Portabilität). Systeme, die all das nicht können, sind nicht DSGVO-konform – unabhängig davon, was in der Datenschutzerklärung steht.</p>
+
+<h2>Zusammenfassung</h2>
+
+<p>Die DSGVO gibt Betroffenen acht zentrale Rechte: Information (aktiv), Auskunft (auf Anfrage, 1 Monat Frist), Berichtigung (unverzüglich), Löschung (unverzüglich, aber Ausnahmen bei Aufbewahrungspflichten), Einschränkung, Portabilität (maschinenlesbares Format), Widerspruch (bei Direktwerbung immer) und menschliche Überprüfung automatisierter Entscheidungen. Unternehmen müssen diese Rechte technisch umsetzen können – das Prinzip Privacy by Design fordert, Datenschutz von Anfang an ins System zu bauen.</p>
+
+</div>
+<script>
+function toggleR(el){el.classList.toggle('open');}
+const sqData={
+  sq1:{r:'b',ok:'Richtig – Auskunftsrecht (Art. 15). Der Nutzer will wissen, welche Daten verarbeitet werden und wofür. Das Unternehmen hat 1 Monat Zeit zu antworten.',fail:'Nicht ganz. Der Nutzer fragt nach seinen Daten – das ist das Auskunftsrecht (Art. 15). Löschung wäre, wenn er die Daten entfernt haben will.'},
+  sq2:{r:'c',ok:'Korrekt – Datenportabilität (Art. 20). Ziel ist der Anbieterwechsel. Die Daten müssen in einem maschinenlesbaren, strukturierten Format (z.B. CSV, JSON) bereitgestellt werden.',fail:'Nicht korrekt. Der Nutzer will seine Daten mitnehmen – das ist Datenportabilität (Art. 20), nicht Auskunft. Der Unterschied: Portabilität = für Anbieterwechsel, Auskunft = zum Informieren.'},
+  sq3:{r:'c',ok:'Richtig – Widerspruchsrecht (Art. 21) oder Widerruf der Einwilligung. Bei Newsletter, der auf Einwilligung basiert, ist es technisch ein Widerruf (Art. 7 Abs. 3). Das Ergebnis ist dasselbe: keine Marketing-Mails mehr.',fail:'Nicht ganz. „Aus dem Newsletter raus" ist ein Widerspruch gegen Direktwerbung (Art. 21) oder Widerruf der Einwilligung. Löschung wäre, wenn er seine kompletten Daten aus dem System entfernt haben will – das ist etwas anderes.'}
+};
+function checkSq(id,opt){
+  const box=document.getElementById(id);
+  if(box.dataset.done)return;
+  box.dataset.done='1';
+  const r=sqData[id].r;
+  const opts=box.querySelectorAll('.sq-opt');
+  const ls=['a','b','c','d'];
+  opts.forEach((o,i)=>{o.classList.add('locked');if(ls[i]===r)o.classList.add('richtig');else if(ls[i]===opt&&opt!==r)o.classList.add('falsch');});
+  const fb=document.getElementById(id+'-fb');
+  const ok=opt===r;
+  fb.className='sq-fb show';
+  fb.textContent=(ok?'✓ ':'✗ ')+sqData[id][ok?'ok':'fail'];
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Investitionsrechnung: statische vs. dynamische Verfahren</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+code{background:#f0f0f0;padding:1px 6px;border-radius:3px;font-size:.88em;}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.formel{background:var(--gelb-bg);padding:.85rem 1rem;border-left:4px solid var(--gelb);border-radius:0 4px 4px 0;font-size:.97rem;font-weight:700;margin:1rem 0;}
+
+/* Zeitwert-Visualisierung */
+.zeitwert{display:flex;flex-direction:column;gap:.5rem;margin:.5rem 0;}
+.zw-row{display:flex;align-items:center;gap:.75rem;}
+.zw-label{width:60px;font-size:.82rem;color:#bbb;flex-shrink:0;text-align:right;}
+.zw-bar{flex:1;background:#252525;border-radius:3px;height:26px;overflow:hidden;}
+.zw-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding-left:.6rem;font-size:.78rem;font-weight:700;color:#000;}
+
+/* Vergleichskarten */
+.iv-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:.5rem 0;}
+.iv-card{background:#252525;border-radius:6px;padding:1rem 1.1rem;}
+.iv-titel{font-size:.85rem;font-weight:700;color:#eee;margin-bottom:.4rem;}
+.iv-txt{font-size:.83rem;color:#bbb;line-height:1.65;}
+.iv-card.stat{border-top:3px solid #e67e22;}
+.iv-card.dyn{border-top:3px solid #4f8ef7;}
+
+/* Kapitalwert-Tabelle */
+.kw-table{width:100%;border-collapse:collapse;font-size:.84rem;}
+.kw-table th{background:#252525;color:var(--gelb);padding:.4rem .65rem;border:1px solid #333;text-align:center;}
+.kw-table th.links{text-align:left;}
+.kw-table td{padding:.4rem .65rem;border:1px solid #2a2a2a;text-align:center;color:#ccc;font-family:monospace;}
+.kw-table td.links{text-align:left;font-family:inherit;color:#ccc;}
+.kw-table tr:nth-child(even) td{background:#1e1e1e;}
+.kw-table tr.summe td{background:#2a2200;color:var(--gelb);font-weight:700;border-top:2px solid var(--gelb);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Warum Investitionsrechnung?</h2>
+
+<p>Eine IT-Investition bindet Kapital über mehrere Jahre. Die <strong>Investitionsrechnung</strong> bewertet, ob sich eine Investition lohnt – und welche von mehreren Alternativen vorzuziehen ist. Dabei gibt es zwei grundsätzliche Ansätze: <strong>statische Verfahren</strong>, die den Zeitwert des Geldes ignorieren, und <strong>dynamische Verfahren</strong>, die ihn einbeziehen.</p>
+
+<h2>2) Der Zeitwert des Geldes</h2>
+
+<p>100 € heute sind mehr wert als 100 € in 3 Jahren. Warum? Weil man 100 € heute anlegen und in 3 Jahren mehr daraus machen kann. Dieses Prinzip heißt <strong>Zeitwert des Geldes</strong>. Ein Zinssatz von 5 % bedeutet: 100 € heute sind in einem Jahr 105 € wert – oder umgekehrt: 105 € in einem Jahr sind heute 100 € wert (Gegenwartswert / Present Value).</p>
+
+<div class="sim">
+  <div class="sim-lbl">Zeitwert des Geldes – 100 € bei 5 % Zinsen</div>
+  <div class="zeitwert">
+    <div class="zw-row"><div class="zw-label">Heute</div><div class="zw-bar"><div class="zw-fill" style="width:100%;background:#f5a800;">100,00 €</div></div></div>
+    <div class="zw-row"><div class="zw-label">Jahr 1</div><div class="zw-bar"><div class="zw-fill" style="width:95.2%;background:#e67e22;">95,24 € Gegenwartswert</div></div></div>
+    <div class="zw-row"><div class="zw-label">Jahr 2</div><div class="zw-bar"><div class="zw-fill" style="width:90.7%;background:#d35400;">90,70 €</div></div></div>
+    <div class="zw-row"><div class="zw-label">Jahr 3</div><div class="zw-bar"><div class="zw-fill" style="width:86.4%;background:#c0392b;color:#fff;">86,38 €</div></div></div>
+  </div>
+  <div class="sim-note">Die Balken zeigen: 100 € die erst in 3 Jahren zurückfließen, sind heute nur noch 86,38 € wert (bei 5 % Zinsen). Statische Verfahren ignorieren diesen Effekt – sie behandeln alle Zahlungen als gleichwertig.</div>
+</div>
+
+<h2>3) Statische Verfahren</h2>
+
+<p>Statische Verfahren sind einfach zu berechnen, berücksichtigen aber den Zeitwert des Geldes nicht. Sie eignen sich für grobe Vorbewertungen oder kurzfristige Investitionen.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Statische Verfahren im Überblick</div>
+  <div class="iv-grid">
+    <div class="iv-card stat">
+      <div class="iv-titel">Kostenvergleichsrechnung</div>
+      <div class="iv-txt">Vergleicht nur die Kosten mehrerer Alternativen. Wählt die kostengünstigste. Ignoriert Erlöse und Nutzenunterschiede. Für reine Ersatzentscheidungen ohne Erlösdifferenz geeignet.</div>
+    </div>
+    <div class="iv-card stat">
+      <div class="iv-titel">Gewinnvergleichsrechnung</div>
+      <div class="iv-txt">Vergleicht Gewinn (Erlöse − Kosten) verschiedener Alternativen. Berücksichtigt auch Erlösunterschiede. Wählt die Alternative mit dem höchsten Jahresgewinn.</div>
+    </div>
+    <div class="iv-card stat">
+      <div class="iv-titel">Rentabilitätsrechnung</div>
+      <div class="iv-txt">Berechnet die Rendite einer Investition: Gewinn ÷ durchschnittlich gebundenes Kapital × 100 %. Vergleichbar mit dem <a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/return-on-investment/" style="color:var(--gelb)">ROI</a>.</div>
+    </div>
+    <div class="iv-card stat">
+      <div class="iv-titel">Amortisationsrechnung</div>
+      <div class="iv-txt">Wann hat sich die Investition durch Rückflüsse bezahlt? Formel: Investition ÷ jährlicher Rückfluss. Bereits in der <a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/break-even-analyse/" style="color:var(--gelb)">Lektion Break-Even</a> behandelt.</div>
+    </div>
+  </div>
+  <div class="sim-note">Alle statischen Verfahren haben denselben Hauptmangel: Sie berücksichtigen nicht, wann Zahlungen anfallen. 50.000 € Rückfluss im Jahr 1 und 50.000 € im Jahr 5 werden gleich bewertet – obwohl sie wirtschaftlich sehr unterschiedlich sind.</div>
+</div>
+
+<h2>4) Dynamische Verfahren – die Kapitalwertmethode</h2>
+
+<p>Dynamische Verfahren beziehen den Zeitwert des Geldes ein, indem sie zukünftige Zahlungen auf den heutigen Wert <strong>diskontieren</strong> (abzinsen). Die wichtigste Methode für die IHK-Prüfung ist die <strong>Kapitalwertmethode (Net Present Value, NPV)</strong>.</p>
+
+<div class="formel">
+  Kapitalwert (NPV) = Summe aller abgezinsten Rückflüsse − Investition
+</div>
+
+<p>Diskontierungsformel für einen Rückfluss im Jahr t:</p>
+<div class="formel" style="font-size:.92rem;">
+  Barwert = Rückfluss<sub>t</sub> ÷ (1 + i)<sup>t</sup>
+</div>
+<p>dabei ist i = Kalkulationszinssatz (gewünschte Mindestverzinsung)</p>
+
+<ul>
+  <li>NPV &gt; 0: Investition lohnt sich – sie erzielt mehr als die Mindestverzinsung</li>
+  <li>NPV = 0: Investition deckt genau die Mindestverzinsung</li>
+  <li>NPV &lt; 0: Investition lohnt sich nicht – besser das Geld zum Kalkulationszinssatz anlegen</li>
+</ul>
+
+<div class="sim">
+  <div class="sim-lbl">Kapitalwertmethode – Server-Investition (i = 5 %)</div>
+  <table class="kw-table">
+    <thead>
+      <tr>
+        <th class="links">Jahr</th>
+        <th>Rückfluss (€)</th>
+        <th>Abzinsungsfaktor<br>1 ÷ (1,05)^t</th>
+        <th>Barwert (€)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="links">0 (Investition)</td><td>−60.000</td><td>1,000</td><td>−60.000</td></tr>
+      <tr><td class="links">1</td><td>20.000</td><td>0,952</td><td>19.048</td></tr>
+      <tr><td class="links">2</td><td>20.000</td><td>0,907</td><td>18.141</td></tr>
+      <tr><td class="links">3</td><td>20.000</td><td>0,864</td><td>17.277</td></tr>
+      <tr><td class="links">4</td><td>15.000</td><td>0,823</td><td>12.338</td></tr>
+      <tr class="summe"><td class="links">Kapitalwert (NPV)</td><td>—</td><td>—</td><td>+6.804 €</td></tr>
+    </tbody>
+  </table>
+  <div class="sim-note">NPV = +6.804 € &gt; 0 → Die Investition lohnt sich. Sie erzielt mehr als die geforderten 5 % Mindestverzinsung. Zum Vergleich: Die statische Amortisationsrechnung (60.000 ÷ 18.750 Ø = 3,2 Jahre) würde das korrekt zeigen, aber den Zeitwert-Effekt nicht abbilden.</div>
+</div>
+
+<h2>5) Statisch vs. dynamisch – Vergleich</h2>
+
+<table>
+  <thead><tr><th>Kriterium</th><th>Statisch</th><th>Dynamisch (Kapitalwert)</th></tr></thead>
+  <tbody>
+    <tr><td>Zeitwert des Geldes</td><td>Nicht berücksichtigt</td><td>Explizit durch Abzinsung</td></tr>
+    <tr><td>Rechenaufwand</td><td>Gering</td><td>Höher (aber mit Formel überschaubar)</td></tr>
+    <tr><td>Genauigkeit</td><td>Näherung, für kurzfristig ok</td><td>Genauer bei mehrjährigen Investitionen</td></tr>
+    <tr><td>Haupteinsatz</td><td>Grobe Vorbewertung, Ersatzentscheidungen</td><td>Strategische Investitionsentscheidungen</td></tr>
+    <tr><td>IHK-Prüfung</td><td>Amortisation, Kostenvergleich</td><td>Kapitalwertmethode (NPV)</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Statische Investitionsrechenverfahren (Kostenvergleich, Gewinnvergleich, Rentabilität, Amortisation) ignorieren den Zeitwert des Geldes und sind einfach zu berechnen – geeignet für kurzfristige oder grobe Bewertungen. Dynamische Verfahren wie die Kapitalwertmethode (NPV) diskontieren zukünftige Zahlungen auf den heutigen Wert. Ein NPV &gt; 0 bedeutet: Die Investition erzielt mehr als die Mindestverzinsung. Bei NPV &lt; 0 lohnt sich die Investition nicht. Der Abzinsungsfaktor für Jahr t berechnet sich als 1 ÷ (1 + i)^t.</p>
+
+</div>
+</body>
+</html>

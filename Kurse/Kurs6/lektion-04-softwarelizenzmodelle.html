@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Urheberrecht und Software-Lizenzierung</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.hinweis{background:var(--gelb-bg);border-left:4px solid var(--gelb);padding:.85rem 1rem;border-radius:0 5px 5px 0;margin:1rem 0;font-size:.93rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Software und das Urheberrecht</h2>
+
+<p>Computerprogramme sind nach § 2 Abs. 1 Nr. 1 und § 69a UrhG als Werke der Literatur urheberrechtlich geschützt. Das bedeutet: Wer ein Programm schreibt, erwirbt automatisch und ohne Anmeldung das Urheberrecht daran. Dieses Recht entsteht mit der Schöpfung des Werks und bleibt 70 Jahre nach dem Tod des Urhebers bestehen.</p>
+
+<p>Das Urheberrecht ist nicht übertragbar – der Urheber bleibt immer der Urheber. Was übertragen werden kann, sind <strong>Nutzungsrechte</strong>: die Erlaubnis, das Werk zu verwenden, zu vervielfältigen, zu verbreiten oder zu verändern. Diese Nutzungsrechte bilden die Basis jeder Softwarelizenz.</p>
+
+<p>Für Arbeitnehmer gilt eine wichtige Ausnahme: Programme, die ein Arbeitnehmer in Erfüllung seiner arbeitsvertraglichen Pflichten oder nach den Weisungen seines Arbeitgebers geschaffen hat, gehen automatisch in die ausschließlichen Nutzungsrechte des Arbeitgebers über (§ 69b UrhG). Der Entwickler im Anstellungsverhältnis behält das Urheberrecht, aber das Unternehmen erhält die Nutzungsrechte.</p>
+
+<h2>2) Was eine Lizenz ist – und was sie nicht ist</h2>
+
+<p>Software wird nicht „gekauft" – sie wird lizenziert. Der wesentliche Unterschied: Beim Kauf erwirbt man Eigentum an einer Sache. Bei einer Lizenz erwirbt man lediglich das Recht, die Software unter bestimmten Bedingungen zu nutzen. Dieses Missverständnis hat praktische Konsequenzen.</p>
+
+<p>Wenn ein Unternehmen 50 Lizenzen für eine Buchhaltungssoftware kauft, darf es die Software auf 50 Geräten oder für 50 Nutzer einsetzen – je nach Lizenzmodell. Es darf die Software nicht weiterverkaufen, nicht beliebig kopieren und nicht auf mehr Geräten installieren als lizenziert. Ein Verstoß gegen die Lizenzbedingungen ist eine Verletzung des Urheberrechts und kann zu Abmahnungen, Schadensersatzforderungen und Strafverfolgung führen.</p>
+
+<h2>3) Lizenzmodelle im Überblick</h2>
+
+<table>
+  <thead><tr><th>Modell</th><th>Charakteristikum</th><th>Beispiele</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Proprietär / Closed Source</strong></td><td>Quellcode nicht einsehbar, Nutzungsrechte eng begrenzt, Änderungen nicht erlaubt</td><td>Microsoft Windows, Adobe CC, SAP</td></tr>
+    <tr><td><strong>Single-User-Lizenz</strong></td><td>Genau eine Person oder ein Gerät darf die Software nutzen</td><td>Viele Desktop-Anwendungen</td></tr>
+    <tr><td><strong>Volumen-/Campuslizenz</strong></td><td>Mengenrabatt für viele Nutzer oder Geräte, zentral verwaltbar</td><td>Microsoft EA, Adobe VIP</td></tr>
+    <tr><td><strong>Concurrent-User-Lizenz</strong></td><td>Feste Anzahl gleichzeitiger Nutzer, nicht Gesamtnutzer</td><td>CAD-Software, ältere ERP-Systeme</td></tr>
+    <tr><td><strong>Subscription / SaaS</strong></td><td>Monatliches oder jährliches Abo, kein Eigentum, immer aktuelle Version</td><td>Microsoft 365, Salesforce, GitHub</td></tr>
+    <tr><td><strong>Open Source (GPL)</strong></td><td>Quellcode offen, Copyleft: Änderungen müssen ebenfalls unter GPL stehen</td><td>Linux, WordPress, VLC</td></tr>
+    <tr><td><strong>Open Source (MIT/Apache)</strong></td><td>Permissiv: Quellcode offen, auch in proprietären Produkten verwendbar</td><td>React, jQuery, Bootstrap</td></tr>
+    <tr><td><strong>Freeware</strong></td><td>Kostenlos zur Nutzung, aber kein Open Source, keine Modifikation</td><td>7-Zip, früher: Acrobat Reader</td></tr>
+    <tr><td><strong>OEM-Lizenz</strong></td><td>Gerätebindung: darf nicht auf andere Hardware übertragen werden</td><td>Windows auf neuem Laptop vorinstalliert</td></tr>
+  </tbody>
+</table>
+
+<h2>4) Open-Source-Lizenzen: Copyleft vs. Permissiv</h2>
+
+<p>Innerhalb der Open-Source-Welt ist die wichtigste Unterscheidung die zwischen <strong>Copyleft-Lizenzen</strong> (wie GPL) und <strong>permissiven Lizenzen</strong> (wie MIT oder Apache). Diese Unterscheidung ist für Unternehmen, die Software entwickeln, von erheblicher praktischer Bedeutung.</p>
+
+<p>Eine <strong>Copyleft-Lizenz</strong> erlaubt die Nutzung und Veränderung des Quellcodes, verpflichtet aber dazu, abgeleitete Werke ebenfalls unter derselben Lizenz zu veröffentlichen. Wer GPL-Code in sein proprietäres Produkt einbaut und dieses verbreitet, muss das gesamte Produkt als Open Source freigeben. Das nennt man den „viralen Effekt". Viele Unternehmen schließen GPL-Code aus diesem Grund aus ihren kommerziellen Produkten aus.</p>
+
+<p>Eine <strong>permissive Lizenz</strong> wie MIT erlaubt nahezu alles: Die Software darf genutzt, verändert, in eigene Produkte eingebaut und auch kommerziell verbreitet werden – ohne die Pflicht, den eigenen Quellcode offenzulegen. Die einzige typische Pflicht: Der ursprüngliche Lizenzhinweis muss im Produkt erhalten bleiben.</p>
+
+<table>
+  <thead><tr><th>Merkmal</th><th>GPL (Copyleft)</th><th>MIT / Apache (permissiv)</th></tr></thead>
+  <tbody>
+    <tr><td>Quellcode offen</td><td>Ja</td><td>Ja</td></tr>
+    <tr><td>Kostenlos</td><td>Ja</td><td>Ja</td></tr>
+    <tr><td>In proprietären Produkten nutzbar</td><td>Nein – nur wenn GPL-Bedingungen eingehalten</td><td>Ja – ohne Einschränkungen</td></tr>
+    <tr><td>Änderungen müssen offengelegt werden</td><td>Ja – bei Verteilung</td><td>Nein</td></tr>
+    <tr><td>Lizenzhinweis behalten</td><td>Ja</td><td>Ja</td></tr>
+    <tr><td>Typische Beispiele</td><td>Linux-Kernel, VLC, WordPress, MariaDB</td><td>React, Bootstrap, jQuery, Django</td></tr>
+  </tbody>
+</table>
+
+<h2>5) Service Level Agreements (SLA)</h2>
+
+<p>Ein <strong>Service Level Agreement (SLA)</strong> ist ein Vertrag oder Vertragsbestandteil, der die Qualität einer Dienstleistung messbar definiert. SLAs kommen vor allem bei IT-Dienstleistungen, Outsourcing-Verträgen und Cloud-Services vor. Sie legen fest, welches Leistungsniveau der Dienstleister garantiert, wie Verstöße gemessen werden und welche Konsequenzen Verstöße haben.</p>
+
+<p>Ein SLA ohne messbare Metriken und ohne definierte Konsequenzen bei Nichteinhaltung ist wertlos – es ist dann nur eine Absichtserklärung. Ein gutes SLA enthält deshalb stets: die Definition des Dienstes, messbare Kennzahlen (KPIs), Schwellenwerte und Reaktionszeiten sowie Vertragsstrafen oder Gutschriften bei Unterschreitung.</p>
+
+<table>
+  <thead><tr><th>Typische SLA-Kennzahl</th><th>Definition</th><th>Typischer Wert</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Verfügbarkeit (Uptime)</strong></td><td>Prozentualer Anteil der Zeit, in der der Dienst erreichbar ist</td><td>99,9 % = max. 8,7 h Ausfall/Jahr; 99,99 % = max. 52 min/Jahr</td></tr>
+    <tr><td><strong>Reaktionszeit (Response Time)</strong></td><td>Zeit bis zur ersten Rückmeldung nach einem gemeldeten Problem</td><td>P1 (kritisch): 15–30 min; P4 (niedrig): 24–48 h</td></tr>
+    <tr><td><strong>Lösungszeit (Resolution Time)</strong></td><td>Zeit bis zur vollständigen Behebung des Problems</td><td>P1: 4 h; P2: 8 h; P3: 24–48 h</td></tr>
+    <tr><td><strong>Throughput / MTBF</strong></td><td>Durchsatz oder mittlere Zeit zwischen Ausfällen</td><td>Abhängig vom System</td></tr>
+  </tbody>
+</table>
+
+<p>Bei Verletzung der SLA-Werte sind typische Konsequenzen: prozentuale Gutschriften auf die monatliche Rechnung (Strafpauschalen), außerordentliches Kündigungsrecht oder Schadensersatz – jeweils abhängig von der Schwere und Dauer der Verletzung. Bei Cloud-Anbietern wie AWS oder Azure sind die SLA-Bedingungen öffentlich und werden regelmäßig geprüft.</p>
+
+<h2>6) Outsourcing und Cloud: rechtliche Aspekte</h2>
+
+<p>Wenn IT-Leistungen an externe Anbieter ausgelagert werden, entstehen eine Reihe von Rechtsfragen jenseits des Vertragsrechts. Besonders wichtig sind drei Bereiche: Datenschutz, Urheberrecht und Lizenzkontrolle.</p>
+
+<p>Beim <strong>Datenschutz</strong> ist beim Outsourcing immer zu prüfen, ob ein Auftragsverarbeitungsvertrag (AVV) nach Art. 28 DSGVO notwendig ist – was bei Cloud-Diensten fast immer der Fall ist. Bei Servern außerhalb der EU kommen zusätzlich die Anforderungen für Drittlandübertragungen hinzu (Standard­vertragsklauseln, Angemessenheitsbeschluss).</p>
+
+<p>Beim <strong>Urheberrecht</strong> ist entscheidend: Wenn ein externer Entwickler im Auftrag Code schreibt, überträgt er die Nutzungsrechte nicht automatisch. Das muss im Vertrag explizit vereinbart werden. Ohne entsprechende Klausel behält der Entwickler die Nutzungsrechte – und das Unternehmen hat ein teures System bezahlt, das es nicht frei einsetzen darf.</p>
+
+<p>Bei der <strong>Lizenzkontrolle</strong> im Outsourcing ist zu klären: Gelten die Lizenzen auch für den Betrieb beim Dienstleister? Viele Lizenzverträge erlauben keinen Betrieb auf Fremd-Hardware ohne gesonderte Cloud-Lizenz. Dieser „License Mobility"-Aspekt ist besonders bei Microsoft-Produkten komplex geregelt.</p>
+
+<h2>7) Das Lizenz-Audit</h2>
+
+<p>Software-Hersteller haben das Recht, die Einhaltung ihrer Lizenzbedingungen zu überprüfen. Ein <strong>Lizenz-Audit</strong> ist eine formelle Prüfung, bei der der Hersteller oder ein beauftragter Prüfer feststellt, wie viele Lizenzen tatsächlich eingesetzt werden und ob das mit den erworbenen Lizenzen übereinstimmt.</p>
+
+<p>Große Hersteller wie Microsoft, Oracle und SAP führen regelmäßig Audits durch. Unternehmen sind vertraglich oft verpflichtet, Audits zu dulden und die nötigen Informationen bereitzustellen. Das Ergebnis eines Audits kann erhebliche Nachzahlungen bedeuten: Oracle ist berüchtigt für Audits mit Nachforderungen in Millionenhöhe, weil Datenbanklizenzen besonders komplexe Zählregeln haben (z.B. Named User, Processor-Lizenzen).</p>
+
+<p>Ein <strong>Software Asset Management (SAM)</strong> – ein systematisches Inventar aller eingesetzten Software und Lizenzen – ist die beste Vorbereitung auf ein Audit. Wer weiß, was er einsetzte und was er lizenziert hat, kann einem Audit gelassen entgegensehen.</p>
+
+<h2>Zusammenfassung</h2>
+
+<p>Software ist urheberrechtlich geschützt; Arbeitnehmer übertragen Nutzungsrechte automatisch an den Arbeitgeber. Eine Lizenz ist kein Kauf – sie gibt nur Nutzungsrechte. GPL-Code hat einen viralen Copyleft-Effekt: abgeleitete Werke müssen ebenfalls GPL sein. MIT/Apache-Lizenzen sind permissiv und erlauben die Nutzung auch in proprietären Produkten. SLAs definieren Dienstleistungsqualität messbar mit Verfügbarkeit, Reaktions- und Lösungszeiten sowie Konsequenzen bei Verletzungen. Outsourcing erfordert AVV (Datenschutz), klare Nutzungsrechtsklauseln (Urheberrecht) und Lizenzprüfung. SAM schützt vor teuren Lizenz-Audits.</p>
+
+</div>
+</body>
+</html>

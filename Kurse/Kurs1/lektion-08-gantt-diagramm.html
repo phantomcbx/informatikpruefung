@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gantt-Diagramm lesen und erstellen</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Gantt */
+.gantt-wrap{overflow-x:auto;}
+.gantt{display:grid;grid-template-columns:155px repeat(10,1fr);font-size:.76rem;border:1px solid #333;border-radius:5px;overflow:hidden;min-width:500px;}
+.g-head{background:#252525;padding:.3rem .35rem;border-right:1px solid #2e2e2e;border-bottom:1px solid #333;color:#777;text-align:center;font-size:.68rem;}
+.g-label{background:#1f1f1f;padding:.3rem .5rem;border-right:1px solid #2e2e2e;border-bottom:1px solid #282828;color:#ccc;font-size:.78rem;display:flex;align-items:center;}
+.g-label.krit{color:#f08080;}
+.g-cell{background:#1a1a1a;border-right:1px solid #222;border-bottom:1px solid #242424;position:relative;height:28px;}
+.g-bar{position:absolute;top:4px;bottom:4px;border-radius:3px;}
+.gb-krit{background:#c0392b;}
+.gb-plan{background:#f5a800;}
+.gb-done{background:#27ae60;}
+.g-mile{position:absolute;top:50%;transform:translateY(-50%);font-size:1rem;line-height:1;}
+
+.gantt-legend{display:flex;gap:1rem;margin-top:.75rem;flex-wrap:wrap;}
+.gl-item{display:flex;align-items:center;gap:.4rem;font-size:.78rem;color:#888;}
+.gl-dot{width:14px;height:8px;border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was ist ein Gantt-Diagramm?</h2>
+
+<p>Ein <strong>Gantt-Diagramm</strong> (benannt nach Henry Gantt, um 1910) ist ein Balkendiagramm, das den zeitlichen Ablauf eines Projekts visualisiert. Die horizontale Achse zeigt die Zeit (Wochen, Tage), die vertikale Achse listet die Vorgänge. Jeder Vorgang ist ein Balken – seine Länge entspricht der Dauer, seine Position der zeitlichen Lage.</p>
+
+<p>Das Gantt-Diagramm ergänzt den <a href="https://informatik-pruefung.de/kurse/projektmanagement-methoden/lektionen/netzplan-kritischer-pfad/">Netzplan</a>: Der Netzplan berechnet Abhängigkeiten und kritischen Pfad, das Gantt-Diagramm kommuniziert den Zeitplan übersichtlich an alle Beteiligten.</p>
+
+<h2>2) Aufbau und Elemente</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Gantt-Diagramm – Server-Migration (Wochen 1–10)</div>
+  <div class="gantt-wrap">
+    <div class="gantt">
+      <!-- Header -->
+      <div class="g-head">Vorgang</div>
+      <div class="g-head">W1</div><div class="g-head">W2</div><div class="g-head">W3</div>
+      <div class="g-head">W4</div><div class="g-head">W5</div><div class="g-head">W6</div>
+      <div class="g-head">W7</div><div class="g-head">W8</div><div class="g-head">W9</div>
+      <div class="g-head">W10</div>
+      <!-- Zeile 1: Anforderungen -->
+      <div class="g-label">Anforderungen</div>
+      <div class="g-cell"><div class="g-bar gb-krit" style="left:5%;right:5%;"></div></div>
+      <div class="g-cell"><div class="g-bar gb-krit" style="left:0;right:5%;"></div></div>
+      <div class="g-cell"></div><div class="g-cell"></div><div class="g-cell"></div>
+      <div class="g-cell"></div><div class="g-cell"></div><div class="g-cell"></div>
+      <div class="g-cell"></div><div class="g-cell"></div>
+      <!-- Zeile 2: HW bestellen -->
+      <div class="g-label krit">HW bestellen ★</div>
+      <div class="g-cell"></div>
+      <div class="g-cell"><div class="g-bar gb-krit" style="left:5%;right:0;"></div></div>
+      <div class="g-cell"><div class="g-bar gb-krit" style="left:0;right:0;"></div></div>
+      <div class="g-cell"><div class="g-bar gb-krit" style="left:0;right:0;"></div></div>
+      <div class="g-cell"><div class="g-bar gb-krit" style="left:0;right:40%;"></div></div>
+      <div class="g-cell"></div><div class="g-cell"></div><div class="g-cell"></div>
+      <div class="g-cell"></div><div class="g-cell"></div>
+      <!-- Zeile 3: Konfiguration (Puffer) -->
+      <div class="g-label">Konfiguration</div>
+      <div class="g-cell"></div><div class="g-cell"></div>
+      <div class="g-cell"><div class="g-bar gb-plan" style="left:5%;right:0;"></div></div>
+      <div class="g-cell"><div class="g-bar gb-plan" style="left:0;right:0;"></div></div>
+      <div class="g-cell"><div class="g-bar gb-plan" style="left:0;right:40%;"></div></div>
+      <!-- Pufferbereich -->
+      <div class="g-cell"><div class="g-bar" style="left:60%;right:0;background:#333;border:1px dashed #555;"></div></div>
+      <div class="g-cell"></div><div class="g-cell"></div><div class="g-cell"></div><div class="g-cell"></div>
+      <!-- Zeile 4: Installation -->
+      <div class="g-label krit">Installation ★</div>
+      <div class="g-cell"></div><div class="g-cell"></div><div class="g-cell"></div>
+      <div class="g-cell"></div><div class="g-cell"></div>
+      <div class="g-cell"><div class="g-bar gb-krit" style="left:60%;right:0;"></div></div>
+      <div class="g-cell"><div class="g-bar gb-krit" style="left:0;right:0;"></div></div>
+      <div class="g-cell"><div class="g-bar gb-krit" style="left:0;right:40%;"></div></div>
+      <div class="g-cell"></div><div class="g-cell"></div>
+      <!-- Zeile 5: Abnahme -->
+      <div class="g-label">Abnahme</div>
+      <div class="g-cell"></div><div class="g-cell"></div><div class="g-cell"></div>
+      <div class="g-cell"></div><div class="g-cell"></div><div class="g-cell"></div>
+      <div class="g-cell"></div>
+      <div class="g-cell"><div class="g-bar gb-plan" style="left:40%;right:0;"></div></div>
+      <div class="g-cell"><div class="g-bar gb-plan" style="left:0;right:0;"></div></div>
+      <div class="g-cell"><div class="g-bar gb-plan" style="left:0;right:40%;"></div></div>
+      <!-- Zeile 6: Meilenstein -->
+      <div class="g-label">⬥ Projektabschluss</div>
+      <div class="g-cell"></div><div class="g-cell"></div><div class="g-cell"></div>
+      <div class="g-cell"></div><div class="g-cell"></div><div class="g-cell"></div>
+      <div class="g-cell"></div><div class="g-cell"></div><div class="g-cell"></div>
+      <div class="g-cell"><div class="g-mile" style="left:calc(50% - 8px);color:#f5a800;">⬥</div></div>
+    </div>
+  </div>
+  <div class="gantt-legend">
+    <div class="gl-item"><div class="gl-dot" style="background:#c0392b"></div>Kritischer Pfad (★)</div>
+    <div class="gl-item"><div class="gl-dot" style="background:#f5a800"></div>Unkritischer Vorgang</div>
+    <div class="gl-item"><div class="gl-dot" style="background:#333;border:1px dashed #555;"></div>Pufferzeit</div>
+    <div class="gl-item"><span style="color:#f5a800;">⬥</span>&nbsp;Meilenstein</div>
+  </div>
+  <div class="sim-note">Konfiguration hat einen gestrichelten Pufferbalken: Der Vorgang kann um diese Zeit verzögert werden, ohne das Projektende zu beeinflussen. Kritische Vorgänge haben keinen Puffer.</div>
+</div>
+
+<h2>3) Soll-Ist-Vergleich im Gantt</h2>
+
+<p>Ein großer Vorteil des Gantt-Diagramms: Es eignet sich hervorragend für den <strong><a href="https://informatik-pruefung.de/kurse/wirtschaftlichkeit-kostenrechnung/lektionen/soll-ist-vergleich/">Soll-Ist-Vergleich</a></strong>. Der geplante Balken (Soll) und der tatsächliche Fortschritt (Ist) werden übereinandergelegt. Jede Verzögerung ist auf einen Blick sichtbar – ohne Tabellen, ohne Rechnen.</p>
+
+<h2>4) Gantt-Diagramm vs. Netzplan</h2>
+
+<table>
+  <thead><tr><th>Kriterium</th><th>Gantt-Diagramm</th><th>Netzplan</th></tr></thead>
+  <tbody>
+    <tr><td>Stärke</td><td>Übersichtlicher Zeitplan, leicht lesbar für alle</td><td>Abhängigkeiten und kritischer Pfad berechenbar</td></tr>
+    <tr><td>Abhängigkeiten</td><td>Nur bedingt darstellbar</td><td>Kernbestandteil</td></tr>
+    <tr><td>Kritischer Pfad</td><td>Nur durch Markierung erkennbar</td><td>Direkt berechnet</td></tr>
+    <tr><td>Kommunikation</td><td>Ideal für Statusberichte und Auftraggeber</td><td>Eher für PM und Planungsteam</td></tr>
+    <tr><td>Werkzeuge</td><td>Excel, MS Project, Jira, Confluence</td><td>MS Project, spezialisierte PM-Software</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Das Gantt-Diagramm visualisiert den Projektzeitplan als Balkendiagramm – Länge = Dauer, Position = zeitliche Lage. Meilensteine werden als Rauten dargestellt. Pufferzeiten können als gestrichelte Balken ergänzt werden. Im Soll-Ist-Vergleich macht es Verzögerungen sofort sichtbar. Für Kommunikation und Statusberichte ist das Gantt-Diagramm dem Netzplan überlegen; für Abhängigkeitsanalyse und Pufferberechnung ist der Netzplan das richtige Werkzeug. In der Praxis werden beide kombiniert.</p>
+
+</div>
+</body>
+</html>

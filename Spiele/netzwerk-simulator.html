@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Netzwerk-Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,400;0,600;0,700;0,800;0,900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#f9b000;--gold-hi:#ffd04d;--gold-dim:#7a5500;--glow:rgba(249,176,0,.2);
+  --bg:#111;--card:#181818;--deep:#0c0c0c;--panel:#141414;
+  --b:#272727;--b2:#373737;
+  --tx:#e4dfd0;--tx2:#7a7060;--tx3:#3a3530;
+  --ok:#48b06e;--okbg:rgba(72,176,110,.12);--okb:rgba(72,176,110,.3);
+  --er:#d95050;--erbg:rgba(217,80,80,.1);--erb:rgba(217,80,80,.28);
+  --warn:#e8a020;--warnbg:rgba(232,160,32,.08);--warnb:rgba(232,160,32,.28);
+  --acc:#5eb8b8;
+  --fn:'Nunito Sans',sans-serif;--mo:'JetBrains Mono',monospace;
+}
+html{font-size:16px}
+body{font-family:var(--fn);background:var(--bg);color:var(--tx)}
+#ns{max-width:1080px;margin:0 auto;padding:24px 16px 60px}
+.box{background:var(--card);border:1px solid var(--b);border-radius:14px;overflow:hidden;position:relative}
+.box::before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E")}
+.box>*{position:relative;z-index:1}
+.topbar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--deep);border-bottom:1px solid var(--b);flex-wrap:wrap}
+.tb-title{font-size:.75rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);flex:1}
+.tb-score{font-family:var(--mo);font-size:.88rem;font-weight:600;color:var(--gold);background:rgba(249,176,0,.08);border:1px solid rgba(249,176,0,.18);padding:2px 10px;border-radius:4px;transition:transform .18s,color .18s}
+.tb-score.bump{transform:scale(1.25);color:var(--gold-hi)}
+.tb-lvl{font-size:.72rem;color:var(--tx3);font-weight:700}
+.vid-strip{position:relative;display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--deep);border-bottom:1px solid var(--b);transition:opacity .5s ease,max-height .5s ease,padding .5s ease;max-height:120px;overflow:hidden}
+.vid-strip.gone{opacity:0;max-height:0;padding:0 14px;pointer-events:none;border-bottom-color:transparent}
+.vid-thumb{position:relative;flex-shrink:0;width:156px;height:88px;border-radius:6px;overflow:hidden;border:1px solid var(--b2);cursor:pointer;background:#000}
+.vid-thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.vid-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.42);transition:background .2s;pointer-events:none}
+.vid-thumb:hover .vid-overlay{background:rgba(0,0,0,.2)}
+.vid-thumb.playing .vid-overlay{display:none}
+.vid-play{width:28px;height:28px;opacity:.92}
+.vid-info{flex:1;min-width:0}
+.vid-eyebrow{font-size:.6rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);margin-bottom:3px}
+.vid-label{font-size:.82rem;font-weight:800;color:var(--tx);margin-bottom:2px}
+.vid-sub{font-size:.71rem;color:var(--tx2);line-height:1.45}
+.vid-dismiss{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:inherit;padding:0;line-height:1;z-index:2}
+.vid-dismiss:hover{background:rgba(249,176,0,.4);border-color:var(--gold);color:var(--gold)}
+.vid-dismiss:hover{color:var(--tx2);background:var(--b)}
+.track{display:flex;align-items:center;padding:10px 14px;background:var(--deep);border-bottom:1px solid var(--b);overflow-x:auto;scrollbar-width:none;gap:0}
+.track::-webkit-scrollbar{display:none}
+.trk-node{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+.trk-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--b2);background:var(--deep);display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--tx3);transition:all .4s ease}
+.trk-dot.done{background:var(--ok);border-color:var(--ok);box-shadow:0 0 8px rgba(72,176,110,.35);cursor:pointer;transition:all .2s}
+.trk-dot.done:hover{background:#5ac87e;box-shadow:0 0 14px rgba(72,176,110,.6);transform:scale(1.12)}
+.trk-dot.done.viewing{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 0 14px var(--glow);animation:dpulse 2s ease infinite}
+.trk-lbl.done.viewing{color:var(--gold)}
+.trk-dot.active{background:var(--gold);border-color:var(--gold);color:#000;box-shadow:0 0 12px var(--glow);animation:dpulse 2s ease infinite}
+@keyframes dpulse{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 18px rgba(249,176,0,.5)}}
+.trk-lbl{font-size:.55rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);white-space:nowrap;transition:color .3s}
+.trk-lbl.done{color:var(--ok)}.trk-lbl.active{color:var(--gold)}
+.trk-line{width:32px;height:2px;background:var(--b);border-radius:99px;flex-shrink:0;margin-bottom:14px;transition:background .4s}
+.trk-line.done{background:var(--ok)}
+.lvl-banner{display:none;padding:14px 18px;background:linear-gradient(90deg,#131008,var(--card) 70%);border-bottom:1px solid var(--b);border-left:3px solid var(--gold);animation:fadeSlide .3s ease}
+.lvl-banner.show{display:block}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.banner-eye{font-size:.62rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:4px}
+.banner-title{font-size:.95rem;font-weight:900;color:var(--gold);margin-bottom:3px}
+.banner-desc{font-size:.8rem;color:var(--tx2);line-height:1.55}
+.task-box{padding:12px 18px;border-bottom:1px solid var(--b);background:#131008;border-left:3px solid var(--gold);display:none}
+.task-box.show{display:block}
+.task-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.task-num{width:24px;height:24px;background:var(--gold);color:#000;font-size:.72rem;font-weight:900;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.task-lbl{font-size:.62rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-dim)}
+.task-pts{margin-left:auto;font-family:var(--mo);font-size:.7rem;color:var(--gold);background:rgba(249,176,0,.1);border:1px solid rgba(249,176,0,.18);padding:1px 7px;border-radius:4px}
+.task-text{font-size:.88rem;font-weight:700;color:var(--tx);line-height:1.6}
+.task-hint{margin-top:5px;font-size:.75rem;color:var(--tx2);display:flex;align-items:flex-start;gap:4px}
+.game-area{display:grid;grid-template-columns:1fr 320px}
+.canvas-wrap{position:relative;height:460px;background:var(--panel);border-right:1px solid var(--b);overflow:auto}
+.canvas-wrap::after{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.045) 1px,transparent 1px);background-size:30px 30px}
+#wireSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+.node{position:absolute;z-index:3;cursor:grab;display:flex;flex-direction:column;align-items:center;gap:3px;user-select:none}
+.node:active{cursor:grabbing}
+.node-body{width:76px;height:62px;border-radius:10px;border:2px solid var(--b2);background:#1c1c1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:border-color .2s,box-shadow .2s;box-shadow:0 4px 14px rgba(0,0,0,.65)}
+.node-icon{font-size:1.3rem;line-height:1}
+.node-sub{font-family:var(--mo);font-size:.52rem;color:var(--tx3);margin-top:1px}
+.node.type-pc .node-body{border-color:rgba(249,176,0,.35)}
+.node.type-switch .node-body{border-color:rgba(94,184,184,.35)}
+.node.type-router .node-body{border-color:rgba(160,160,200,.35)}
+.node.type-server .node-body{border-color:rgba(180,120,255,.35)}
+.node.selected .node-body{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 4px 14px rgba(0,0,0,.6)}
+.node.pick .node-body{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc),0 0 14px rgba(94,184,184,.45)}
+.node-lbl{font-size:.58rem;font-weight:700;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase}
+.node:hover .node-body{box-shadow:0 0 12px rgba(249,176,0,.2),0 4px 14px rgba(0,0,0,.6)}
+.wire{stroke:var(--acc);stroke-width:2.5;fill:none;opacity:.65;cursor:pointer;transition:stroke .2s,opacity .2s}
+.wire:hover{stroke:var(--gold);opacity:1}
+.delete-mode .wire{stroke:rgba(217,80,80,.6);cursor:pointer}
+.delete-mode .wire:hover{stroke:var(--er);opacity:1}
+@keyframes nodeGlow{0%,100%{box-shadow:0 0 0 0 rgba(249,176,0,0)}35%{box-shadow:0 0 22px rgba(249,176,0,.9)}70%{box-shadow:0 0 14px rgba(249,176,0,.5)}}
+.node.pinging .node-body{animation:nodeGlow 1.5s ease-out}
+@keyframes wirePulse{0%{stroke:var(--acc);stroke-width:2.5}35%{stroke:var(--gold);stroke-width:5}65%{stroke:var(--gold);stroke-width:4}100%{stroke:var(--acc);stroke-width:2.5}}
+.wire.pulsing{animation:wirePulse 1.5s ease-out}
+@keyframes dotGo{0%{offset-distance:0%;opacity:0}6%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@keyframes dotBack{0%{offset-distance:100%;opacity:0}6%{opacity:1}88%{opacity:1}100%{offset-distance:0%;opacity:0}}
+.sidebar{display:flex;flex-direction:column;background:var(--card);height:460px;overflow:hidden}
+.sb-tools{padding:7px 10px;background:var(--deep);border-bottom:1px solid var(--b);display:flex;align-items:center;gap:5px;flex-shrink:0}
+.sb-body{flex:1;display:grid;grid-template-rows:1fr 1fr;overflow:hidden;min-height:0}
+.sb-cfg{padding:8px 10px;border-bottom:1px solid var(--b);overflow-y:auto;min-height:0}
+.sb-ping-wrap{padding:8px 10px;overflow-y:auto;min-height:0}
+.sb-footer{padding:6px 10px;background:var(--deep);border-top:1px solid var(--b);display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+.sb-title{font-size:.56rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:5px}
+.sb-field{display:grid;grid-template-columns:68px 1fr;align-items:center;gap:5px;margin-bottom:3px}
+.sb-field label{font-size:.65rem;font-weight:700;color:var(--tx2);white-space:nowrap}
+.sb-field input,.sb-field select{width:100%;background:#1a1a1a;border:1px solid var(--b2);border-radius:4px;color:var(--tx);padding:3px 6px;font-family:var(--mo);font-size:.7rem;outline:none;transition:border-color .2s}
+.sb-field input:focus,.sb-field select:focus{border-color:var(--gold);background:#1e1900}
+.sb-field input::placeholder{color:var(--tx3)}
+.sb-placeholder{font-size:.72rem;color:var(--tx3);font-style:italic;padding:4px 0}
+.cfg-card{background:#141414;border:1px solid var(--b);border-radius:5px;padding:6px 8px;display:flex;flex-direction:column;gap:3px}
+.cfg-device-header{display:flex;align-items:center;gap:5px;padding-bottom:5px;border-bottom:1px solid var(--b);margin-bottom:2px}
+.cfg-device-icon{font-size:.95rem;line-height:1}
+.cfg-device-name{font-size:.74rem;font-weight:800;color:var(--tx)}
+.cfg-device-type{font-size:.58rem;color:var(--tx3);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-left:auto}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+.btn{font-family:var(--fn);font-size:.72rem;font-weight:800;border-radius:5px;border:none;padding:5px 11px;cursor:pointer;transition:all .15s;letter-spacing:.03em}
+.btn-gold{background:var(--gold);color:#000}
+.btn-gold:hover:not(:disabled){background:var(--gold-hi);box-shadow:0 0 12px var(--glow)}
+.btn-gold:disabled{opacity:.35;cursor:not-allowed}
+.btn-outline{background:transparent;color:var(--tx2);border:1px solid var(--b2)}
+.btn-outline:hover{background:var(--b);color:var(--tx)}
+.btn-outline.active{background:var(--acc);color:#000;border-color:var(--acc)}
+.btn-er{background:transparent;color:var(--er);border:1px solid rgba(217,80,80,.3)}
+.btn-er:hover{background:var(--erbg)}
+.btn-block{width:100%;justify-content:center;display:flex;align-items:center;gap:6px;padding:8px}
+.ping-out{font-size:.71rem;font-weight:700;padding:5px 8px;border-radius:5px;border:1px solid var(--b);min-height:24px;background:#131313;color:var(--tx2);font-family:var(--mo);line-height:1.5}
+.ping-out.ok{background:var(--okbg);border-color:var(--okb);color:var(--ok)}
+.ping-out.er{background:var(--erbg);border-color:var(--erb);color:var(--er)}
+.ping-out.go{background:rgba(249,176,0,.07);border-color:rgba(249,176,0,.25);color:var(--gold)}
+.final-box{display:none;padding:28px 20px;text-align:center;background:linear-gradient(160deg,#141000,var(--card) 60%)}
+.final-box.show{display:block}
+.final-emoji{font-size:2.2rem;margin-bottom:8px}
+.final-n{font-family:var(--mo);font-size:2.8rem;font-weight:600;color:var(--gold);line-height:1;margin-bottom:5px}
+.final-s{font-size:.85rem;color:var(--tx2);margin-bottom:18px}
+.btn-finish{display:inline-block;background:var(--gold);color:#000;font-weight:900;font-size:.88rem;padding:11px 28px;border-radius:7px;text-decoration:none;letter-spacing:.04em;transition:all .2s;cursor:pointer;border:none;font-family:var(--fn)}
+.btn-finish:hover{background:var(--gold-hi);box-shadow:0 0 18px var(--glow);transform:translateY(-2px)}
+.toast-wrap{position:fixed;top:16px;right:16px;z-index:9999;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.t-item{background:var(--card);border:1px solid var(--b);border-radius:6px;padding:7px 13px;font-family:var(--mo);font-size:.78rem;font-weight:600;color:var(--tx);white-space:nowrap;animation:tanim 2.8s ease forwards}
+.t-item.g{border-color:var(--okb);color:var(--ok)}.t-item.b{border-color:var(--erb);color:var(--er)}.t-item.c{border-color:rgba(249,176,0,.35);color:var(--gold)}
+@keyframes tanim{0%{opacity:0;transform:translateX(12px) scale(.92)}10%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+#helpOl{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+#helpOl.open{opacity:1;pointer-events:all}
+.h-box{background:#1c1c1c;border:1px solid var(--b2);border-radius:12px;max-width:580px;width:93%;max-height:80vh;overflow-y:auto;padding:22px 24px;position:relative}
+.h-box h3{color:var(--gold);font-size:1rem;font-weight:900;margin-bottom:3px}
+.h-box>p{color:var(--tx2);font-size:.82rem;margin-bottom:12px}
+.h-cat{font-size:.62rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dim);margin:12px 0 5px}
+.h-row{font-size:.8rem;color:var(--tx2);margin-bottom:6px;line-height:1.5;display:flex;gap:8px}
+.h-row strong{color:var(--tx);flex-shrink:0;min-width:130px}
+.h-close{position:absolute;top:14px;right:14px;background:var(--gold);color:#000;border:none;width:28px;height:28px;border-radius:50%;font-weight:900;font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+@media(max-width:700px){.game-area{grid-template-columns:1fr}.canvas-wrap{height:300px;border-right:none;border-bottom:1px solid var(--b)}.sidebar{height:auto}.sb-body{grid-template-rows:auto auto}.sb-cfg{min-height:140px}.sb-ping-wrap{min-height:180px}}
+</style>
+</head>
+<body>
+<div id="ns">
+<div class="box">
+  <div class="topbar">
+    <div class="tb-title">🌐 Netzwerk-Simulator</div>
+    <div class="tb-score" id="tbScore">0 P</div>
+    <div class="tb-lvl" id="tbLvl">–</div>
+  </div>
+  <div class="vid-strip" id="vidStrip">
+    <div class="vid-thumb" id="vidThumb">
+      <video id="introVid" src="https://informatik-pruefung.de/wp-content/uploads/2025/10/Hailuo_Video_Schwarz-weiss-Comic-im-gleichen_433327838998335496.mp4" preload="none" playsinline muted loop></video>
+      <div class="vid-overlay">
+        <svg class="vid-play" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="17" fill="rgba(0,0,0,.5)" stroke="rgba(255,255,255,.35)" stroke-width="1"/><polygon points="14,11 27,18 14,25" fill="white"/></svg>
+      </div>
+    </div>
+    <div class="vid-info">
+      <div class="vid-eyebrow">▶ Intro-Video</div>
+      <div class="vid-label">Netzwerk-Simulator</div>
+      <div class="vid-sub">Plop. And it Works.</div>
+    </div>
+    <button class="vid-dismiss" id="vidDismiss" title="Schließen">&#10005;</button>
+  </div>
+  <div class="track" id="track"></div>
+  <div class="lvl-banner" id="lvlBanner">
+    <div class="banner-eye" id="bannerEye">Level 1</div>
+    <div class="banner-title" id="bannerTitle">–</div>
+    <div class="banner-desc" id="bannerDesc">–</div>
+  </div>
+  <div class="task-box" id="taskBox">
+    <div class="task-header">
+      <div class="task-num" id="taskNum">1</div>
+      <div class="task-lbl" id="taskLbl">–</div>
+      <div class="task-pts" id="taskPts">+20 P</div>
+    </div>
+    <div class="task-text" id="taskText">–</div>
+    <div class="task-hint"><span>💡</span><span id="taskHint">–</span></div>
+  </div>
+  <div class="game-area" id="gameArea">
+    <div class="canvas-wrap" id="canvasWrap"><svg id="wireSvg"></svg></div>
+    <div class="sidebar" id="sidebar">
+      <!-- Tools row -->
+      <div class="sb-tools">
+        <button class="btn btn-outline" id="btnCable" style="padding:4px 9px;font-size:.7rem">🔌 Kabel</button>
+        <button class="btn btn-outline" id="btnDel" style="padding:4px 9px;font-size:.7rem">✂ Löschen</button>
+        <button class="btn btn-er" id="btnReset" style="padding:4px 9px;font-size:.7rem">↺ Reset</button>
+        <button class="btn btn-outline" id="btnHelp" style="padding:4px 9px;font-size:.7rem;margin-left:auto">? Hilfe</button>
+      </div>
+      <!-- Config + Ping split -->
+      <div class="sb-body">
+        <div class="sb-cfg">
+          <div class="sb-title">Gerät konfigurieren</div>
+          <div class="sb-placeholder" id="cfgHint">← Gerät anklicken</div>
+          <div id="cfgForm" style="display:none">
+            <input id="cfgName" style="display:none"/>
+            <div id="cfgExtra"></div>
+          </div>
+        </div>
+        <div class="sb-ping-wrap" id="pingSec" style="display:none">
+          <div class="sb-title">Ping-Test</div>
+          <div class="sb-field"><label>Von</label><select id="pingSrc"></select></div>
+          <div class="sb-field" style="margin-bottom:6px"><label>Nach</label><select id="pingDst"></select></div>
+          <div class="ping-out" id="pingOut">–</div>
+          <button class="btn btn-gold" id="btnPing" style="width:100%;margin-top:6px;padding:6px">▶ Ping starten</button>
+        </div>
+      </div>
+      <!-- Footer -->
+      <div class="sb-footer">
+        <div id="lateHint" style="display:none;font-size:.72rem;color:var(--warn);line-height:1.6;padding:6px 8px;background:var(--warnbg);border:1px solid var(--warnb);border-radius:5px;width:100%;margin-bottom:5px"></div>
+        <button class="btn btn-gold" id="btnNext" disabled style="display:none;flex:1">Nächstes Level →</button>
+      </div>
+    </div>
+  </div>
+  <div class="final-box" id="finalBox">
+    <div class="final-emoji">🎓</div>
+    <div class="final-n" id="finalN">0</div>
+    <div class="final-s" id="finalS">–</div>
+    <button class="btn-finish" id="btnFinish">Weiter zum Prüfungstrainer →</button>
+  </div>
+
+  <button class="br-btn" id="brBtn">🐛 Bug</button>
+</div>
+</div>
+<div class="toast-wrap" id="toastWrap"></div>
+<div id="helpOl">
+  <div class="h-box">
+    <button class="h-close" id="helpClose">×</button>
+    <h3>Netzwerk-Simulator – Hilfe</h3>
+    <p>Alles was du für die Level brauchst.</p>
+    <div class="h-cat">Kabel legen</div>
+    <div class="h-row"><strong>Kabel-Modus:</strong>Aktivieren → erstes Gerät klicken → zweites Gerät klicken. Fertig.</div>
+    <div class="h-row"><strong>Löschen-Modus:</strong>Aktivieren → Kabel anklicken um es zu entfernen.</div>
+    <div class="h-cat">IP-Grundlagen</div>
+    <div class="h-row"><strong>/24 = 255.255.255.0</strong>254 Hosts, Netz: x.x.x.0</div>
+    <div class="h-row"><strong>/25 = 255.255.255.128</strong>126 Hosts, zwei Hälften: .0–.127 und .128–.255</div>
+    <div class="h-row"><strong>Gleiches Subnetz?</strong>IP & Maske → Netzadresse berechnen. Gleich = pingen möglich.</div>
+    <div class="h-cat">Router konfigurieren</div>
+    <div class="h-row"><strong>Interface A / B:</strong>Router braucht in jedem Netz eine eigene IP.</div>
+    <div class="h-row"><strong>Gateway beim PC:</strong>= Router-IP im gleichen Netz wie der PC.</div>
+    <div class="h-cat">Fehler-Checkliste</div>
+    <div class="h-row"><strong>Kein Kabel:</strong>Physische Verbindung fehlt → Kabel-Modus nutzen.</div>
+    <div class="h-row"><strong>Falsches Subnetz:</strong>Ersten drei Oktette bei /24 müssen gleich sein.</div>
+    <div class="h-row"><strong>Gateway fehlt:</strong>Ohne Gateway kommt kein Paket durch den Router.</div>
+  </div>
+</div>
+
+<script>
+const LEVELS=[
+  {id:1,icon:"🔗",label:"Direktverbindung",title:"Zwei PCs, ein Kabel",desc:"Die einfachste Verbindung: PC direkt mit PC. Kabel legen, IPs vergeben, Ping – fertig.",taskText:"Verbinde <b>PC-A</b> und <b>PC-B</b> direkt per Kabel. Vergib beiden eine IP im Subnetz <b>192.168.1.0/24</b> (z.B. .10 und .20). Starte dann einen Ping.",taskHint:"Beide IPs: 192.168.1.X – Subnetzmaske: 255.255.255.0 – kein Gateway nötig.",pts:20,devices:[{id:1,type:"pc",name:"PC-A",x:100,y:175,ip:"",mask:"255.255.255.0",gw:""},{id:2,type:"pc",name:"PC-B",x:380,y:175,ip:"",mask:"255.255.255.0",gw:""}],links:[],check(ns,ls,sId,dId){if(!sId||!dId)return{ok:false,msg:""};const pair=new Set([sId,dId]);if(!pair.has(1)||!pair.has(2))return{ok:false,msg:"Pinge PC-A und PC-B!"};return checkDirect(ns,ls,1,2);}},
+  {id:2,icon:"🔀",label:"Switch-Netz",title:"Drei PCs, ein Switch",desc:"Ein Switch verbindet mehrere Geräte im gleichen Subnetz. Er braucht selbst keine IP.",taskText:"Verbinde <b>PC-A</b>, <b>PC-B</b> und <b>PC-C</b> über <b>SW-1</b>. Vergib allen PCs IPs im Subnetz <b>10.0.0.0/24</b>. Alle müssen sich gegenseitig pingen können.",taskHint:"Switch = kein IP nötig. PCs bekommen 10.0.0.X / 255.255.255.0",pts:25,devices:[{id:1,type:"pc",name:"PC-A",x:60,y:70,ip:"",mask:"255.255.255.0",gw:""},{id:2,type:"pc",name:"PC-B",x:400,y:70,ip:"",mask:"255.255.255.0",gw:""},{id:3,type:"pc",name:"PC-C",x:220,y:300,ip:"",mask:"255.255.255.0",gw:""},{id:4,type:"switch",name:"SW-1",x:210,y:170,ip:"",mask:"",gw:""}],links:[],check(ns,ls,sId,dId){const pcIds=new Set([1,2,3]);if(!sId||!dId||!pcIds.has(sId)||!pcIds.has(dId))return{ok:false,msg:"Pinge zwei PCs miteinander!"};return checkAllPCsPing(ns,ls);}},
+  {id:3,icon:"🌉",label:"Router & Gateway",title:"Zwei Netze verbinden",desc:"PC-A und PC-B sitzen in verschiedenen Subnetzen. Ohne Router kein Ping. Gateway nicht vergessen!",taskText:"<b>PC-A</b> gehört ins Netz <b>192.168.1.0/24</b>, <b>PC-B</b> ins Netz <b>192.168.2.0/24</b>. Verbinde beide über <b>RT-1</b> und konfiguriere alle Geräte so, dass ein Ping von PC-A zu PC-B funktioniert.",taskHint:"Der Router braucht in jedem Netz eine eigene IP. Das Gateway des PCs zeigt auf den Router.",pts:30,devices:[{id:1,type:"pc",name:"PC-A",x:50,y:175,ip:"",mask:"255.255.255.0",gw:""},{id:2,type:"router",name:"RT-1",x:240,y:165,ip:"",mask:"255.255.255.0",ip2:"",mask2:"255.255.255.0",gw:""},{id:3,type:"pc",name:"PC-B",x:450,y:175,ip:"",mask:"255.255.255.0",gw:""}],links:[],check(ns,ls,sId,dId){if(!sId||!dId)return{ok:false,msg:""};const pair=new Set([sId,dId]);if(!pair.has(1)||!pair.has(3))return{ok:false,msg:"Pinge PC-A → PC-B (verschiedene Netze)!"};return checkViaRouter(ns,ls,1,3);}},
+  {id:4,icon:"🏢",label:"Firmennetz",title:"Vollständiges Büronetz",desc:"Büro-PCs, ein Server-Netz, alles über einen Router verbunden. Subnetzplanung ist gefragt.",taskText:"Verbinde das <b>Büro-Netz</b> (192.168.10.0/24) und das <b>Server-Netz</b> (10.10.10.0/24) über RT-1. Ordne alle Geräte dem richtigen Netz zu und sorge dafür, dass PC-Office den Server pingen kann.",taskHint:"Zwei Netze, zwei Router-Interfaces. Jeder PC braucht eine IP im richtigen Netz und das passende Gateway.",pts:40,devices:[{id:1,type:"pc",name:"PC-Office",x:30,y:80,ip:"",mask:"255.255.255.0",gw:""},{id:2,type:"pc",name:"PC-HR",x:30,y:240,ip:"",mask:"255.255.255.0",gw:""},{id:3,type:"switch",name:"SW-Office",x:175,y:155,ip:"",mask:"",gw:""},{id:4,type:"router",name:"RT-1",x:270,y:155,ip:"",mask:"255.255.255.0",ip2:"",mask2:"255.255.255.0",gw:""},{id:5,type:"switch",name:"SW-Server",x:390,y:155,ip:"",mask:"",gw:""},{id:6,type:"server",name:"Server",x:510,y:70,ip:"",mask:"255.255.255.0",gw:""},{id:7,type:"pc",name:"PC-Dev",x:510,y:240,ip:"",mask:"255.255.255.0",gw:""}],links:[],check(ns,ls,sId,dId){if(!sId||!dId)return{ok:false,msg:""};const pair=new Set([sId,dId]);if(!pair.has(1)||!pair.has(6))return{ok:false,msg:"Pinge PC-Office → Server (netzübergreifend)!"};return checkViaRouter(ns,ls,1,6);}},
+  {id:5,icon:"📡",label:"Dual-Router",title:"Zwei Router, drei Netze",desc:"Manchmal braucht man mehr als einen Router. PC-A und PC-C sitzen in verschiedenen Netzen – dazwischen liegt ein Backbone-Netz.",taskText:"PC-A (Netz 10.1.0.0/24) und PC-B (Netz 10.2.0.0/24) sind durch <b>zwei Router</b> getrennt. Dazwischen liegt ein Backbone-Netz (10.99.0.0/24). Verbinde alles so, dass PC-A PC-B pingen kann.",taskHint:"Jeder Router braucht eine IP in beiden Netzen die er verbindet. Das Gateway zeigt immer auf die Router-IP im gleichen Netz.",pts:45,devices:[{id:1,type:"pc",name:"PC-A",x:30,y:200,ip:"",mask:"255.255.255.0",gw:""},{id:2,type:"router",name:"RT-A",x:185,y:190,ip:"",mask:"255.255.255.0",ip2:"",mask2:"255.255.255.0",gw:""},{id:3,type:"router",name:"RT-B",x:370,y:190,ip:"",mask:"255.255.255.0",ip2:"",mask2:"255.255.255.0",gw:""},{id:4,type:"pc",name:"PC-B",x:530,y:200,ip:"",mask:"255.255.255.0",gw:""}],links:[],check(ns,ls,sId,dId){if(!sId||!dId)return{ok:false,msg:""};const pair=new Set([sId,dId]);if(!pair.has(1)||!pair.has(4))return{ok:false,msg:"Pinge PC-A → PC-B (über beide Router)!"};return checkViaRouter(ns,ls,1,4);}},
+  {id:6,icon:"🌐",label:"DMZ",title:"Server in der DMZ",desc:"Eine DMZ trennt öffentliche Server vom internen Netz. Drei Zonen, ein Router mit drei Interfaces.",taskText:"RT-1 verbindet drei Zonen: <b>Intern</b> (192.168.1.0/24), <b>DMZ</b> (172.16.0.0/24) und <b>Extern</b> (203.0.113.0/24). Jede Zone bekommt ein eigenes Router-Interface. Pinge von PC-Intern zum Web-Server.",taskHint:"Drei Zonen = drei Router-Interfaces. Jedes Interface bekommt die erste IP seines Netzes (.1). Das Gateway jedes Geräts = die Interface-IP im gleichen Netz.",pts:50,devices:[{id:1,type:"pc",name:"PC-Intern",x:30,y:80,ip:"",mask:"255.255.255.0",gw:""},{id:2,type:"router",name:"RT-1",x:240,y:190,ip:"",mask:"255.255.255.0",ip2:"",mask2:"255.255.255.0",gw:""},{id:3,type:"server",name:"Web-Server",x:420,y:80,ip:"",mask:"255.255.255.0",gw:""},{id:4,type:"pc",name:"PC-Extern",x:420,y:310,ip:"",mask:"255.255.255.0",gw:""}],links:[],check(ns,ls,sId,dId){if(!sId||!dId)return{ok:false,msg:""};const pair=new Set([sId,dId]);if(!pair.has(1)||!pair.has(4))return{ok:false,msg:"Pinge PC-Intern → PC-Extern!"};return checkViaRouter(ns,ls,1,4);}},
+  {id:7,icon:"🏗️",label:"Großnetz",title:"Campus-Netzwerk",desc:"Ein realistisches Hochschulnetz: mehrere Gebäude, Switches, Server, ein zentraler Router.",taskText:"<b>Gebäude A:</b> 10.10.1.0/24 (PC-A1, PC-A2 über SW-A) | <b>Gebäude B:</b> 10.10.2.0/24 (PC-B1 über SW-B) | <b>Server-Farm:</b> 10.10.3.0/24 (SRV über SW-SRV). Alles über RT-Campus verbinden.",taskHint:"RT-Campus verbindet drei Netze über drei Interfaces. Jedes Gerät braucht eine IP im richtigen Netz und das Gateway zeigt auf das passende Router-Interface.",pts:60,devices:[{id:1,type:"pc",name:"PC-A1",x:20,y:60,ip:"",mask:"255.255.255.0",gw:""},{id:2,type:"pc",name:"PC-A2",x:20,y:200,ip:"",mask:"255.255.255.0",gw:""},{id:3,type:"switch",name:"SW-A",x:145,y:130,ip:"",mask:"",gw:""},{id:4,type:"router",name:"RT-Campus",x:290,y:200,ip:"",mask:"255.255.255.0",ip2:"",mask2:"255.255.255.0",gw:""},{id:5,type:"switch",name:"SW-B",x:420,y:100,ip:"",mask:"",gw:""},{id:6,type:"pc",name:"PC-B1",x:540,y:60,ip:"",mask:"255.255.255.0",gw:""},{id:7,type:"switch",name:"SW-SRV",x:420,y:300,ip:"",mask:"",gw:""},{id:8,type:"server",name:"SRV",x:540,y:300,ip:"",mask:"255.255.255.0",gw:""}],links:[],check(ns,ls,sId,dId){if(!sId||!dId)return{ok:false,msg:""};if(sId!==8&&dId!==8)return{ok:false,msg:"Pinge einen PC zum Server SRV!"};return checkAllPCsPing(ns,ls);}},
+];
+
+const ICONS={pc:"💻",switch:"🔀",router:"🌐",server:"🖥️"};
+
+/* ── STATE – localStorage-geschützt ── */
+var _nsInitMode=false;
+const _nsUserId=()=>(document.getElementById('netzsim-nonce')?.dataset?.userId||'guest');
+const NS_LEVEL_KEY = () => `netzsim_lvl1_done_${_nsUserId()}`;
+function _nsLoadDone() {
+  try { return JSON.parse(localStorage.getItem(NS_LEVEL_KEY())) || []; } catch { return []; }
+}
+function _nsSaveDone(idx) {
+  try {
+    const arr = _nsLoadDone();
+    if (!arr.includes(idx)) { arr.push(idx); localStorage.setItem(NS_LEVEL_KEY(), JSON.stringify(arr)); }
+  } catch {}
+}
+
+let lvIdx=0, mode="select", cableFrom=null, selNode=null;
+let nodes=[], links=[];
+
+// Restore completed levels from previous session
+const done = new Array(LEVELS.length).fill(false);
+_nsLoadDone().forEach(idx => { if (idx >= 0 && idx < LEVELS.length) done[idx] = true; });
+
+// Restore score from already-completed levels so topbar is correct after reload
+let score = done.reduce((sum, d, i) => d ? sum + LEVELS[i].pts : sum, 0);
+
+const $=id=>document.getElementById(id);
+const canvasWrap=$("canvasWrap"), svg=$("wireSvg");
+
+/* ── NETWORK HELPERS ── */
+function toInt(ip){const p=(ip||"").split(".").map(Number);if(p.length!==4||p.some(x=>isNaN(x)||x<0||x>255))return null;return((p[0]<<24)|(p[1]<<16)|(p[2]<<8)|p[3])>>>0;}
+function netAddr(ip,mask){const i=toInt(ip),m=toInt(mask);return(i===null||m===null)?null:(i&m)>>>0;}
+function ipOk(ip){return toInt(ip)!==null;}
+function maskOk(mask){const m=toInt(mask);if(!m)return false;const n=(~m)>>>0;return((n+1)&n)===0;}
+function sameNet(ia,ma,ib,mb){const a=netAddr(ia,ma),b=netAddr(ib,mb);return a!==null&&a===b;}
+function bfs(fromId,toId,lnks){const v=new Set([fromId]),q=[fromId];while(q.length){const c=q.shift();if(c===toId)return true;lnks.filter(l=>l.a===c||l.b===c).forEach(l=>{const n=l.a===c?l.b:l.a;if(!v.has(n)){v.add(n);q.push(n);}});}return false;}
+function canPingNodes(srcN,dstN,allNodes,lnks){
+  if(!ipOk(srcN.ip)||!maskOk(srcN.mask))return{ok:false,msg:"Quell-IP/Maske ungültig"};
+  if(!ipOk(dstN.ip)||!maskOk(dstN.mask))return{ok:false,msg:"Ziel-IP/Maske ungültig"};
+  if(!bfs(srcN.id,dstN.id,lnks))return{ok:false,msg:"Keine physische Verbindung"};
+  if(sameNet(srcN.ip,srcN.mask,dstN.ip,dstN.mask))return{ok:true,msg:"Gleiches Subnetz ✓"};
+
+  // Multi-hop routing: follow gateway chain up to 8 hops
+  const routers=allNodes.filter(n=>n.type==="router");
+  function routerIps(r){return[r.ip,r.ip2,r.ip3].filter(Boolean);}
+  function routerMasks(r){return[r.mask,r.mask2,r.mask3];}
+
+  let curNode=srcN;
+  const visited=new Set([srcN.id]);
+
+  for(let hop=0;hop<8;hop++){
+    const gw=curNode.gw;
+    if(!gw||!ipOk(gw))return{ok:false,msg:"Kein Gateway bei "+curNode.name};
+    if(!sameNet(curNode.ip,curNode.mask,gw,curNode.mask))
+      return{ok:false,msg:"Gateway nicht im Subnetz von "+curNode.name};
+
+    // Find router owning this gateway IP
+    const rt=routers.find(r=>routerIps(r).includes(gw));
+    if(!rt)return{ok:false,msg:"Kein Router mit IP "+gw};
+    if(!bfs(curNode.id,rt.id,lnks))return{ok:false,msg:"Kein Kabel zu Router "+rt.name};
+    if(visited.has(rt.id))return{ok:false,msg:"Routing-Schleife bei "+rt.name};
+    visited.add(rt.id);
+
+    // Does this router have an interface in dst's network?
+    const ips=routerIps(rt), masks=routerMasks(rt);
+    const ifIdx=ips.findIndex((ip,i)=>sameNet(ip,masks[i]||"255.255.255.0",dstN.ip,dstN.mask));
+    if(ifIdx>=0){
+      // Router reaches dst network directly
+      if(!bfs(rt.id,dstN.id,lnks))return{ok:false,msg:"Kein Kabel von "+rt.name+" zum Ziel"};
+      // Check dst has gateway back
+      const dgw=dstN.gw;
+      if(!dgw||!ipOk(dgw))return{ok:false,msg:"Kein Gateway bei "+dstN.name};
+      if(!sameNet(dstN.ip,dstN.mask,dgw,dstN.mask))
+        return{ok:false,msg:"Ziel-Gateway nicht im Zielnetz"};
+      const rt2=routers.find(r=>routerIps(r).includes(dgw));
+      if(!rt2)return{ok:false,msg:"Kein Router mit Ziel-Gateway "+dgw};
+      return{ok:true,msg:"Über "+rt.name+" ✓"};
+    }
+
+    // Router does NOT reach dst directly – it needs its own gateway (next hop)
+    // Find which router interface is in the same net as some other router (backbone)
+    // We treat the router itself as the next "hop node" and continue with its gateway
+    // Build a pseudo-node from the router perspective
+    const nextGwIp=rt.gw; // some routers have a default route – not modelled
+    // Instead: find the router interface that is NOT towards src, and use it as next hop
+    // Simplified: look for another router reachable from rt via its other interfaces
+    const nextRt=routers.find(r2=>{
+      if(r2.id===rt.id||visited.has(r2.id))return false;
+      return bfs(rt.id,r2.id,lnks);
+    });
+    if(!nextRt)return{ok:false,msg:rt.name+" hat kein Interface im Zielnetz und keinen weiteren Router"};
+
+    // Find which interface of rt is in the same net as nextRt
+    const sharedIfIdx=ips.findIndex((ip,i)=>
+      routerIps(nextRt).some((ip2,j)=>sameNet(ip,masks[i]||"255.255.255.0",ip2,routerMasks(nextRt)[j]||"255.255.255.0"))
+    );
+    if(sharedIfIdx<0)return{ok:false,msg:"Keine gemeinsame Verbindung zwischen "+rt.name+" und "+nextRt.name};
+
+    // Continue routing from nextRt's perspective toward dst
+    // Create pseudo src: next router with dst-facing interface
+    curNode={id:rt.id, ip:ips[sharedIfIdx], mask:masks[sharedIfIdx]||"255.255.255.0",
+             gw:routerIps(nextRt).find((ip,i)=>sameNet(ip,routerMasks(nextRt)[i]||"255.255.255.0",ips[sharedIfIdx],masks[sharedIfIdx]||"255.255.255.0")),
+             name:rt.name, type:"router"};
+
+    // Now check if nextRt can reach dst
+    const nextIps=routerIps(nextRt), nextMasks=routerMasks(nextRt);
+    const dstIfIdx=nextIps.findIndex((ip,i)=>sameNet(ip,nextMasks[i]||"255.255.255.0",dstN.ip,dstN.mask));
+    if(dstIfIdx>=0){
+      if(!bfs(nextRt.id,dstN.id,lnks))return{ok:false,msg:"Kein Kabel von "+nextRt.name+" zum Ziel"};
+      const dgw=dstN.gw;
+      if(!dgw||!ipOk(dgw))return{ok:false,msg:"Kein Gateway bei "+dstN.name};
+      if(!sameNet(dstN.ip,dstN.mask,dgw,dstN.mask))
+        return{ok:false,msg:"Ziel-Gateway nicht im Zielnetz"};
+      const rt2=routers.find(r=>routerIps(r).includes(dgw));
+      if(!rt2)return{ok:false,msg:"Kein Router mit Ziel-Gateway "+dgw};
+      return{ok:true,msg:"Über "+rt.name+" → "+nextRt.name+" ✓"};
+    }
+    // Still not at dst – continue with nextRt as current node
+    visited.add(nextRt.id);
+    const dstFacingIp=nextIps.find((ip,i)=>!sameNet(ip,nextMasks[i]||"255.255.255.0",ips[sharedIfIdx],masks[sharedIfIdx]||"255.255.255.0"))||nextIps[0];
+    const dstFacingMask=nextMasks[nextIps.indexOf(dstFacingIp)]||"255.255.255.0";
+    curNode={id:nextRt.id,ip:dstFacingIp,mask:dstFacingMask,gw:dstN.gw,name:nextRt.name,type:"router"};
+  }
+  return{ok:false,msg:"Routing-Pfad zu lang oder fehlerhaft"};
+}
+function checkDirect(ns,ls,id1,id2){const a=ns.find(n=>n.id===id1),b=ns.find(n=>n.id===id2);if(!ls.length)return{ok:false,msg:"Noch kein Kabel gelegt."};return canPingNodes(a,b,ns,ls);}
+function checkAllPCsPing(ns,ls){const pcs=ns.filter(n=>n.type==="pc");for(let i=0;i<pcs.length;i++)for(let j=i+1;j<pcs.length;j++){const r=canPingNodes(pcs[i],pcs[j],ns,ls);if(!r.ok)return{ok:false,msg:`${pcs[i].name}→${pcs[j].name}: ${r.msg}`};}return{ok:true,msg:"Alle PCs verbunden ✓"};}
+function checkViaRouter(ns,ls,id1,id2){const a=ns.find(n=>n.id===id1),b=ns.find(n=>n.id===id2);if(!a||!b)return{ok:false,msg:"Gerät fehlt"};return canPingNodes(a,b,ns,ls);}
+
+/* ── RENDER ── */
+
+/* ── LEVEL STATE SAVE/RESTORE ── */
+function _nsStateKey(idx){ return `netzsim_state_${_nsUserId()}_${idx}`; }
+function _nsStateKeyFallback(idx){ return `netzsim_state_fallback_${idx}`; }
+function _nsSaveState(){
+  try{
+    const data=JSON.stringify({nodes:nodes,links:links});
+    const uid=_nsUserId();
+    const curKey='netzsim_curLevel_'+(uid||'x');
+    // Always save to fallback key
+    localStorage.setItem(_nsStateKeyFallback(lvIdx),data);
+    localStorage.setItem(curKey,String(lvIdx));
+    // Backup to sessionStorage
+    sessionStorage.setItem(_nsStateKeyFallback(lvIdx),data);
+    sessionStorage.setItem(curKey,String(lvIdx));
+    // Save with userId if available
+    if(uid&&uid!=="guest"){
+      localStorage.setItem(_nsStateKey(lvIdx),data);
+    }
+  }catch(e){}
+}
+function _nsRestoreState(idx){
+  try{
+    const uid=_nsUserId();
+    let raw=null;
+    if(uid&&uid!=="guest")raw=localStorage.getItem(_nsStateKey(idx));
+    if(!raw)raw=localStorage.getItem(_nsStateKeyFallback(idx));
+    if(!raw)raw=sessionStorage.getItem(_nsStateKeyFallback(idx));
+    if(!raw)return false;
+    const d=JSON.parse(raw);
+    if(!d||!d.nodes||!d.nodes.length)return false;
+    nodes=d.nodes;links=d.links||[];
+    return true;
+  }catch(e){return false;}
+}
+function _nsClearState(idx){
+  try{
+    localStorage.removeItem(_nsStateKey(idx));
+    localStorage.removeItem(_nsStateKeyFallback(idx));
+  }catch(e){}
+}
+
+function render(){
+  _nsSaveState();
+  canvasWrap.querySelectorAll(".node").forEach(e=>e.remove());
+  svg.setAttribute("width",canvasWrap.clientWidth);
+  svg.setAttribute("height",canvasWrap.clientHeight);
+  svg.innerHTML="";
+  links.forEach((l,li)=>{
+    const a=nodes.find(n=>n.id===l.a),b=nodes.find(n=>n.id===l.b);if(!a||!b)return;
+    const ax=a.x+38,ay=a.y+31,bx=b.x+38,by=b.y+31;
+    const line=document.createElementNS("http://www.w3.org/2000/svg","line");
+    line.setAttribute("x1",ax);line.setAttribute("y1",ay);line.setAttribute("x2",bx);line.setAttribute("y2",by);
+    line.setAttribute("class","wire");line.dataset.li=li;
+    if(mode==="delete"){line.style.stroke="rgba(217,80,80,.6)";line.style.cursor="pointer";line.addEventListener("click",e=>{e.stopPropagation();links.splice(li,1);render();updateDD();});}
+    svg.appendChild(line);
+  });
+  nodes.forEach(n=>{
+    const el=document.createElement("div");
+    el.className=`node type-${n.type}${selNode?.id===n.id?" selected":""}${cableFrom===n.id?" pick":""}`;
+    el.style.left=n.x+"px";el.style.top=n.y+"px";el.dataset.id=n.id;
+    el.innerHTML=`<div class="node-body"><div class="node-icon">${ICONS[n.type]||"?"}</div>${n.ip?`<div class="node-sub">${n.ip}</div>`:""}</div><div class="node-lbl">${n.name}</div>`;
+    el.addEventListener("mousedown",e=>startDrag(e,n));
+    el.addEventListener("click",e=>{e.stopPropagation();onNodeClick(n);});
+    canvasWrap.appendChild(el);
+  });
+}
+
+/* ── DRAG ── */
+let drag=null;
+function startDrag(e,n){if(mode!=="select")return;e.preventDefault();const rect=canvasWrap.getBoundingClientRect();drag={id:n.id,ox:e.clientX-rect.left-n.x,oy:e.clientY-rect.top-n.y};document.addEventListener("mousemove",onDrag);document.addEventListener("mouseup",stopDrag);}
+function onDrag(e){if(!drag)return;const n=nodes.find(x=>x.id===drag.id);if(!n)return;const rect=canvasWrap.getBoundingClientRect();n.x=Math.max(0,Math.min(rect.width-80,e.clientX-rect.left-drag.ox));n.y=Math.max(0,Math.min(rect.height-70,e.clientY-rect.top-drag.oy));render();}
+function stopDrag(){drag=null;document.removeEventListener("mousemove",onDrag);document.removeEventListener("mouseup",stopDrag);}
+
+/* ── NODE CLICK ── */
+function onNodeClick(n){
+  if(mode==="cable"){
+    if(!cableFrom){cableFrom=n.id;toast("Zweites Gerät wählen…","c");render();return;}
+    if(cableFrom!==n.id){const dup=links.find(l=>(l.a===cableFrom&&l.b===n.id)||(l.a===n.id&&l.b===cableFrom));if(!dup){links.push({a:cableFrom,b:n.id});toast("Kabel gelegt ✓","g");updateDD();}else toast("Verbindung existiert bereits","b");}
+    cableFrom=null;render();return;
+  }
+  if(mode==="delete")return;
+  selNode=n;render();showCfg(n);
+}
+
+/* ── CONFIG ── */
+function showCfg(n){
+  $("cfgHint").style.display="none";$("cfgForm").style.display="block";
+  $("cfgName").value=n.name;$("cfgName").oninput=e=>{n.name=e.target.value;render();updateDD();};
+  const ex=$("cfgExtra");
+  if(n.type==="pc"||n.type==="server"){
+    ex.innerHTML=`<div class="cfg-card"><div class="cfg-device-header"><span class="cfg-device-icon">${ICONS[n.type]}</span><span class="cfg-device-name" id="cfgNameDisp">${n.name}</span><span class="cfg-device-type">${n.type==="pc"?"PC":"Server"}</span></div><div class="sb-field"><label>IP</label><input id="fi" value="${n.ip}" placeholder="192.168.1.10"/></div><div class="sb-field"><label>Maske</label><input id="fm" value="${n.mask}" placeholder="255.255.255.0"/></div><div class="sb-field"><label>Gateway</label><input id="fg" value="${n.gw||""}" placeholder="– nur bei Router"/></div></div>`;
+    $("fi").oninput=e=>{n.ip=e.target.value.trim();render();updateDD();};
+    $("fm").oninput=e=>{n.mask=e.target.value.trim();};
+    $("fg").oninput=e=>{n.gw=e.target.value.trim();};
+  }else if(n.type==="router"){
+    const hasC = n.ip3 !== undefined;
+    ex.innerHTML=`<div class="cfg-card"><div class="cfg-device-header"><span class="cfg-device-icon">🌐</span><span class="cfg-device-name">${n.name}</span><span class="cfg-device-type">Router</span></div>
+    <div style="font-size:.6rem;color:var(--acc);font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:2px 0 3px">Interface A</div>
+    <div class="sb-field"><label>IP</label><input id="fia" value="${n.ip||""}" placeholder="192.168.1.254"/></div>
+    <div class="sb-field"><label>Maske</label><input id="fma" value="${n.mask||""}" placeholder="255.255.255.0"/></div>
+    <div style="font-size:.6rem;color:var(--acc);font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:5px 0 3px">Interface B</div>
+    <div class="sb-field"><label>IP</label><input id="fib" value="${n.ip2||""}" placeholder="192.168.2.254"/></div>
+    <div class="sb-field"><label>Maske</label><input id="fmb" value="${n.mask2||""}" placeholder="255.255.255.0"/></div>
+    <div style="font-size:.6rem;color:var(--acc);font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:5px 0 3px">Interface C <span style="color:var(--tx3);font-size:.55rem">(optional)</span></div>
+    <div class="sb-field"><label>IP</label><input id="fic" value="${n.ip3||""}" placeholder="10.10.3.254"/></div>
+    <div class="sb-field"><label>Maske</label><input id="fmc" value="${n.mask3||""}" placeholder="255.255.255.0"/></div>
+    </div>`;
+    $("fia").oninput=e=>{n.ip=e.target.value.trim();render();};$("fma").oninput=e=>{n.mask=e.target.value.trim();};
+    $("fib").oninput=e=>{n.ip2=e.target.value.trim();render();};$("fmb").oninput=e=>{n.mask2=e.target.value.trim();};
+    if(n.ip3!==undefined){$("fic").oninput=e=>{n.ip3=e.target.value.trim();render();};$("fmc").oninput=e=>{n.mask3=e.target.value.trim();};}
+  }else{
+    ex.innerHTML=`<div class="cfg-card"><div class="cfg-device-header"><span class="cfg-device-icon">🔀</span><span class="cfg-device-name">${n.name}</span><span class="cfg-device-type">Switch</span></div><div class="sb-placeholder" style="padding:4px 0">Kein IP nötig – verbindet Geräte im gleichen Netz.</div></div>`;
+  }
+}
+
+/* ── PING ── */
+let failedPings = 0; // reset on level load
+
+/* ── LEVEL HINTS (progressive, revealed after failed pings) ── */
+const LEVEL_HINTS = [
+  // Level 1 – Direktverbindung
+  [
+    "Hast du ein Kabel zwischen PC-A und PC-B gelegt?",
+    "Beide PCs brauchen eine IP-Adresse. Klick auf ein Gerät um es zu konfigurieren.",
+    "Beide IPs müssen im gleichen Subnetz sein, z.B. 192.168.1.10 und 192.168.1.20 – beide mit Maske 255.255.255.0.",
+  ],
+  // Level 2 – Switch-Netz
+  [
+    "Verbinde alle drei PCs mit dem Switch SW-1 – nicht direkt miteinander.",
+    "Alle PCs brauchen IPs im gleichen Netz, z.B. 10.0.0.X mit Maske 255.255.255.0.",
+    "Pinge zwei beliebige PCs gegeneinander. Kein Gateway nötig – der Switch leitet weiter.",
+  ],
+  // Level 3 – Router & Gateway
+  [
+    "Leg Kabel: PC-A → RT-1 und RT-1 → PC-B. Ohne Kabel kein Ping.",
+    "RT-1 braucht zwei Interfaces: eines im Netz von PC-A, eines im Netz von PC-B. Klick auf RT-1.",
+    "PC-A Gateway = die RT-1-IP im Netz 192.168.1.X. PC-B Gateway = die RT-1-IP im Netz 192.168.2.X.",
+  ],
+  // Level 4 – Firmennetz
+  [
+    "Du brauchst Kabel: PC-Office → SW-Office → RT-1 → SW-Server → Server.",
+    "RT-1 braucht zwei Interfaces – eines im Büronetz (192.168.10.X), eines im Servernetz (10.10.10.X).",
+    "Alle Büro-PCs bekommen das gleiche Gateway: die RT-1-IP im Büronetz. Server/Dev zeigen auf die RT-1-IP im Servernetz.",
+  ],
+  // Level 5 – Dual-Router
+  [
+    "Du brauchst drei Kabelsegmente: PC-A → RT-A, RT-A → RT-B, RT-B → PC-B.",
+    "RT-A hat zwei Interfaces: eines im Netz von PC-A (10.1.0.X) und eines im Backbone (10.99.0.X). RT-B spiegelt das: Backbone und Netz von PC-B.",
+    "PC-A Gateway = RT-A Interface im Netz 10.1.0.X. PC-B Gateway = RT-B Interface im Netz 10.2.0.X. Die Router selbst brauchen kein Gateway.",
+  ],
+  // Level 6 – DMZ
+  [
+    "RT-1 braucht drei Interfaces – eines pro Zone. Verbinde jede Zone per Kabel mit RT-1.",
+    "Intern: 192.168.1.X, DMZ: 172.16.0.X, Extern: 203.0.113.X. Jedes Gerät bekommt eine IP in seiner Zone.",
+    "Das Gateway jedes Geräts = die RT-1-IP in der gleichen Zone. Pinge PC-Intern → PC-Extern.",
+  ],
+  // Level 7 – Campus
+  [
+    "RT-Campus verbindet drei Netze. Du brauchst drei Switches, jedes Netz über seinen Switch an RT-Campus.",
+    "RT-Campus braucht drei Interfaces: IF-A für Gebäude A (10.10.1.X), IF-B für Gebäude B (10.10.2.X), IF-C für Server-Farm (10.10.3.X).",
+    "Jedes Gerät bekommt Gateway = RT-Campus-Interface in seiner Zone. Pinge einen PC zum Server SRV.",
+  ],
+];
+
+function showProgressiveHint(){
+  const hints = LEVEL_HINTS[lvIdx] || [];
+  const hintEl = $("lateHint");
+  if(!hintEl) return;
+  // Show one more hint with each failed attempt (starting at attempt 2)
+  const toShow = Math.min(failedPings - 1, hints.length); // -1 because we show from attempt 2
+  if(toShow <= 0){ hintEl.style.display="none"; return; }
+  const lines = hints.slice(0, toShow).map((h,i)=>
+    `<div style="display:flex;gap:7px;margin-bottom:${i<toShow-1?'6px':'0'}">
+      <span style="color:var(--gold);flex-shrink:0">💡${toShow>1?` ${i+1}.`:""}</span>
+      <span>${h}</span>
+    </div>`
+  ).join("");
+  hintEl.innerHTML = lines;
+  hintEl.style.display = "block";
+  // Animate in if new hint was just added
+  hintEl.style.animation = "none";
+  setTimeout(()=>hintEl.style.animation="bpop .3s ease",10);
+}
+function doPing(){
+  const sId=parseInt($("pingSrc").value),dId=parseInt($("pingDst").value);
+  const out=$("pingOut");
+  if(sId===dId){out.className="ping-out er";out.textContent="Quelle und Ziel müssen verschieden sein.";return;}
+  const src=nodes.find(n=>n.id===sId),dst=nodes.find(n=>n.id===dId);
+  const r=canPingNodes(src,dst,nodes,links);
+  if(!r.ok){
+    failedPings++;
+    out.className="ping-out er";out.textContent="✗ "+r.msg;
+    showProgressiveHint();
+    return;
+  }
+  out.className="ping-out go";out.textContent="⟶ Request gesendet…";
+  animPing(src,dst,()=>{
+    out.className="ping-out ok";out.textContent="✓ Ping erfolgreich – "+r.msg;
+    [sId,dId].forEach(id=>{const el=canvasWrap.querySelector(`.node[data-id='${id}']`);if(el){el.classList.add("pinging");setTimeout(()=>el.classList.remove("pinging"),1600);}});
+    const lv=LEVELS[lvIdx];
+    const res=lv.check(nodes,links,sId,dId);
+    if(!res.ok&&res.msg){
+      failedPings++;
+      out.className="ping-out go";
+      out.textContent="✓ Verbindung ok – aber: "+res.msg;
+      showProgressiveHint();
+    }
+    if(res.ok){
+      if(!done[lvIdx]){
+        done[lvIdx]=true;
+        _nsSaveDone(lvIdx);_nsClearState(lvIdx);
+        addScore(lv.pts);
+        toast("Level "+lv.id+" gelöst! 🎉","c");
+        awardPts(lv.id, lv.pts);
+        updateTrack();
+      }
+      const hintEl=$("lateHint");if(hintEl)hintEl.style.display="none";
+      $("btnNext").disabled=false;$("btnNext").style.display="flex";
+    }
+  });
+}
+
+function bfsPath(fromId,toId,lnks){
+  // Returns ordered array of node IDs from src to dst, or null
+  const prev=new Map([[fromId,null]]);
+  const q=[fromId];
+  while(q.length){
+    const c=q.shift();
+    if(c===toId){
+      const path=[];let cur=toId;
+      while(cur!==null){path.unshift(cur);cur=prev.get(cur);}
+      return path;
+    }
+    lnks.filter(l=>l.a===c||l.b===c).forEach(l=>{
+      const n=l.a===c?l.b:l.a;
+      if(!prev.has(n)){prev.set(n,c);q.push(n);}
+    });
+  }
+  return null;
+}
+function animPing(src,dst,cb){
+  // Build hop path: src → [intermediates] → dst
+  const path=bfsPath(src.id,dst.id,links)||[src.id,dst.id];
+  const hops=path.map(id=>{
+    const n=nodes.find(x=>x.id===id);
+    return n?{x:n.x+38,y:n.y+31}:{x:src.x+38,y:src.y+31};
+  });
+  // Pulse all wires along path
+  for(let i=0;i<path.length-1;i++){
+    const a=path[i],b=path[i+1];
+    svg.querySelectorAll("line.wire").forEach(l=>{
+      const x1=parseFloat(l.getAttribute("x1")),y1=parseFloat(l.getAttribute("y1"));
+      const x2=parseFloat(l.getAttribute("x2")),y2=parseFloat(l.getAttribute("y2"));
+      const na=nodes.find(n=>n.id===a),nb=nodes.find(n=>n.id===b);
+      if(!na||!nb)return;
+      const matchA=Math.abs(x1-(na.x+38))<4&&Math.abs(y1-(na.y+31))<4;
+      const matchB=Math.abs(x1-(nb.x+38))<4&&Math.abs(y1-(nb.y+31))<4;
+      if(matchA||matchB){l.classList.add("pulsing");setTimeout(()=>l.classList.remove("pulsing"),1600);}
+    });
+  }
+  // Build polyline path string through all hops
+  const pd="M"+hops.map(h=>h.x+","+h.y).join(" L");
+  const totalLen=hops.reduce((s,h,i)=>i===0?0:s+Math.hypot(h.x-hops[i-1].x,h.y-hops[i-1].y),0);
+  const dur=Math.max(0.6,totalLen/480);
+  const mkPath=()=>{const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",pd);p.setAttribute("fill","none");p.setAttribute("stroke","none");svg.appendChild(p);return p;};
+  const mkDot=(col,anim)=>{const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("r","6");c.setAttribute("fill",col);c.style.filter=`drop-shadow(0 0 6px ${col})`;c.style.offsetPath=`path("${pd}")`;c.style.animation=`${anim} ${dur}s ease-in-out forwards`;svg.appendChild(c);return c;};
+  const p1=mkPath(),d1=mkDot("#f9b000","dotGo");
+  setTimeout(()=>{d1.remove();p1.remove();
+    // Reverse path for reply
+    const pdR="M"+[...hops].reverse().map(h=>h.x+","+h.y).join(" L");
+    const mkPathR=()=>{const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",pdR);p.setAttribute("fill","none");p.setAttribute("stroke","none");svg.appendChild(p);return p;};
+    const mkDotR=(col,anim)=>{const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("r","6");c.setAttribute("fill",col);c.style.filter=`drop-shadow(0 0 6px ${col})`;c.style.offsetPath=`path("${pdR}")`;c.style.animation=`${anim} ${dur}s ease-in-out forwards`;svg.appendChild(c);return c;};
+    const p2=mkPathR(),d2=mkDotR("var(--acc)","dotGo");
+    setTimeout(()=>{d2.remove();p2.remove();cb();},dur*1000);
+  },dur*1000+150);
+}
+
+/* ── SCORE / TOAST ── */
+function addScore(pts){score+=pts;const el=$("tbScore");el.textContent=score+" P";el.classList.add("bump");setTimeout(()=>el.classList.remove("bump"),260);}
+function toast(msg,type="g"){const w=$("toastWrap"),e=document.createElement("div");e.className="t-item "+type;e.textContent=msg;w.appendChild(e);setTimeout(()=>e.remove(),3000);}
+
+/* ── LOAD LEVEL ── */
+function loadLevel(idx){
+  lvIdx=idx;const lv=LEVELS[idx];
+  nodes=lv.devices.map(d=>({...d}));
+  links=lv.links.map(l=>({...l}));
+  _nsRestoreState(idx); // restore saved progress
+  selNode=null;cableFrom=null;setMode("select");
+  $("tbLvl").textContent="Level "+lv.id+" / "+LEVELS.length;
+  $("taskBox").classList.add("show");
+  $("taskNum").textContent=lv.id;$("taskLbl").textContent=lv.label;$("taskPts").textContent="+"+lv.pts+" P";
+  $("taskText").innerHTML=lv.taskText;$("taskHint").textContent=lv.taskHint;
+  $("bannerEye").textContent="Level "+lv.id+" von "+LEVELS.length;$("bannerTitle").textContent=lv.title;$("bannerDesc").textContent=lv.desc;
+  const bn=$("lvlBanner");bn.classList.add("show");setTimeout(()=>bn.classList.remove("show"),3600);
+  $("pingSec").style.display="block";
+  $("pingOut").className="ping-out";$("pingOut").textContent="–";
+  // If already done (e.g. after reload): auto-advance to next level
+  const alreadyDone = done[idx];
+  if(alreadyDone && idx < LEVELS.length-1) {
+    // Silently advance to next level
+    setTimeout(()=>loadLevel(idx+1), 0);
+    return;
+  }
+  $("btnNext").disabled = alreadyDone ? false : true;
+  $("btnNext").style.display = alreadyDone ? "flex" : "none";
+  if(alreadyDone) {
+    $("pingOut").className="ping-out ok";
+    $("pingOut").textContent="✓ Level bereits abgeschlossen – weiter klicken!";
+  }
+  $("cfgHint").style.display="block";$("cfgForm").style.display="none";
+  failedPings=0;
+  const hintEl=$("lateHint");if(hintEl){hintEl.style.display="none";hintEl.innerHTML="";}
+  updateDD();updateTrack();render();
+  // Auto-advance past completed levels (only during init)
+  if(_nsInitMode && alreadyDone && idx < LEVELS.length-1){
+    setTimeout(()=>loadLevel(idx+1), 50);
+  }else if(!alreadyDone){
+    _nsInitMode=false; // reached first uncompleted level, stop auto-advancing
+  }
+}
+
+/* ── TRACK ── */
+function buildTrack(){
+  const t=$("track");t.innerHTML="";
+  LEVELS.forEach((lv,i)=>{
+    const nd=document.createElement("div");nd.className="trk-node";
+    nd.innerHTML=`<div class="trk-dot" id="td${i}" title="${lv.title}">${lv.icon}</div><div class="trk-lbl" id="tl${i}">${lv.label}</div>`;
+    t.appendChild(nd);
+    if(i<LEVELS.length-1){const ln=document.createElement("div");ln.className="trk-line";ln.id="tln"+i;t.appendChild(ln);}
+  });
+}
+function bindTrackClicks(){
+  LEVELS.forEach((_,i)=>{
+    const dot=$(`td${i}`);
+    if(!dot)return;
+    dot.addEventListener("click",()=>{
+      if(done[i]){
+        // Navigate to completed level in review mode
+        loadLevel(i);
+        toast("Level "+LEVELS[i].id+" – Wiederholung","c");
+      } else if(i===lvIdx){
+        // Already on this level – do nothing
+      } else if(i<=done.lastIndexOf(true)+1){
+        // Allow jumping to the next unlocked level
+        loadLevel(i);
+      }
+    });
+  });
+}
+function updateTrack(){
+  LEVELS.forEach((_,i)=>{
+    const d=$(`td${i}`),l=$(`tl${i}`),ln=$(`tln${i}`);
+    d.classList.remove("done","active","viewing");l.classList.remove("done","active","viewing");
+    if(done[i]){
+      d.classList.add("done");
+      d.innerHTML= i===lvIdx ? LEVELS[i].icon : "✓"; // show icon when currently viewed
+      l.classList.add("done");
+      if(ln)ln.classList.add("done");
+      if(i===lvIdx){d.classList.add("viewing");l.classList.add("viewing");}
+    } else if(i===lvIdx){
+      d.classList.add("active");d.innerHTML=LEVELS[i].icon;l.classList.add("active");
+    } else {
+      d.innerHTML=LEVELS[i].icon;
+    }
+  });
+}
+
+function updateDD(){
+  const pcs=nodes.filter(n=>n.type==="pc"||n.type==="server");
+  const opt=pcs.map(p=>`<option value="${p.id}">${p.name}${p.ip?" ("+p.ip+")":""}</option>`).join("");
+  $("pingSrc").innerHTML=opt;$("pingDst").innerHTML=opt;
+  if(pcs.length>=2)$("pingDst").selectedIndex=1;
+}
+
+function setMode(m){
+  mode=m;cableFrom=null;
+  $("btnCable").classList.toggle("active",m==="cable");
+  $("btnDel").classList.toggle("active",m==="delete");
+  canvasWrap.classList.toggle("delete-mode",m==="delete");
+  canvasWrap.style.cursor=m==="cable"?"crosshair":m==="delete"?"not-allowed":"default";
+  render();
+}
+
+/* ── SERVER-SIDE COMPLETION STATE ── */
+// On page load: ask WP which levels this user has already completed.
+// This makes done[] persist across browsers, devices and new logins.
+function nsLoadServerDone(cb){
+  const n=document.getElementById('netzsim-nonce');
+  if(!n?.dataset?.nonce){cb();return;} // not logged in or nonce missing → use localStorage only
+  fetch('/wp-admin/admin-ajax.php',{
+    method:'POST',credentials:'same-origin',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams({action:'netzsim_get_done',nonce:n.dataset.nonce}).toString()
+  }).then(async r=>{
+    const raw=await r.text();
+    let d=null;try{d=JSON.parse(raw);}catch(_){}
+    if(d?.success&&Array.isArray(d.data?.levels)){
+      d.data.levels.forEach(lvId=>{
+        const idx=LEVELS.findIndex(l=>l.id===lvId);
+        if(idx>=0){
+          done[idx]=true;
+          // also sync localStorage
+          _nsSaveDone(idx);
+          // restore score
+          if(!score) score=done.reduce((s,v,i)=>v?s+LEVELS[i].pts:s,0);
+        }
+      });
+      $("tbScore").textContent=score+" P";
+      updateTrack();
+    }
+    cb();
+  }).catch(()=>cb());
+}
+
+/* ── AWARDS (WordPress) ── */
+function awardPts(level, pts) {
+  const key=`netzsim_l${_nsUserId()}_${level}_rewarded`;
+  if (localStorage.getItem(key)) return;
+  // Set immediately - AJAX is only for GamiPress points
+  localStorage.setItem(key, '1');
+
+  const n = document.getElementById('netzsim-nonce');
+  if (!n?.dataset?.nonce) {
+    return;
+  }
+
+  const body = new URLSearchParams({ action: 'netzsim_reward', nonce: n.dataset.nonce, level, pts: pts || 20 }).toString();
+
+  fetch('/wp-admin/admin-ajax.php', {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body
+  }).then(async r => {
+    const raw = await r.text();
+    console.log('[NS] Ajax response (level ' + level + '):', raw);
+    let d = null;
+    try { d = JSON.parse(raw); } catch (_) { console.warn('[NS] Response not valid JSON'); }
+    if (d?.success) {
+      // key already set above
+    } else if (d?.data?.message === 'Bereits gebucht') {
+      // key already set above
+    } else {
+    }
+  }).catch(err => console.error('[NS] Fetch error:', err));
+}
+
+/* ── EVENTS ── */
+$("btnCable").addEventListener("click",()=>setMode(mode==="cable"?"select":"cable"));
+$("btnDel").addEventListener("click",()=>setMode(mode==="delete"?"select":"delete"));
+$("btnReset").addEventListener("click",()=>{links=[];cableFrom=null;render();updateDD();toast("Kabel zurückgesetzt","b");});
+$("btnPing").addEventListener("click",doPing);
+$("btnNext").addEventListener("click",()=>{
+  if(lvIdx<LEVELS.length-1) loadLevel(lvIdx+1);
+  else{
+    $("taskBox").classList.remove("show");$("gameArea").style.display="none";
+    const d=done.filter(Boolean).length;
+    $("finalN").textContent=score;
+    $("finalS").textContent=`${d} von ${LEVELS.length} Level · ${score>=220?"🏆 Netzwerk-Experte!":score>=130?"⭐ Gut gemacht!":"📚 Weiter üben!"}`;
+    $("finalBox").classList.add("show");
+  }
+});
+$("btnFinish").addEventListener("click",()=>{window.location.href="/pruefungstrainer";});
+$("btnHelp").addEventListener("click",()=>$("helpOl").classList.add("open"));
+$("helpClose").addEventListener("click",()=>$("helpOl").classList.remove("open"));
+$("helpOl").addEventListener("click",e=>{if(e.target===$("helpOl"))$("helpOl").classList.remove("open");});
+
+/* ── VIDEO STRIP ── */
+(()=>{
+  const strip=$("vidStrip"),thumb=$("vidThumb"),vid=$("introVid"),dismiss=$("vidDismiss");
+  const collapse=()=>strip.classList.add("gone");
+  thumb.addEventListener("click",()=>{if(vid.paused){vid.muted=false;vid.play().catch(()=>{vid.muted=true;vid.play();});thumb.classList.add("playing");}else{vid.pause();thumb.classList.remove("playing");}});
+  vid.addEventListener("ended",()=>{thumb.classList.remove("playing");setTimeout(collapse,800);});
+  dismiss.addEventListener("click",collapse);
+})();
+
+/* ── INIT ── */
+buildTrack();
+bindTrackClicks();
+
+// Save on page leave and visibility change
+window.addEventListener('beforeunload', function(){ try{_nsSaveState();}catch(e){} });
+document.addEventListener('visibilitychange', function(){ if(document.hidden)try{_nsSaveState();}catch(e){} });
+
+// Start score display
+$("tbScore").textContent=score+" P";
+// Fetch server-side completion state, then load level
+_nsInitMode=true;
+nsLoadServerDone(()=>{
+  // Try to restore last active level
+  const uid=_nsUserId();
+  let _savedLvl=null;
+  try{
+    const k='netzsim_curLevel_'+(uid||'x');
+    const v=localStorage.getItem(k)||sessionStorage.getItem(k);
+    if(v!==null)_savedLvl=parseInt(v);
+  }catch(e){}
+  if(_savedLvl!==null&&_savedLvl>=0&&_savedLvl<LEVELS.length){
+    loadLevel(_savedLvl);
+  }else{
+    const _firstOpen=done.findIndex(d=>!d);
+    loadLevel(_firstOpen===-1?0:_firstOpen);
+  }
+});
+</script>
+<script>
+
+/* ── BUG REPORT MODULE ── */
+(function(){
+  var _brCaptcha={q:'',ans:0};
+  function _brGenCaptcha(){
+    var ops=['+','-','*'];
+    var op=ops[Math.floor(Math.random()*3)];
+    var a,b,ans;
+    if(op==='+'){a=Math.floor(Math.random()*20)+1;b=Math.floor(Math.random()*20)+1;ans=a+b;}
+    else if(op==='-'){a=Math.floor(Math.random()*20)+10;b=Math.floor(Math.random()*10)+1;ans=a-b;}
+    else{a=Math.floor(Math.random()*9)+2;b=Math.floor(Math.random()*9)+2;ans=a*b;}
+    return{q:a+' '+op+' '+b+' =',ans:ans};
+  }
+  function _brSetCaptcha(){
+    _brCaptcha=_brGenCaptcha();
+    var el=document.getElementById('brCaptchaQ');
+    if(el)el.textContent=_brCaptcha.q;
+  }
+  function _brOpen(){
+    document.getElementById('brMsg').value='';
+    document.getElementById('brCaptchaA').value='';
+    document.getElementById('brStatus').textContent='';
+    document.getElementById('brStatus').className='br-status';
+    _brSetCaptcha();
+    document.getElementById('brOverlay').classList.add('open');
+    setTimeout(function(){var m=document.getElementById('brMsg');if(m)m.focus();},150);
+  }
+  function _brClose(){document.getElementById('brOverlay').classList.remove('open');}
+
+  document.addEventListener('DOMContentLoaded',function(){
+    // Inject CSS
+    var style=document.createElement('style');
+    style.textContent='/* ── BUG REPORT MODAL ── */\n.br-btn{position:absolute;bottom:0;right:12px;background:var(--deep,#0c0c0c);border:1px solid var(--b,#272727);border-bottom:none;border-radius:6px 6px 0 0;color:var(--tx3,#3a3530);font-size:.62rem;font-weight:800;padding:3px 9px;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:color .2s,background .2s;font-family:inherit;z-index:2}\n.br-btn:hover{color:var(--tx2,#7a7060);background:var(--card,#181818)}\n.br-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9998;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}\n.br-overlay.open{opacity:1;pointer-events:all}\n.br-box{background:#1c1c1c;border:1px solid #333;border-radius:12px;width:92%;max-width:420px;max-height:90vh;overflow-y:auto;padding:20px 20px 16px;display:flex;flex-direction:column;gap:10px}\n.br-title{font-size:.9rem;font-weight:900;color:#f9b000;display:flex;align-items:center;gap:8px}\n.br-title span{font-size:1.1rem}\n.br-label{font-size:.7rem;font-weight:700;color:#777;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}\n.br-textarea{width:100%;background:#111;border:1px solid #333;border-radius:6px;color:#ddd;padding:9px 11px;font-family:inherit;font-size:.82rem;resize:vertical;min-height:90px;outline:none;transition:border-color .2s}\n.br-textarea:focus{border-color:#f9b000}\n.br-captcha{display:flex;align-items:center;gap:10px;background:#111;border:1px solid #333;border-radius:6px;padding:8px 11px}\n.br-captcha-q{font-size:.85rem;font-weight:700;color:#ddd;white-space:nowrap}\n.br-captcha-input{background:transparent;border:none;border-bottom:1px solid #555;color:#f9b000;font-size:.9rem;font-weight:700;font-family:monospace;width:52px;text-align:center;outline:none;padding:2px 4px}\n.br-captcha-input:focus{border-bottom-color:#f9b000}\n.br-actions{display:flex;gap:8px;justify-content:flex-end}\n.br-cancel{background:transparent;border:1px solid #333;border-radius:6px;color:#555;font-size:.75rem;font-weight:600;padding:6px 14px;cursor:pointer;transition:all .15s;font-family:inherit}\n.br-cancel:hover{background:#222;color:#999}\n.br-send{background:#f9b000;border:none;border-radius:6px;color:#000;font-size:.75rem;font-weight:800;padding:6px 16px;cursor:pointer;transition:all .15s;font-family:inherit}\n.br-send:hover{background:#ffd04d}\n.br-send:disabled{opacity:.4;cursor:not-allowed}\n.br-status{font-size:.76rem;text-align:center;min-height:18px;font-weight:700}\n.br-status.ok{color:#48b06e}.br-status.er{color:#d95050}';
+    document.head.appendChild(style);
+
+    // Inject HTML
+    var wrap=document.createElement('div');
+    wrap.innerHTML=''
+      +'<div class="br-overlay" id="brOverlay">'
+      +'<div class="br-box">'
+      +'<div class="br-title"><span>\uD83D\uDC1B<\/span> Bug melden<\/div>'
+      +'<div><div class="br-label">Deine Nachricht<\/div>'
+      +'<textarea class="br-textarea" id="brMsg" placeholder="Was ist passiert? Welches Level, welcher Schritt..."><\/textarea><\/div>'
+      +'<div><div class="br-label">Sicherheitscheck – l\u00F6se die Aufgabe<\/div>'
+      +'<div class="br-captcha"><div class="br-captcha-q" id="brCaptchaQ">?<\/div>'
+      +'<input class="br-captcha-input" id="brCaptchaA" type="number" placeholder="?"\/><\/div><\/div>'
+      +'<div class="br-status" id="brStatus"><\/div>'
+      +'<div class="br-actions">'
+      +'<button class="br-cancel" id="brCancel">Abbrechen<\/button>'
+      +'<button class="br-send" id="brSend">Absenden<\/button>'
+      +'<\/div><\/div><\/div>';
+    document.body.appendChild(wrap);
+
+    document.getElementById('brBtn').addEventListener('click',_brOpen);
+    document.getElementById('brCancel').addEventListener('click',_brClose);
+    document.getElementById('brOverlay').addEventListener('click',function(e){if(e.target===document.getElementById('brOverlay'))_brClose();});
+
+    document.getElementById('brSend').addEventListener('click',function(){
+      var msg=document.getElementById('brMsg').value.trim();
+      var ans=parseInt(document.getElementById('brCaptchaA').value,10);
+      var status=document.getElementById('brStatus');
+      var btn=document.getElementById('brSend');
+      if(!msg){status.textContent='Bitte beschreibe den Bug.';status.className='br-status er';return;}
+      if(isNaN(ans)||ans!==_brCaptcha.ans){
+        status.textContent='Falsche Antwort \u2013 nochmal!';
+        status.className='br-status er';
+        _brSetCaptcha();
+        document.getElementById('brCaptchaA').value='';
+        return;
+      }
+      btn.disabled=true;status.textContent='Wird gesendet\u2026';status.className='br-status';
+      var nonceEl=document.querySelector('[data-nonce]');
+      var nonce=nonceEl&&nonceEl.dataset?nonceEl.dataset.nonce||'':'';
+      var game=document.title||'Unbekanntes Spiel';
+      var url=window.location.href;
+      fetch('/wp-admin/admin-ajax.php',{method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:new URLSearchParams({action:'ip_bug_report',nonce:nonce,message:msg,game:game,url:url}).toString()
+      }).then(function(r){return r.text();}).then(function(raw){
+        var d=null;try{d=JSON.parse(raw);}catch(e){}
+        if(d&&d.success){
+          status.textContent='\u2713 Gesendet! Danke f\u00FCr dein Feedback.';
+          status.className='br-status ok';
+          setTimeout(_brClose,2200);
+        }else{
+          status.textContent='Fehler beim Senden \u2013 versuche es sp\u00E4ter.';
+          status.className='br-status er';
+          btn.disabled=false;_brSetCaptcha();
+        }
+      }).catch(function(){
+        status.textContent='Netzwerkfehler \u2013 bitte nochmal.';
+        status.className='br-status er';
+        btn.disabled=false;_brSetCaptcha();
+      });
+    });
+  });
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Angriffsvektoren: Malware, Phishing, Social Engineering</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul,ol{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+.hinweis{background:var(--gelb-bg);border-left:4px solid var(--gelb);padding:.85rem 1rem;border-radius:0 5px 5px 0;margin:1rem 0;font-size:.93rem;}
+
+/* Angriffsvektor-Karten */
+.av-item{background:#252525;border-radius:6px;overflow:hidden;margin-bottom:.6rem;cursor:pointer;border:2px solid #2e2e2e;transition:.15s;}
+.av-item:hover,.av-item.open{border-color:var(--gelb);}
+.av-head{display:flex;align-items:center;gap:.9rem;padding:.75rem 1rem;}
+.av-icon{font-size:1.2rem;flex-shrink:0;}
+.av-titel{font-size:.92rem;font-weight:700;color:#eee;flex:1;}
+.av-cia{font-size:.72rem;background:#2a2200;color:var(--gelb);padding:2px 9px;border-radius:8px;flex-shrink:0;}
+.av-arrow{color:#888;font-size:.8rem;transition:transform .2s;}
+.av-item.open .av-arrow{transform:rotate(90deg);}
+.av-body{display:none;padding:.9rem 1.1rem;background:#1f1f1f;border-top:1px solid #2a2a2a;font-size:.87rem;color:#bbb;line-height:1.75;}
+.av-item.open .av-body{display:block;}
+.av-body strong{color:#eee;}
+.av-schutz{display:block;font-size:.82rem;color:#80d080;margin-top:.5rem;}
+.av-schutz::before{content:'Schutz: ';}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Angreifer und ihre Methoden</h2>
+
+<p>IT-Sicherheit beginnt damit zu verstehen, womit man es zu tun hat. Ein Angreifer – ob kriminell, staatlich oder ein unzufriedener Mitarbeiter – nutzt immer einen oder mehrere <strong>Angriffsvektoren</strong>: Wege, über die er in ein System eindringt oder Schaden anrichtet. Viele dieser Angriffsvektoren sind überraschend niedrigschwellig: Der häufigste Eingangsweg in Unternehmensnetzwerke ist nicht ein raffinierter Zero-Day-Exploit, sondern eine einfache Phishing-E-Mail, auf die ein Mitarbeiter hereingefallen ist.</p>
+
+<p>Das Wissen über Angriffsvektoren hat eine doppelte Funktion: Es hilft, gezielte Schutzmaßnahmen zu ergreifen, und es schärft das Bewusstsein bei allen Mitarbeitern – denn viele Angriffe setzen keine technischen Schwachstellen voraus, sondern nutzen menschliches Verhalten aus.</p>
+
+<h2>2) Die wichtigsten Angriffsvektoren</h2>
+
+<p>Klappe jeden Eintrag auf, um Beschreibung, Beispiel und Schutzmaßnahmen zu sehen.</p>
+
+<div class="sim">
+  <div class="sim-lbl">Angriffsvektoren im Überblick</div>
+
+  <div class="av-item" onclick="toggleAV(this)">
+    <div class="av-head"><div class="av-icon">🎣</div><div class="av-titel">Phishing</div><div class="av-cia">C / I</div><div class="av-arrow">›</div></div>
+    <div class="av-body">
+      <strong>Was ist es?</strong> Gefälschte E-Mails, SMS (Smishing) oder Websites, die den Empfänger dazu bringen, Zugangsdaten einzugeben oder Schadsoftware zu laden. Der Name kommt von „fishing" – der Angreifer wirft viele Haken aus und wartet, wer anbeißt.<br><br>
+      <strong>Spear Phishing</strong> ist die gezielte Variante: Statt massenhaft identische Nachrichten zu versenden, recherchiert der Angreifer die Zielperson und schreibt eine täuschend echte, personalisierte Nachricht – z.B. scheinbar vom direkten Vorgesetzten oder einem bekannten Lieferanten.<br><br>
+      <strong>Typisches Szenario:</strong> E-Mail von „IT-Support@unternehmen-support.de" bittet um Passwortänderung unter einem Link – die Domain ist nicht die des echten Unternehmens, aber sehr ähnlich.
+      <span class="av-schutz">E-Mail-Filter, SPF/DKIM/DMARC, Schulungen, Zwei-Faktor-Authentifizierung, Link-Hover-Überprüfung</span>
+    </div>
+  </div>
+
+  <div class="av-item" onclick="toggleAV(this)">
+    <div class="av-head"><div class="av-icon">🧠</div><div class="av-titel">Social Engineering</div><div class="av-cia">C / I</div><div class="av-arrow">›</div></div>
+    <div class="av-body">
+      <strong>Was ist es?</strong> Social Engineering bezeichnet alle Methoden, bei denen menschliches Verhalten – Vertrauen, Hilfsbereitschaft, Autorität, Angst – ausgenutzt wird, um an Informationen oder Zugänge zu gelangen. Kein technischer Angriff, sondern ein psychologischer.<br><br>
+      <strong>Beispiele:</strong><br>
+      – <em>Pretexting:</em> Der Angreifer erfindet eine glaubwürdige Geschichte. „Ich bin der neue IT-Mitarbeiter und brauche kurz dein Passwort."<br>
+      – <em>Vishing (Voice Phishing):</em> Telefonanruf als angebliche IT-Hotline oder Bank.<br>
+      – <em>Tailgating:</em> Sich physisch hinter einem Mitarbeiter in ein gesichertes Gebäude schmuggeln.<br>
+      – <em>USB-Dropping:</em> Infizierte USB-Sticks auf dem Firmenparkplatz hinterlassen – in der Hoffnung, dass jemand neugierig einsteckt.
+      <span class="av-schutz">Security-Awareness-Schulungen, klare Prozesse (Identitätsprüfung am Telefon), Clean-Desk-Policy, Besucherausweise</span>
+    </div>
+  </div>
+
+  <div class="av-item" onclick="toggleAV(this)">
+    <div class="av-head"><div class="av-icon">🦠</div><div class="av-titel">Malware-Infektionen</div><div class="av-cia">C / I / A</div><div class="av-arrow">›</div></div>
+    <div class="av-body">
+      <strong>Was ist es?</strong> Malware (malicious software) ist der Oberbegriff für Schadprogramme aller Art. Sie können alle drei CIA-Schutzziele gleichzeitig verletzen: Daten stehlen (Vertraulichkeit), manipulieren (Integrität) oder das System unbrauchbar machen (Verfügbarkeit). Die häufigsten Verbreitungswege sind E-Mail-Anhänge, infizierte Downloads, kompromittierte Websites und USB-Sticks. Details zu einzelnen Malware-Typen folgen in der <a href="https://informatik-pruefung.de/kurse/it-sicherheit-grundlagen/lektionen/malware-typen/" style="color:var(--gelb)">nächsten Lektion</a>.
+      <span class="av-schutz">Antivirensoftware, regelmäßige Updates, Application Whitelisting, E-Mail-Filter, Sandboxing</span>
+    </div>
+  </div>
+
+  <div class="av-item" onclick="toggleAV(this)">
+    <div class="av-head"><div class="av-icon">🔓</div><div class="av-titel">Schwache oder gestohlene Zugangsdaten</div><div class="av-cia">C / I</div><div class="av-arrow">›</div></div>
+    <div class="av-body">
+      <strong>Was ist es?</strong> Angreifer nutzen einfache Passwörter durch Brute-Force (alle Kombinationen ausprobieren) oder Dictionary Attacks (Wörterbücher und bekannte Passwörter testen). Credential Stuffing verwendet gestohlene Passwort-Datenbanken aus früheren Leaks: Wer dasselbe Passwort für mehrere Dienste nutzt, ist besonders gefährdet.<br><br>
+      <strong>Statistik:</strong> „123456" ist seit Jahren das weltweit meistgenutzte Passwort – und taucht entsprechend in jedem Wörterbuch-Angriff als erstes auf.
+      <span class="av-schutz">Zwei-Faktor-Authentifizierung (2FA), starke Passwortrichtlinien, Passwort-Manager, Account-Lockout nach Fehlversuchen, Have-I-Been-Pwned-Überwachung</span>
+    </div>
+  </div>
+
+  <div class="av-item" onclick="toggleAV(this)">
+    <div class="av-head"><div class="av-icon">🐛</div><div class="av-titel">Ungepatchte Software / Exploits</div><div class="av-cia">C / I / A</div><div class="av-arrow">›</div></div>
+    <div class="av-body">
+      <strong>Was ist es?</strong> Software enthält immer Fehler. Wenn diese Fehler ausgenutzt werden können, um unautorisierten Code auszuführen oder Zugriff zu erlangen, spricht man von Sicherheitslücken. Werden diese Lücken bekannt, klassifiziert sie das <a href="https://informatik-pruefung.de/kurse/it-sicherheit-grundlagen/lektionen/schwachstellenmanagement-cve-cvss/" style="color:var(--gelb)">CVE-System</a>. Der Hersteller veröffentlicht Patches – aber Unternehmen, die diese Patches nicht zeitnah einspielen, bleiben verwundbar.<br><br>
+      <strong>Zero-Day:</strong> Eine Sicherheitslücke, für die noch kein Patch existiert. Besonders gefährlich, weil kein Schutz durch Updates möglich ist.
+      <span class="av-schutz">Patch-Management, regelmäßige Updates, Vulnerability Scanner, Intrusion Detection Systems</span>
+    </div>
+  </div>
+
+  <div class="av-item" onclick="toggleAV(this)">
+    <div class="av-head"><div class="av-icon">🕳️</div><div class="av-titel">SQL-Injection und Web-Angriffe</div><div class="av-cia">C / I</div><div class="av-arrow">›</div></div>
+    <div class="av-body">
+      <strong>Was ist es?</strong> Web-Anwendungen, die Nutzereingaben nicht korrekt validieren, sind anfällig für Injection-Angriffe. Bei der SQL-Injection schmuggelt ein Angreifer SQL-Code in Eingabefelder (Suchfelder, Login-Formulare) – der Server führt diesen Code aus und gibt unautorisierten Datenbankzugang preis.<br><br>
+      <strong>Beispiel:</strong> Login-Feld: Nutzer gibt ein: <code>' OR '1'='1</code> – ohne Sanitierung würde das als SQL-Bedingung interpretiert, die immer wahr ist, und ermöglicht Login ohne Passwort.<br><br>
+      <strong>Weitere Web-Angriffe:</strong> Cross-Site Scripting (XSS), Cross-Site Request Forgery (CSRF), Directory Traversal.
+      <span class="av-schutz">Prepared Statements / Parametrized Queries, Input Validation, Web Application Firewall (WAF), OWASP Top 10</span>
+    </div>
+  </div>
+
+  <div class="av-item" onclick="toggleAV(this)">
+    <div class="av-head"><div class="av-icon">👤</div><div class="av-titel">Insider-Bedrohungen</div><div class="av-cia">C / I / A</div><div class="av-arrow">›</div></div>
+    <div class="av-body">
+      <strong>Was ist es?</strong> Nicht alle Bedrohungen kommen von außen. Mitarbeiter – aktuelle oder ehemalige – können absichtlich oder unabsichtlich erheblichen Schaden anrichten. Das Spektrum reicht vom unachtsamen Mitarbeiter, der eine Phishing-Mail öffnet, bis zum böswilligen Insider, der Daten stiehlt oder sabotiert.<br><br>
+      <strong>Besonders kritisch:</strong> Privilegierte Nutzer wie Administratoren haben weitreichende Zugriffsrechte und können, wenn sie böswillig handeln, kaum gestoppt werden. Least-Privilege-Prinzip und Monitoring sind deshalb essenziell.
+      <span class="av-schutz">Least-Privilege-Prinzip, Zugriffsprotokollierung, regelmäßige Berechtigungsreviews, sofortiges Offboarding, Vier-Augen-Prinzip bei kritischen Aktionen</span>
+    </div>
+  </div>
+</div>
+
+<h2>3) Der Angriffs-Lebenszyklus (Kill Chain)</h2>
+
+<p>Komplexere Angriffe folgen oft einem Muster, das Lockheed Martin als <strong>Cyber Kill Chain</strong> beschrieben hat. Das Modell beschreibt sieben Phasen: Reconnaissance (Aufklärung), Weaponization (Vorbereitung der Waffe), Delivery (Auslieferung, z.B. Phishing-E-Mail), Exploitation (Ausnutzung der Schwachstelle), Installation (Malware installieren), Command & Control (C2 – der Angreifer übernimmt die Kontrolle), Actions on Objectives (das eigentliche Ziel des Angriffs: Daten stehlen, verschlüsseln, sabotieren).</p>
+
+<p>Das Konzept hilft Sicherheitsteams, Angriffe frühzeitig zu erkennen und zu unterbrechen – je früher in der Kette, desto günstiger ist die Abwehr. Eine Erkennung in Phase 1 (Reconnaissance) ist deutlich billiger als die Schadensbehebung nach Phase 7.</p>
+
+<h2>Zusammenfassung</h2>
+
+<p>Die häufigsten Angriffsvektoren sind Phishing und Spear Phishing (gefälschte Nachrichten), Social Engineering (psychologische Manipulation), Malware (Schadsoftware), schwache oder gestohlene Zugangsdaten, ungepatchte Software, Web-Angriffe wie SQL-Injection und Insider-Bedrohungen. Viele Angriffe setzen keine technischen Hochleistungen voraus – sie nutzen menschliches Verhalten. Die Cyber Kill Chain beschreibt sieben Angriffsphasen; je früher ein Angriff unterbrochen wird, desto geringer der Schaden.</p>
+
+</div>
+<script>
+function toggleAV(el){el.classList.toggle('open');}
+</script>
+</body>
+</html>

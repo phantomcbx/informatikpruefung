@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scrum – Rollen, Events, Artefakte</title>
+<style>
+:root{--gelb:#f5a800;--gelb-bg:#fff8e6;--orange:#e07b00;--schwarz:#1a1a1a;--grau:#555;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;color:var(--schwarz);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.8;padding:2rem 1rem;}
+.wrap{max-width:820px;margin:0 auto;}
+h2{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .6rem;}
+p{margin:0 0 1rem;}
+ul{margin:.4rem 0 1rem 1.6rem;}
+li{margin-bottom:.45rem;}
+table{width:100%;border-collapse:collapse;margin:1.1rem 0 1.5rem;font-size:.93rem;}
+th{background:var(--gelb);color:var(--schwarz);text-align:left;padding:.55rem .85rem;font-weight:700;border:1px solid #ccc;}
+td{padding:.5rem .85rem;border:1px solid #ccc;vertical-align:top;}
+tr:nth-child(even) td{background:var(--gelb-bg);}
+a{color:var(--orange);text-decoration:none;border-bottom:1px solid rgba(224,123,0,.3);}
+a:hover{color:var(--schwarz);border-bottom-color:var(--schwarz);}
+.sim{background:#1a1a1a;border-radius:8px;padding:1.75rem;margin:1.75rem 0;color:#eee;}
+.sim-lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gelb);margin-bottom:1.25rem;}
+.sim-note{font-size:.82rem;color:#999;margin-top:1rem;line-height:1.6;}
+
+/* Rollen */
+.rollen{display:flex;flex-direction:column;gap:.65rem;}
+.rolle{background:#252525;border-radius:6px;padding:1rem 1.1rem;border-left:4px solid var(--gelb);}
+.rolle-kopf{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.35rem;}
+.rolle-name{font-size:.95rem;font-weight:700;color:#eee;}
+.rolle-tag{font-size:.72rem;color:#888;font-style:italic;}
+.rolle-txt{font-size:.86rem;color:#bbb;line-height:1.65;}
+
+/* Sprint-Zyklus */
+.sprint-zyklus{display:flex;align-items:center;gap:0;overflow-x:auto;padding-bottom:.5rem;}
+.sz-item{flex-shrink:0;text-align:center;padding:.5rem .4rem;}
+.sz-circle{width:72px;height:72px;border-radius:50%;border:2px solid var(--gelb);background:#252525;display:flex;align-items:center;justify-content:center;margin:0 auto .5rem;font-size:.7rem;font-weight:700;color:var(--gelb);line-height:1.25;padding:.4rem;text-align:center;}
+.sz-name{font-size:.78rem;font-weight:700;color:#eee;margin-bottom:.15rem;}
+.sz-dauer{font-size:.7rem;color:#777;}
+.sz-arrow{font-size:1.4rem;color:var(--gelb);flex-shrink:0;padding:0 .15rem;align-self:center;margin-top:-20px;}
+
+/* Kanban-Board */
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;}
+.board-col{background:#1f1f1f;border-radius:6px;padding:.75rem .65rem;}
+.board-titel{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gelb);margin-bottom:.6rem;text-align:center;}
+.card{background:#2a2a2a;border-radius:4px;padding:.4rem .6rem;font-size:.75rem;color:#ccc;margin-bottom:.3rem;border-left:3px solid #555;}
+.card.doing{border-left-color:var(--gelb);}
+.card.done{border-left-color:#27ae60;color:#aaa;}
+.card.block{border-left-color:#c0392b;}
+
+/* User Story */
+.us-box{background:#252525;border-left:4px solid var(--gelb);border-radius:0 6px 6px 0;padding:1rem 1.1rem;margin:.5rem 0;}
+.us-formel{font-size:.92rem;color:#eee;font-style:italic;margin-bottom:.5rem;}
+.us-formel em{color:var(--gelb);font-style:normal;font-weight:700;}
+.us-beispiel{font-size:.84rem;color:#bbb;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2>1) Was ist Scrum?</h2>
+
+<p>Scrum ist ein <strong>agiles Rahmenwerk</strong> für die Entwicklung und Lieferung von Produkten in komplexen Umgebungen. Es wurde in den 1990er Jahren von Jeff Sutherland und Ken Schwaber entwickelt. Wichtig: Scrum ist kein vollständiger Prozess – es ist ein Rahmenwerk, das den Teams Orientierung gibt, aber bewusst viel Freiraum lässt.</p>
+
+<p>Der Kerngedanke: Statt alles vorauszuplanen, arbeitet man in kurzen Zyklen (<strong>Sprints</strong>), liefert regelmäßig lauffähige Ergebnisse und passt den Plan nach jedem Sprint an das aktuelle Wissen an. Fehler werden früh entdeckt – nicht erst am Ende.</p>
+
+<h2>2) Die drei Scrum-Rollen</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Scrum-Team: drei Rollen, eine Einheit</div>
+  <div class="rollen">
+    <div class="rolle">
+      <div class="rolle-kopf">
+        <span class="rolle-name">Product Owner</span>
+        <span class="rolle-tag">Verantwortlich für den Produktwert</span>
+      </div>
+      <div class="rolle-txt">Der Product Owner ist die einzige Person, die entscheidet <em>was</em> gebaut wird und in welcher Reihenfolge. Er pflegt und priorisiert das Product Backlog, formuliert Anforderungen als User Stories und vertritt die Interessen der Stakeholder. Er ist keine Führungskraft – er hat keine Weisungsbefugnis über das Entwicklungsteam.</div>
+    </div>
+    <div class="rolle">
+      <div class="rolle-kopf">
+        <span class="rolle-name">Scrum Master</span>
+        <span class="rolle-tag">Servant Leader des Teams</span>
+      </div>
+      <div class="rolle-txt">Der Scrum Master sorgt dafür, dass Scrum korrekt angewendet wird und das Team ungestört arbeiten kann. Er ist kein Projektleiter – er hat keine Weisungsbefugnis. Er räumt Hindernisse (Impediments) aus dem Weg, moderiert Scrum-Events und coacht das Team und die Organisation.</div>
+    </div>
+    <div class="rolle">
+      <div class="rolle-kopf">
+        <span class="rolle-name">Entwickler (Developer)</span>
+        <span class="rolle-tag">Selbstorganisiert und cross-funktional</span>
+      </div>
+      <div class="rolle-txt">Das Entwicklungsteam besteht aus 3–9 Personen mit allen nötigen Fähigkeiten, um ein fertiges Inkrement zu liefern. Es ist selbstorganisiert: Es entscheidet selbst <em>wie</em> es die Arbeit umsetzt. Es gibt keinen Teilzeit-Entwickler und keine Hierarchie innerhalb des Teams.</div>
+    </div>
+  </div>
+</div>
+
+<h2>3) Der Sprint-Zyklus: fünf Events</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Sprint-Zyklus (1–4 Wochen) – alle Events haben eine feste Timebox</div>
+  <div class="sprint-zyklus">
+    <div class="sz-item">
+      <div class="sz-circle">Sprint Planning</div>
+      <div class="sz-name">Sprint Planning</div>
+      <div class="sz-dauer">max. 8h (4-Wo-Sprint)</div>
+    </div>
+    <div class="sz-arrow">→</div>
+    <div class="sz-item">
+      <div class="sz-circle">Der Sprint 1–4 Wo.</div>
+      <div class="sz-name">Der Sprint</div>
+      <div class="sz-dauer">1–4 Wochen fix</div>
+    </div>
+    <div class="sz-arrow">↕</div>
+    <div class="sz-item">
+      <div class="sz-circle">Daily Scrum 15 min</div>
+      <div class="sz-name">Daily Scrum</div>
+      <div class="sz-dauer">täglich 15 min</div>
+    </div>
+    <div class="sz-arrow">→</div>
+    <div class="sz-item">
+      <div class="sz-circle">Sprint Review</div>
+      <div class="sz-name">Sprint Review</div>
+      <div class="sz-dauer">max. 4h</div>
+    </div>
+    <div class="sz-arrow">→</div>
+    <div class="sz-item">
+      <div class="sz-circle">Sprint Retro</div>
+      <div class="sz-name">Retrospektive</div>
+      <div class="sz-dauer">max. 3h</div>
+    </div>
+  </div>
+  <div class="sim-note">Alle Events haben eine feste Timebox – sie dürfen kürzer sein, aber nicht länger. Der Sprint selbst ist ein Container für die anderen vier Events.</div>
+</div>
+
+<table>
+  <thead><tr><th>Event</th><th>Zweck</th><th>Wer nimmt teil?</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Sprint Planning</strong></td><td>Team wählt Items aus dem Backlog, definiert Sprint-Ziel, plant <em>wie</em> es arbeitet</td><td>Gesamtes Scrum-Team</td></tr>
+    <tr><td><strong>Daily Scrum</strong></td><td>15-min-Koordination: Was gestern? Was heute? Hindernisse? Kein Statusbericht – Team koordiniert sich selbst</td><td>Entwickler (Scrum Master optional)</td></tr>
+    <tr><td><strong>Sprint Review</strong></td><td>Fertiges Inkrement wird gezeigt. Stakeholder geben Feedback. Backlog wird angepasst.</td><td>Gesamtes Team + Stakeholder</td></tr>
+    <tr><td><strong>Sprint Retrospektive</strong></td><td>Team reflektiert seinen <em>Arbeitsprozess</em> – nicht das Produkt. Konkrete Verbesserungsmaßnahmen.</td><td>Gesamtes Scrum-Team</td></tr>
+    <tr><td><strong>Der Sprint selbst</strong></td><td>Arbeitsphase. Sprint-Ziel ist unveränderlich. Wie das Ziel erreicht wird, kann sich anpassen.</td><td>Entwickler hauptsächlich</td></tr>
+  </tbody>
+</table>
+
+<h2>4) Die drei Artefakte</h2>
+
+<table>
+  <thead><tr><th>Artefakt</th><th>Inhalt</th><th>Verantwortlich</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Product Backlog</strong></td><td>Priorisierte Liste aller Anforderungen. Nie vollständig – wird kontinuierlich gepflegt (Refinement). Einträge heißen Product Backlog Items (PBIs), oft als User Stories.</td><td>Product Owner</td></tr>
+    <tr><td><strong>Sprint Backlog</strong></td><td>Teilmenge des Product Backlogs für diesen Sprint plus Plan zur Umsetzung. Gehört dem Entwicklungsteam.</td><td>Entwickler</td></tr>
+    <tr><td><strong>Inkrement</strong></td><td>Lauffähiges, potentiell auslieferbares Ergebnis am Ende jedes Sprints. Muss die Definition of Done erfüllen.</td><td>Entwickler</td></tr>
+  </tbody>
+</table>
+
+<h2>5) User Stories und Definition of Done</h2>
+
+<div class="sim">
+  <div class="sim-lbl">User Story – Format und Beispiel</div>
+  <div class="us-box">
+    <div class="us-formel"><em>Als</em> [Nutzerrolle] <em>möchte ich</em> [Funktion], <em>damit</em> [Mehrwert].</div>
+    <div class="us-beispiel">Beispiel: „Als Mitarbeiter im Homeoffice möchte ich mich per <a href="https://informatik-pruefung.de/kurse/virtual-private-network-vpn/lektionen/remote-access-vpn/" style="color:var(--gelb)">VPN</a> mit dem Firmennetz verbinden, damit ich auf interne Ressourcen zugreifen kann wie im Büro."</div>
+  </div>
+  <div class="sim-note">Die <strong>Definition of Done (DoD)</strong> ist ein teamweites Qualitätsniveau – z.B.: Code reviewed, Tests geschrieben und bestanden, Dokumentation aktualisiert. Erst wenn alle DoD-Kriterien erfüllt sind, gilt ein Item als wirklich fertig.</div>
+</div>
+
+<h2>6) Sprint-Board</h2>
+
+<div class="sim">
+  <div class="sim-lbl">Beispiel Sprint-Board</div>
+  <div class="board">
+    <div class="board-col">
+      <div class="board-titel">To Do</div>
+      <div class="card">User-Login</div>
+      <div class="card">E-Mail-Export</div>
+      <div class="card">Passwort-Reset</div>
+    </div>
+    <div class="board-col">
+      <div class="board-titel">In Progress</div>
+      <div class="card doing">VPN-Anbindung</div>
+      <div class="card doing">Datenbankschema</div>
+    </div>
+    <div class="board-col">
+      <div class="board-titel">Blocked</div>
+      <div class="card block">API-Integration (fehlende Credentials)</div>
+    </div>
+    <div class="board-col">
+      <div class="board-titel">Done</div>
+      <div class="card done">Login-Formular ✓</div>
+      <div class="card done">CI/CD-Pipeline ✓</div>
+    </div>
+  </div>
+  <div class="sim-note">Blocked-Karten sind Impediments – der Scrum Master hat die Aufgabe, sie zu eskalieren und aus dem Weg zu räumen, damit das Team ungehindert arbeiten kann.</div>
+</div>
+
+<h2>7) Scrum vs. klassisches PM</h2>
+
+<table>
+  <thead><tr><th>Aspekt</th><th>Klassisches PM</th><th>Scrum</th></tr></thead>
+  <tbody>
+    <tr><td>Anforderungen</td><td>Vollständig zu Beginn definiert</td><td>Evolutionär, kontinuierlich verfeinert</td></tr>
+    <tr><td>Feedback vom Kunden</td><td>Am Ende des Projekts</td><td>Nach jedem Sprint (2–4 Wochen)</td></tr>
+    <tr><td>Änderungen</td><td>Formaler Change-Request-Prozess</td><td>Willkommen – Backlog wird angepasst</td></tr>
+    <tr><td>Dokumentation</td><td>Umfangreich, formal</td><td>So viel wie nötig</td></tr>
+    <tr><td>Geeignet für</td><td>Stabile Anforderungen, Infrastruktur</td><td>Software, Innovation, unklare Anforderungen</td></tr>
+  </tbody>
+</table>
+
+<h2>Zusammenfassung</h2>
+
+<p>Scrum ist ein agiles Rahmenwerk für komplexe Produktentwicklung. Es arbeitet in festen Zeitboxen (Sprints von 1–4 Wochen) und liefert nach jedem Sprint ein lauffähiges Inkrement. Die drei Rollen sind Product Owner (was und in welcher Reihenfolge), Scrum Master (Prozess und Hindernisse) und Entwickler (Umsetzung, selbstorganisiert). Die fünf Events haben alle eine feste Timebox. Die drei Artefakte sind Product Backlog, Sprint Backlog und Inkrement. Anforderungen werden als User Stories formuliert. Scrum eignet sich besonders für Softwareentwicklung mit sich ändernden Anforderungen.</p>
+
+</div>
+</body>
+</html>

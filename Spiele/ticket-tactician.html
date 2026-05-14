@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Ticket Tactician</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#f9b000;--gold-hi:#ffd04d;--gold-dim:#7a5500;--glow:rgba(249,176,0,.2);
+  --bg:#111;--card:#181818;--deep:#0c0c0c;--panel:#141414;
+  --b:#272727;--b2:#373737;
+  --tx:#e4dfd0;--tx2:#7a7060;--tx3:#3a3530;
+  --ok:#48b06e;--okbg:rgba(72,176,110,.12);--okb:rgba(72,176,110,.3);
+  --er:#d95050;--erbg:rgba(217,80,80,.1);--erb:rgba(217,80,80,.28);
+  --warn:#e8a020;--warnbg:rgba(232,160,32,.1);--warnb:rgba(232,160,32,.3);
+  --fn:'Nunito Sans',sans-serif;--mo:'JetBrains Mono',monospace;
+}
+html{font-size:16px}
+body{font-family:var(--fn);background:var(--bg);color:var(--tx)}
+
+#tt{max-width:960px;margin:0 auto;padding:24px 16px 60px}
+
+/* ── BOX ── */
+.box{
+  background:var(--card);border:1px solid var(--b);
+  border-radius:14px;overflow:hidden;position:relative;
+}
+.box::before{
+  content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");
+}
+.box>*{position:relative;z-index:1}
+
+/* ── TOP BAR ── */
+.topbar{
+  display:flex;align-items:center;gap:12px;padding:10px 16px;
+  background:var(--deep);border-bottom:1px solid var(--b);flex-wrap:wrap;
+}
+.tb-title{font-size:.75rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);flex:1}
+.tb-score{
+  font-family:var(--mo);font-size:.88rem;font-weight:600;color:var(--gold);
+  background:rgba(249,176,0,.08);border:1px solid rgba(249,176,0,.18);
+  padding:2px 10px;border-radius:4px;transition:transform .18s,color .18s;
+}
+.tb-score.bump{transform:scale(1.25);color:var(--gold-hi)}
+.combo{
+  font-family:var(--mo);font-size:.72rem;font-weight:600;
+  padding:2px 8px;border-radius:4px;background:var(--b);color:var(--tx2);
+  border:1px solid var(--b2);transition:all .3s;
+}
+.combo.c2{background:rgba(249,176,0,.15);color:var(--gold);border-color:rgba(249,176,0,.25)}
+.combo.c3{background:rgba(249,176,0,.28);color:var(--gold-hi);border-color:rgba(249,176,0,.4)}
+.combo.c4{background:var(--gold);color:#000;animation:cpulse 1.2s ease infinite}
+@keyframes cpulse{0%,100%{box-shadow:0 0 0 0 var(--glow)}50%{box-shadow:0 0 0 5px transparent}}
+.tb-ticket{font-size:.72rem;color:var(--tx3);font-weight:700}
+
+/* ── VIDEO STRIP ── */
+.vid-strip{
+  display:flex;align-items:center;gap:12px;padding:10px 14px;
+  background:var(--deep);border-bottom:1px solid var(--b);
+  transition:opacity .5s ease,max-height .5s ease,padding .5s ease;
+  max-height:120px;overflow:hidden;
+}
+.vid-strip.gone{opacity:0;max-height:0;padding:0 14px;pointer-events:none;border-bottom-color:transparent}
+.vid-thumb{
+  position:relative;flex-shrink:0;width:156px;height:88px;
+  border-radius:6px;overflow:hidden;border:1px solid var(--b2);cursor:pointer;background:#000;
+}
+.vid-thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.vid-overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.42);transition:background .2s;pointer-events:none;
+}
+.vid-thumb:hover .vid-overlay{background:rgba(0,0,0,.2)}
+.vid-thumb.playing .vid-overlay{display:none}
+.vid-play{width:28px;height:28px;opacity:.92}
+.vid-info{flex:1;min-width:0}
+.vid-eyebrow{font-size:.6rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);margin-bottom:3px}
+.vid-label{font-size:.82rem;font-weight:800;color:var(--tx);margin-bottom:2px}
+.vid-sub{font-size:.71rem;color:var(--tx2);line-height:1.45}
+.vid-dismiss{
+  flex-shrink:0;background:transparent;border:1px solid var(--b2);border-radius:5px;
+  color:var(--tx3);font-size:.68rem;font-weight:700;padding:4px 9px;cursor:pointer;
+  transition:all .15s;white-space:nowrap;align-self:flex-start;margin-top:2px;
+}
+.vid-dismiss:hover{color:var(--tx2);background:var(--b)}
+
+/* ── PROGRESS TRACK ── */
+.track{
+  display:flex;align-items:center;padding:10px 14px;
+  background:var(--deep);border-bottom:1px solid var(--b);
+  overflow-x:auto;scrollbar-width:none;
+}
+.track::-webkit-scrollbar{display:none}
+.trk-node{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+.trk-dot{
+  width:26px;height:26px;border-radius:50%;border:2px solid var(--b2);background:var(--deep);
+  display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--tx3);
+  transition:all .4s ease;
+}
+.trk-dot.done{background:var(--ok);border-color:var(--ok);box-shadow:0 0 8px rgba(72,176,110,.35)}
+.trk-dot.active{background:var(--gold);border-color:var(--gold);color:#000;box-shadow:0 0 12px var(--glow);animation:dpulse 2s ease infinite}
+@keyframes dpulse{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 18px rgba(249,176,0,.5)}}
+.trk-lbl{font-size:.52rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);white-space:nowrap;transition:color .3s;max-width:72px;text-align:center}
+.trk-lbl.done{color:var(--ok)}.trk-lbl.active{color:var(--gold)}
+.trk-line{width:24px;height:2px;background:var(--b);border-radius:99px;flex-shrink:0;margin-bottom:16px;transition:background .4s}
+.trk-line.done{background:var(--ok)}
+
+/* ── TICKET BANNER ── */
+.ticket-banner{
+  padding:12px 18px;border-bottom:1px solid var(--b);
+  background:#131008;border-left:3px solid var(--gold);
+  display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;
+}
+.ticket-id{
+  width:26px;height:26px;background:var(--gold);color:#000;
+  font-size:.72rem;font-weight:900;border-radius:5px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;
+}
+.ticket-title-col{flex:1}
+.ticket-title{font-size:.88rem;font-weight:900;color:var(--tx);line-height:1.4}
+.ticket-hint{font-size:.75rem;color:var(--tx2);margin-top:3px}
+.ticket-pts{font-family:var(--mo);font-size:.7rem;color:var(--gold);background:rgba(249,176,0,.1);border:1px solid rgba(249,176,0,.18);padding:1px 7px;border-radius:4px;white-space:nowrap;margin-left:auto;align-self:flex-start}
+
+/* ── SCENE ── */
+.scene{
+  display:flex;align-items:flex-end;gap:12px;
+  padding:16px 18px 0;border-bottom:1px solid var(--b);
+  background:linear-gradient(180deg,#0e0e0e 0%,#161616 100%);
+  min-height:180px;position:relative;
+}
+.char{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;width:100px}
+.char-wrap{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100px;height:150px}
+.char-wrap::before{
+  content:'';position:absolute;inset:-20px;pointer-events:none;
+  background:radial-gradient(ellipse 55% 75% at 50% 52%,rgba(255,255,255,.18) 0%,rgba(255,255,255,.07) 42%,rgba(255,255,255,.01) 68%,transparent 82%);
+  transition:background .4s ease;
+}
+.char-wrap.on::before{
+  background:radial-gradient(ellipse 60% 80% at 50% 52%,rgba(249,176,0,.45) 0%,rgba(249,176,0,.18) 42%,rgba(249,176,0,.03) 68%,transparent 82%);
+}
+.char img{
+  position:relative;z-index:1;height:140px;width:auto;object-fit:contain;
+  filter:brightness(1.45) contrast(1.05);transition:filter .3s,transform .3s;
+}
+.char img.on{filter:brightness(1.65) contrast(1.1) drop-shadow(0 0 16px rgba(249,176,0,.7));transform:translateY(-5px) scale(1.04)}
+.char img.off{filter:brightness(1.05) contrast(.9) opacity(.55);transform:scale(.97)}
+.char-lbl{font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);transition:color .3s}
+.char-lbl.on{color:var(--gold)}
+
+.speech{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:130px;padding:0 4px}
+.bub{
+  display:none;padding:12px 16px;
+  font-size:.88rem;line-height:1.65;font-weight:600;max-width:100%;
+  animation:bpop .22s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes bpop{from{opacity:0;transform:scale(.93) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.bub.show{display:block}
+.bub.agent{background:var(--gold);color:#111;border-radius:12px 12px 12px 3px}
+.bub.user{background:#fff;color:#1a1a1a;border:2px solid var(--gold);border-radius:3px 12px 12px 12px}
+.bub b{font-weight:900}.bub em{font-style:italic;opacity:.8}
+
+.skip-btn{
+  position:absolute;top:10px;right:12px;
+  background:rgba(255,255,255,.06);border:1px solid var(--b2);border-radius:6px;
+  color:var(--tx3);font-size:.68rem;font-weight:700;padding:3px 9px;cursor:pointer;
+  transition:all .18s;display:none;
+}
+.skip-btn.show{display:block}
+.skip-btn:hover{background:rgba(255,255,255,.11);color:var(--tx2)}
+
+/* ── START SCREEN ── */
+.start-screen{
+  position:absolute;inset:0;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(160deg,#131008 0%,#1a1a1a 100%);
+  overflow:hidden;transition:opacity .4s ease;
+}
+.start-screen.gone{opacity:0;pointer-events:none}
+.start-char-l{flex-shrink:0;display:flex;align-items:flex-end;padding:0 0 0 12px;height:100%}
+.start-char-l img{height:160px;width:auto;object-fit:contain;filter:brightness(1.4) contrast(1.1);transform:scaleX(-1)}
+.start-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:20px 12px}
+.start-eyebrow{font-size:.62rem;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-dim)}
+.start-title{font-size:1.1rem;font-weight:900;color:var(--tx);line-height:1.35}
+.start-sub{font-size:.76rem;color:var(--tx2);line-height:1.55;max-width:260px}
+.btn-start{background:var(--gold);color:#000;border:none;border-radius:7px;padding:11px 26px;font-family:var(--fn);font-size:.88rem;font-weight:900;cursor:pointer;letter-spacing:.04em;margin-top:4px;transition:background .15s,transform .1s,box-shadow .15s}
+.btn-start:hover{background:var(--gold-hi);box-shadow:0 0 18px var(--glow);transform:translateY(-2px)}
+.btn-start:active{transform:scale(.97)}
+.start-char-r{flex-shrink:0;display:flex;align-items:flex-end;padding:0 12px 0 0;height:100%}
+.start-char-r img{height:160px;width:auto;object-fit:contain;filter:brightness(1.4) contrast(1.1)}
+
+/* ── GAME AREA ── */
+.game-area{display:grid;grid-template-columns:1fr 280px}
+
+/* ── WORK ZONE ── */
+.work-zone{
+  padding:16px 18px;border-right:1px solid var(--b);
+  display:flex;flex-direction:column;gap:12px;
+  min-height:260px;
+}
+.work-label{font-size:.62rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);margin-bottom:6px}
+.work-q{font-size:.88rem;font-weight:700;color:var(--tx);line-height:1.6;margin-bottom:10px}
+
+/* Type badge for multi-select hint */
+.type-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:.65rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  padding:3px 9px;border-radius:4px;margin-bottom:10px;
+}
+.type-badge.multi{background:rgba(232,160,32,.12);border:1px solid rgba(232,160,32,.3);color:var(--warn)}
+.type-badge.single{background:rgba(249,176,0,.08);border:1px solid rgba(249,176,0,.18);color:var(--gold)}
+.type-badge.input{background:rgba(72,176,110,.08);border:1px solid rgba(72,176,110,.2);color:var(--ok)}
+.type-badge.sort{background:rgba(100,150,255,.08);border:1px solid rgba(100,150,255,.2);color:#7ab0f0}
+
+/* Options */
+.opt-list{display:flex;flex-direction:column;gap:6px}
+.opt{
+  display:flex;align-items:flex-start;gap:10px;
+  background:#1c1c1c;border:1px solid var(--b);border-radius:7px;
+  padding:8px 12px;cursor:pointer;transition:all .15s;
+  font-size:.86rem;color:var(--tx);line-height:1.5;
+}
+.opt:hover{border-color:var(--b2);background:#222}
+.opt.sel{border-color:var(--gold);background:rgba(249,176,0,.07)}
+.opt.correct{border-color:var(--ok)!important;background:var(--okbg)!important}
+.opt.wrong{border-color:var(--er)!important;background:var(--erbg)!important}
+.opt input{flex-shrink:0;margin-top:3px;accent-color:var(--gold)}
+
+/* Input */
+.work-input{
+  width:100%;background:#1c1c1c;border:1px solid var(--b2);border-radius:7px;
+  color:var(--tx);padding:9px 12px;font-family:var(--mo);font-size:.82rem;outline:none;
+  transition:border-color .2s;
+}
+.work-input:focus{border-color:var(--gold);background:#1e1900}
+.work-input::placeholder{color:var(--tx3)}
+textarea.work-input{resize:vertical;min-height:80px;line-height:1.6}
+select.work-input{cursor:pointer}
+
+/* Order */
+.order-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#1c1c1c;border:1px solid var(--b);border-radius:7px;
+  padding:8px 12px;margin-bottom:5px;font-size:.84rem;color:var(--tx);
+}
+.order-btns{display:flex;gap:4px;flex-shrink:0}
+.order-btn{
+  background:#222;border:1px solid var(--b2);border-radius:4px;
+  color:var(--tx2);font-size:.7rem;padding:3px 7px;cursor:pointer;transition:all .15s;
+}
+.order-btn:hover{background:var(--b2);color:var(--tx)}
+
+/* Matching */
+.match-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin-bottom:6px;
+}
+.match-left{
+  font-size:.82rem;color:var(--tx);background:#1c1c1c;
+  border:1px solid var(--b);border-radius:6px;padding:7px 10px;line-height:1.4;
+}
+
+/* Log triage */
+.log-line{
+  padding:4px 8px;border-radius:4px;cursor:pointer;
+  font-family:var(--mo);font-size:.76rem;color:#b0a898;
+  transition:background .15s;border:1px solid transparent;
+}
+.log-line:hover{background:rgba(255,255,255,.04)}
+.log-line.picked{background:rgba(249,176,0,.1);border-color:rgba(249,176,0,.3);color:var(--gold)}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  padding:12px 14px;display:flex;flex-direction:column;gap:10px;
+  background:var(--card);
+}
+.sb-sec-title{
+  font-size:.62rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--tx3);padding-bottom:5px;border-bottom:1px solid var(--b);margin-bottom:6px;
+}
+
+/* Feedback */
+.feedback{
+  border-radius:6px;padding:8px 11px;font-size:.8rem;font-weight:700;
+  display:none;animation:bpop .2s ease;line-height:1.5;
+}
+.feedback.show{display:block}
+.feedback.ok{background:var(--okbg);border:1px solid var(--okb);color:var(--ok)}
+.feedback.er{background:var(--erbg);border:1px solid var(--erb);color:var(--er)}
+
+/* Late hint (shown after 2 wrong attempts) */
+.late-hint{
+  border-radius:6px;padding:8px 11px;font-size:.78rem;font-weight:600;
+  display:none;line-height:1.55;
+  background:var(--warnbg);border:1px solid var(--warnb);color:var(--warn);
+  animation:bpop .25s ease;
+}
+.late-hint.show{display:block}
+
+/* Buttons */
+.btn{
+  font-family:var(--fn);font-size:.8rem;font-weight:800;border-radius:6px;border:none;
+  padding:8px 14px;cursor:pointer;transition:all .15s;letter-spacing:.03em;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-gold{background:var(--gold);color:#000}
+.btn-gold:hover:not(:disabled){background:var(--gold-hi);box-shadow:0 0 12px var(--glow)}
+.btn-gold:disabled{opacity:.35;cursor:not-allowed}
+.btn-green{background:var(--ok);color:#fff}
+.btn-green:hover:not(:disabled){background:#5ac87e;box-shadow:0 0 10px rgba(72,176,110,.3)}
+.btn-green:disabled{opacity:.35;cursor:not-allowed}
+
+/* Notes */
+.notes-box{
+  font-size:.78rem;color:var(--tx2);line-height:1.7;
+  background:var(--panel);border:1px solid var(--b);border-radius:6px;
+  padding:8px 10px;
+}
+.notes-box a{color:var(--gold);text-decoration:none}
+.notes-box a:hover{text-decoration:underline}
+.notes-box code{font-family:var(--mo);font-size:.74rem;background:#1a1a1a;padding:1px 5px;border-radius:3px;color:var(--ok)}
+
+/* ── FINAL ── */
+.final-box{
+  display:none;padding:28px 20px;text-align:center;
+  background:linear-gradient(160deg,#141000,var(--card) 60%);
+  border-top:1px solid var(--b);
+}
+.final-box.show{display:block}
+.final-emoji{font-size:2.2rem;margin-bottom:8px}
+.final-n{font-family:var(--mo);font-size:2.8rem;font-weight:600;color:var(--gold);line-height:1;margin-bottom:5px}
+.final-s{font-size:.85rem;color:var(--tx2);margin-bottom:18px}
+.btn-next-lvl{
+  display:inline-block;background:var(--gold);color:#000;font-weight:900;font-size:.88rem;
+  padding:11px 28px;border-radius:7px;text-decoration:none;letter-spacing:.04em;transition:all .2s;
+  border:none;cursor:pointer;font-family:var(--fn);
+}
+.btn-next-lvl:hover{background:var(--gold-hi);box-shadow:0 0 18px var(--glow);transform:translateY(-2px)}
+
+/* ── TOAST ── */
+.toast-wrap{position:fixed;top:16px;right:16px;z-index:9999;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.t-item{
+  background:var(--card);border:1px solid var(--b);border-radius:6px;
+  padding:7px 13px;font-family:var(--mo);font-size:.78rem;font-weight:600;
+  color:var(--tx);white-space:nowrap;animation:tanim 2.8s ease forwards;
+}
+.t-item.g{border-color:var(--okb);color:var(--ok)}.t-item.b{border-color:var(--erb);color:var(--er)}.t-item.c{border-color:rgba(249,176,0,.35);color:var(--gold)}
+@keyframes tanim{0%{opacity:0;transform:translateX(12px) scale(.92)}10%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+
+@media(max-width:680px){
+  .game-area{grid-template-columns:1fr}
+  .sidebar{border-top:1px solid var(--b)}
+}
+</style>
+</head>
+<body>
+<div id="tt">
+<div class="box">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="tb-title">🎫 Ticket Tactician</div>
+    <div class="tb-score" id="tbScore">0 P</div>
+    <div class="combo" id="comboBadge">×1</div>
+    <div class="tb-ticket" id="tbTicket">–</div>
+  </div>
+
+  <!-- VIDEO STRIP -->
+  <div class="vid-strip" id="vidStrip">
+    <div class="vid-thumb" id="vidThumb">
+      <video id="introVid" src="https://informatik-pruefung.de/wp-content/uploads/2025/10/Hailuo_Video_schwarz-weiss-comic-im-klaren-s_440252151753826306.mp4" preload="none" playsinline muted loop></video>
+      <div class="vid-overlay">
+        <svg class="vid-play" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="17" fill="rgba(0,0,0,.5)" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+          <polygon points="14,11 27,18 14,25" fill="white"/>
+        </svg>
+      </div>
+    </div>
+    <div class="vid-info">
+      <div class="vid-eyebrow">▶ Intro-Video</div>
+      <div class="vid-label">Ticket Tactician</div>
+      <div class="vid-sub">Pew Pew Pew</div>
+    </div>
+    <button class="vid-dismiss" id="vidDismiss">Überspringen ×</button>
+  </div>
+
+  <!-- PROGRESS TRACK -->
+  <div class="track" id="track"></div>
+
+  <!-- TICKET BANNER -->
+  <div class="ticket-banner" id="ticketBanner" style="display:none">
+    <div class="ticket-id" id="ticId">1</div>
+    <div class="ticket-title-col">
+      <div class="ticket-title" id="ticTitle">–</div>
+      <div class="ticket-hint" id="ticHint">–</div>
+    </div>
+    <div class="ticket-pts" id="ticPts">+5 P</div>
+  </div>
+
+  <!-- SCENE -->
+  <div class="scene" id="scene">
+    <div class="start-screen" id="startScreen">
+      <div class="start-char-l">
+        <img src="https://informatik-pruefung.de/wp-content/uploads/2025/10/default-profile-1-Photoroom.png" alt="Agent"/>
+      </div>
+      <div class="start-center">
+        <div class="start-eyebrow">Ticket Tactician · Level 1</div>
+        <div class="start-title">9 Tickets warten.<br>Der Servicedesk ruft.</div>
+        <div class="start-sub">9 Aufgaben · verschiedene Typen · Punkte &amp; Combos</div>
+        <button class="btn-start" id="btnStart">▶ Jetzt starten</button>
+      </div>
+      <div class="start-char-r">
+        <img src="https://informatik-pruefung.de/wp-content/uploads/2025/10/ChatGPT-Image-12.-Okt.-2025-19_51_12-Photoroom.png" alt="User"/>
+      </div>
+    </div>
+    <div class="char" id="charAgent">
+      <div class="char-wrap" id="wrapAgent">
+        <img id="imgAgent" src="https://informatik-pruefung.de/wp-content/uploads/2025/10/default-profile-1-Photoroom.png" alt="Agent"/>
+      </div>
+      <div class="char-lbl" id="lblAgent">Agent</div>
+    </div>
+    <div class="speech" id="speech">
+      <div class="bub agent" id="bAgent"></div>
+      <div class="bub user"  id="bUser"></div>
+    </div>
+    <div class="char" id="charUser">
+      <div class="char-wrap" id="wrapUser">
+        <img id="imgUser" src="https://informatik-pruefung.de/wp-content/uploads/2025/10/ChatGPT-Image-12.-Okt.-2025-19_51_12-Photoroom.png" alt="User"/>
+      </div>
+      <div class="char-lbl" id="lblUser">User</div>
+    </div>
+    <button class="skip-btn" id="skipBtn">⏭ Überspringen</button>
+  </div>
+
+  <!-- GAME AREA -->
+  <div class="game-area" id="gameArea">
+    <div class="work-zone">
+      <div class="work-label">Aufgabe</div>
+      <div id="workArea"></div>
+    </div>
+    <div class="sidebar">
+      <div>
+        <div class="sb-sec-title">Aktion</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button class="btn btn-gold" id="btnCheck">✓ Antwort prüfen &amp; weiter</button>
+        </div>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="late-hint" id="lateHint"></div>
+      <div id="notesSection" style="display:none">
+        <div class="sb-sec-title">Hintergrund</div>
+        <div class="notes-box" id="notesBox">Lies das Ticket genau.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL -->
+  <div class="final-box" id="finalBox">
+    <div class="final-emoji">🏆</div>
+    <div class="final-n" id="finalN">0</div>
+    <div class="final-s" id="finalS">–</div>
+    <button class="btn-next-lvl" id="btnNextLvl">Weiter zu Level 2 →</button>
+  </div>
+
+  <button class="br-btn" id="brBtn" title="Bug melden">🐛 Bug</button>
+
+</div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   TICKETS DATA
+═══════════════════════════════════════════════════ */
+const TICKETS = [
+  {
+    id: 1, pts: 5,
+    title: 'Konto gesperrt – Account-Lockout',
+    hint: 'Wähle die richtige Aktion.',
+    notes: '• Nach mehreren Fehlversuchen sperrt Active Directory Konten automatisch.<br>• Im ITSM-Tool: <code>Unlock-ADAccount -Identity username</code><br>• Vor dem Unlock: Identität prüfen!',
+    chat: [
+      { who: 'user', text: 'Ich komme seit heute Morgen nicht mehr in mein Windows-Konto – steht "Konto gesperrt".' },
+      { who: 'agent', text: 'Das kenne ich – kurze Frage dazu, dann schalte ich dich frei:' },
+    ],
+    type: 'singleChoice',
+    state: {
+      question: 'Was ist der <b>erste Schritt</b> bevor du das Konto entsperrst?',
+      options: [
+        'Konto sofort in Active Directory entsperren',
+        'Identität des Users per Personalnummer oder Callback verifizieren',
+        'Das Passwort des Users per Mail zuschicken',
+        'Ticket direkt schließen – der User kann warten',
+      ],
+      answer: 1,
+      hint: 'Sicherheit geht vor Schnelligkeit – wer ruft da eigentlich an?',
+    }
+  },
+  {
+    id: 2, pts: 5,
+    title: 'MFA-Reset – Handy verloren',
+    hint: 'Mehrere Schritte sind nötig – wähle alle richtigen.',
+    notes: '• MFA-Reset bedeutet: alten Faktor löschen und neuen registrieren.<br>• Identitätsprüfung ist immer Schritt 1.<br>• Backup-Codes oder Admin-Reset je nach IdP.',
+    chat: [
+      { who: 'user', text: 'Ich hab mein Handy verloren – das war mein 2FA-Gerät. Ich komm nicht mehr in Teams!' },
+      { who: 'agent', text: 'Kein Stress, ich begleite dich durch den Prozess. Welche Schritte gehören dazu?' },
+    ],
+    type: 'multiSelect',
+    state: {
+      question: 'Welche Schritte sind beim MFA-Reset korrekt? <em>(Alle zutreffenden auswählen)</em>',
+      options: [
+        'Identität des Users vor dem Reset verifizieren',
+        'Alten MFA-Faktor im IdP (z. B. Azure AD) entfernen',
+        'User bittet, sich sofort mit dem alten Gerät anzumelden',
+        'User beim Registrieren eines neuen Gerätes begleiten',
+        'Ticket intern eskalieren ohne den User zu informieren',
+      ],
+      answers: [0, 1, 3],
+      hint: 'Drei der fünf Optionen sind korrekt. Denkst du an alle Phasen: Prüfen → Löschen → Neu einrichten?',
+    }
+  },
+  {
+    id: 3, pts: 5,
+    title: 'Outlook startet nicht – Safe Mode',
+    hint: 'Gib den korrekten Windows-Befehl ein.',
+    notes: '• Outlook Safe Mode deaktiviert Add-Ins, die den Start blockieren.<br>• Befehl: <code>outlook.exe /safe</code><br>• Aufruf über Win+R → Ausführen.',
+    chat: [
+      { who: 'user', text: 'Outlook crasht sofort beim Start – ich komme nicht rein!' },
+      { who: 'agent', text: 'Starte es mal im abgesicherten Modus. Win+R öffnen und eingeben:' },
+    ],
+    type: 'cloze',
+    state: {
+      prompt: 'Welchen Befehl gibst du in <b>Ausführen</b> (Win+R) ein?',
+      placeholder: 'z. B. outlook.exe /safe',
+      regex: '^\\s*outlook(\\.exe)?\\s+/safe\\s*$',
+      tip: 'Beginnt mit „outlook" und endet mit „/safe".',
+    }
+  },
+  {
+    id: 4, pts: 5,
+    title: 'Virusbefall – Incident Response',
+    hint: 'Bringe die Schritte in die richtige Reihenfolge.',
+    notes: '• Schritt 1 ist immer: Schaden begrenzen durch Isolation.<br>• Beweise sichern <em>bevor</em> man bereinigt – wichtig für Forensik.<br>• Erst nach vollständiger Bereinigung wieder ans Netz.',
+    chat: [
+      { who: 'user', text: 'Überall Pop-ups – ich glaube mein Rechner ist infiziert!' },
+      { who: 'agent', text: 'Ruhig bleiben. Ich gehe den Standard-Prozess durch – in welcher Reihenfolge?' },
+    ],
+    type: 'order',
+    state: {
+      prompt: 'Ordne die Schritte korrekt <em>(oben = zuerst)</em>:',
+      items: ['System bereinigen', 'Rechner vom Netz trennen', 'Beweise sichern', 'Virenscan durchführen'],
+      answer: ['Rechner vom Netz trennen', 'Beweise sichern', 'Virenscan durchführen', 'System bereinigen'],
+    }
+  },
+  {
+    id: 5, pts: 5,
+    title: 'Diagnosewerkzeuge zuordnen',
+    hint: 'Weise jedem Problem das passende CLI-Tool zu.',
+    notes: '• <code>ping</code>: Erreichbarkeit & Paketverlust<br>• <code>nslookup</code>: DNS-Namensauflösung<br>• <code>telnet</code>: TCP-Port-Erreichbarkeit<br>• <code>tracert</code>: Hop-Pfad zum Ziel',
+    chat: [
+      { who: 'user', text: 'Teams zeigt „Keine Verbindung" – womit fange ich an zu diagnostizieren?' },
+      { who: 'agent', text: 'Das hängt vom konkreten Symptom ab. Ordne mal zu:' },
+    ],
+    type: 'matching',
+    state: {
+      prompt: 'Welches Tool passt zum jeweiligen Problem?',
+      pairs: [
+        { left: 'Hostname zu IPv4 A-Record auflösen', right: 'nslookup' },
+        { left: 'Erreichbarkeit + Paketverlust messen', right: 'ping' },
+        { left: 'TCP-Port 443 auf 10.0.2.50 testen', right: 'telnet' },
+        { left: 'Alle Hops bis zum Ziel anzeigen', right: 'tracert' },
+      ],
+      choices: ['ping', 'nslookup', 'telnet', 'tracert'],
+    }
+  },
+  {
+    id: 6, pts: 5,
+    title: 'VPN-Log analysieren',
+    hint: 'Klicke auf die Zeile mit der eigentlichen Fehlerursache.',
+    notes: '• Suche nach <code>ERROR</code>-Einträgen – nicht nach Warnungen.<br>• Ein abgelaufenes Zertifikat verhindert den TLS-Handshake → kein Tunnel.',
+    chat: [
+      { who: 'user', text: 'VPN verbindet kurz, dann fliegt man raus – immer wieder.' },
+      { who: 'agent', text: 'Dann schauen wir ins Log. Welche Zeile ist die Ursache?' },
+    ],
+    type: 'logtriage',
+    state: {
+      prompt: 'Welche Zeile zeigt die eigentliche Fehlerursache?',
+      lines: [
+        '2025-05-01 08:12:01  INFO   Tunnel initialisiert',
+        '2025-05-01 08:12:03  WARN   Rekey geplant in 60s',
+        '2025-05-01 08:12:05  ERROR  Zertifikat abgelaufen (2025-01-10)',
+        '2025-05-01 08:12:06  INFO   Verbindungsversuch #1',
+      ],
+      answer: 2,
+    }
+  },
+  {
+    id: 7, pts: 5,
+    title: 'Passwort-Policy erklären',
+    hint: 'Mehrere Anforderungen sind korrekt – alle auswählen.',
+    notes: '• BSI empfiehlt mind. 12 Zeichen, Groß-/Kleinbuchstaben, Ziffern, Sonderzeichen.<br>• Passwörter <em>nicht</em> regelmäßig erzwungen ändern (BSI 2021) – außer bei Kompromittierung.<br>• Wiederverwendung und einfache Wörter sind verboten.',
+    chat: [
+      { who: 'user', text: 'Was muss ich bei meinem neuen Passwort beachten? Die Fehlermeldung sagt „zu schwach".' },
+      { who: 'agent', text: 'Gute Frage! Unsere Policy schreibt folgendes vor – was trifft zu?' },
+    ],
+    type: 'multiSelect',
+    state: {
+      question: 'Welche Regeln gelten laut gängiger Passwort-Policy? <em>(Alle richtigen auswählen)</em>',
+      options: [
+        'Mindestens 12 Zeichen Länge',
+        'Groß- und Kleinbuchstaben, Ziffern und Sonderzeichen',
+        'Alle 30 Tage automatisch ändern (BSI-Pflicht)',
+        'Kein Wort aus dem Wörterbuch oder Name',
+        'Passwort darf nicht wiederverwendet werden (letzte 10)',
+      ],
+      answers: [0, 1, 3, 4],
+      hint: 'Vier Optionen sind korrekt. Die erzwungene 30-Tage-Rotation ist seit BSI IT-Grundschutz 2021 <em>nicht</em> mehr empfohlen.',
+    }
+  },
+  {
+    id: 8, pts: 5,
+    title: 'Ping-Befehl eingeben',
+    hint: 'Schreib einen gültigen Ping-Befehl für 10.0.0.5.',
+    notes: '• Windows & Linux: <code>ping 10.0.0.5</code><br>• Nur 4 Pakete (Windows): <code>ping -n 4 10.0.0.5</code><br>• Nur 4 Pakete (Linux): <code>ping -c 4 10.0.0.5</code>',
+    chat: [
+      { who: 'user', text: 'Wie teste ich schnell, ob 10.0.0.5 erreichbar ist?' },
+      { who: 'agent', text: 'Ganz einfach per Kommandozeile – schreib mir den Befehl:' },
+    ],
+    type: 'freetext',
+    state: {
+      prompt: 'Ping-Befehl (Windows oder Linux), Ziel <b>10.0.0.5</b>:',
+      placeholder: 'z.B. ping 10.0.0.5',
+      regex: '^\\s*ping\\s+(-(n|c)\\s+\\d+\\s+)?10\\.0\\.0\\.5(\\s|$)',
+      tip: 'Beginnt mit „ping" gefolgt von der IP 10.0.0.5.',
+    }
+  },
+  {
+    id: 9, pts: 5,
+    title: 'Ticket-Prioritäten zuordnen',
+    hint: 'Weise jedem Szenario die richtige ITIL-Priorität zu.',
+    notes: '• <b>Kritisch</b>: ganzes Unternehmen betroffen, kein Workaround<br>• <b>Hoch</b>: wichtige Funktion ausgefallen, temporärer Workaround möglich<br>• <b>Mittel</b>: ein User betroffen, Arbeit eingeschränkt<br>• <b>Niedrig</b>: kosmetisches Problem, kein Einfluss auf Produktivität',
+    chat: [
+      { who: 'user', text: 'Ich weiß nie, welche Priorität ich setzen soll – mein Chef fragt mich immer danach.' },
+      { who: 'agent', text: 'Das ist einfacher als du denkst. Ordne die Szenarien mal zu:' },
+    ],
+    type: 'matching',
+    state: {
+      prompt: 'Welche Priorität passt zu welchem Szenario?',
+      pairs: [
+        { left: 'Produktiv-Server ausgefallen, 200 User können nicht arbeiten', right: 'Kritisch' },
+        { left: 'ERP-Modul für Buchhaltung nicht erreichbar, Workaround per Mail', right: 'Hoch' },
+        { left: 'Eine Kollegin kann keine PDFs drucken, per USB-Stick gelöst', right: 'Mittel' },
+        { left: 'Hintergrundfarbe im Intranet stimmt nicht', right: 'Niedrig' },
+      ],
+      choices: ['Kritisch', 'Hoch', 'Mittel', 'Niedrig'],
+    }
+  },
+];
+
+/* ═══════════════════════════════════════════════════
+   TICKET TYPE RENDERERS
+═══════════════════════════════════════════════════ */
+const TYPES = {
+  singleChoice: {
+    render(c, st) {
+      c.innerHTML = `
+        <div class="type-badge single">☑ Einzelauswahl – eine Antwort</div>
+        <div class="work-q">${st.question}</div>
+        <div class="opt-list" id="optList"></div>`;
+      const list = c.querySelector('#optList');
+      st.options.forEach((o, i) => {
+        const d = document.createElement('label');
+        d.className = 'opt';
+        d.innerHTML = `<input type="radio" name="tt_sc" value="${i}"> <span>${o}</span>`;
+        d.addEventListener('change', () => {
+          c.querySelectorAll('.opt').forEach(x => x.classList.remove('sel'));
+          d.classList.add('sel');
+        });
+        list.appendChild(d);
+      });
+    },
+    validate(c, st) {
+      const p = c.querySelector('input[name="tt_sc"]:checked');
+      const ok = p && Number(p.value) === st.answer;
+      return { ok, msg: ok ? 'Richtig – guter erster Schritt.' : 'Leider falsch. Denk an die Reihenfolge der Sicherheitsmaßnahmen.' };
+    }
+  },
+  multiSelect: {
+    render(c, st) {
+      c.innerHTML = `
+        <div class="type-badge multi">☑ Mehrfachauswahl – mehrere Antworten möglich</div>
+        <div class="work-q">${st.question}</div>
+        <div class="opt-list" id="optList"></div>`;
+      const list = c.querySelector('#optList');
+      st.options.forEach((o, i) => {
+        const d = document.createElement('label');
+        d.className = 'opt';
+        d.innerHTML = `<input type="checkbox" name="tt_ms" value="${i}"> <span>${o}</span>`;
+        d.addEventListener('change', () => d.classList.toggle('sel', d.querySelector('input').checked));
+        list.appendChild(d);
+      });
+    },
+    validate(c, st) {
+      const picks = [...c.querySelectorAll('input[name="tt_ms"]:checked')].map(x => Number(x.value)).sort();
+      const ans = [...st.answers].sort();
+      const ok = JSON.stringify(picks) === JSON.stringify(ans);
+      return { ok, msg: ok ? 'Top – alle richtigen Optionen gewählt.' : `Noch nicht ganz – du hast ${picks.length} gewählt, richtig sind ${ans.length}.` };
+    }
+  },
+  cloze: {
+    render(c, st) {
+      c.innerHTML = `
+        <div class="type-badge input">⌨ Texteingabe</div>
+        <div class="work-q">${st.prompt}</div>
+        <input class="work-input" id="tt_cloze" placeholder="${st.placeholder || ''}"/>`;
+    },
+    validate(c, st) {
+      const v = (c.querySelector('#tt_cloze')?.value || '').trim();
+      const ok = new RegExp(st.regex, 'i').test(v);
+      return { ok, msg: ok ? 'Korrekt – genau der richtige Befehl.' : 'Nicht ganz. Tipp: ' + st.tip };
+    }
+  },
+  order: {
+    render(c, st) {
+      c.innerHTML = `
+        <div class="type-badge sort">↕ Reihenfolge – Pfeile zum Sortieren</div>
+        <div class="work-q">${st.prompt}</div>
+        <div id="tt_order"></div>`;
+      const box = c.querySelector('#tt_order');
+      [...st.items].forEach(txt => {
+        const row = document.createElement('div');
+        row.className = 'order-item';
+        row.dataset.val = txt;
+        row.innerHTML = `<span>${txt}</span><div class="order-btns">
+          <button class="order-btn" data-dir="up">↑</button>
+          <button class="order-btn" data-dir="dn">↓</button>
+        </div>`;
+        box.appendChild(row);
+      });
+      box.addEventListener('click', e => {
+        const btn = e.target.closest('.order-btn'); if (!btn) return;
+        const row = btn.closest('.order-item');
+        if (btn.dataset.dir === 'up' && row.previousElementSibling) box.insertBefore(row, row.previousElementSibling);
+        if (btn.dataset.dir === 'dn' && row.nextElementSibling) box.insertBefore(row.nextElementSibling, row);
+      });
+    },
+    validate(c, st) {
+      const cur = [...c.querySelectorAll('.order-item')].map(r => r.dataset.val);
+      const ok = JSON.stringify(cur) === JSON.stringify(st.answer);
+      return { ok, msg: ok ? 'Reihenfolge stimmt – Isolation zuerst, Bereinigung zuletzt.' : 'Passt noch nicht. Denk an: isolieren → sichern → scannen → bereinigen.' };
+    }
+  },
+  matching: {
+    render(c, st) {
+      c.innerHTML = `
+        <div class="type-badge single">⇄ Zuordnung – jeweils ein Tool auswählen</div>
+        <div class="work-q">${st.prompt}</div>
+        <div id="tt_match"></div>`;
+      const box = c.querySelector('#tt_match');
+      st.pairs.forEach((p, i) => {
+        const row = document.createElement('div');
+        row.className = 'match-row';
+        row.innerHTML = `<div class="match-left">${p.left}</div>
+          <select class="work-input" data-i="${i}">
+            <option value="">— wählen —</option>
+            ${st.choices.map(ch => `<option value="${ch}">${ch}</option>`).join('')}
+          </select>`;
+        box.appendChild(row);
+      });
+    },
+    validate(c, st) {
+      const sels = [...c.querySelectorAll('select[data-i]')].map(s => s.value);
+      const ok = sels.every((v, i) => v === st.pairs[i].right);
+      const wrong = sels.map((v, i) => v !== st.pairs[i].right ? st.pairs[i].left : null).filter(Boolean);
+      return { ok, msg: ok ? 'Alle korrekt zugeordnet.' : `Noch nicht ganz: „${wrong[0]}" stimmt nicht.` };
+    }
+  },
+  logtriage: {
+    render(c, st) {
+      c.innerHTML = `
+        <div class="type-badge input">🔍 Log-Analyse – Zeile anklicken</div>
+        <div class="work-q">${st.prompt}</div>
+        <div id="tt_log" style="background:#0a0a0a;border:1px solid var(--b);border-radius:7px;padding:8px;display:flex;flex-direction:column;gap:2px"></div>`;
+      const box = c.querySelector('#tt_log');
+      st.lines.forEach((ln, i) => {
+        const d = document.createElement('div');
+        d.className = 'log-line'; d.textContent = ln; d.dataset.idx = i;
+        d.addEventListener('click', () => {
+          box.querySelectorAll('.log-line').forEach(x => x.classList.remove('picked'));
+          d.classList.add('picked'); box.dataset.pick = i;
+        });
+        box.appendChild(d);
+      });
+    },
+    validate(c, st) {
+      const pick = Number(c.querySelector('#tt_log')?.dataset.pick ?? -1);
+      const ok = pick === st.answer;
+      return { ok, msg: ok ? 'Richtig – das abgelaufene Zertifikat ist die Ursache.' : 'Nicht die richtige Zeile. Suche nach ERROR-Einträgen.' };
+    }
+  },
+  freetext: {
+    render(c, st) {
+      c.innerHTML = `
+        <div class="type-badge input">⌨ Texteingabe</div>
+        <div class="work-q">${st.prompt}</div>
+        <textarea class="work-input" id="tt_ft" placeholder="${st.placeholder || ''}"></textarea>`;
+    },
+    validate(c, st) {
+      const v = (c.querySelector('#tt_ft')?.value || '').trim();
+      const ok = new RegExp(st.regex, 'i').test(v);
+      return { ok, msg: ok ? 'Korrekt – gültige Syntax.' : `Nicht ganz. Tipp: ${st.tip}` };
+    }
+  },
+};
+
+/* ═══════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════ */
+let ticketIdx = 0, score = 0, combo = 1, comboStreak = 0;
+let wrongAttempts = 0;
+
+// Persist completed tickets across page reloads (level-scoped)
+const _ttUserId=()=>(document.getElementById('sdesk-nonce')?.dataset?.userId||'guest');
+const LEVEL_KEY = ()=>`tt_lvl1_done_${_ttUserId()}`;
+function loadDoneState() {
+  try { return JSON.parse(localStorage.getItem(LEVEL_KEY())) || []; } catch { return []; }
+}
+function saveDoneTicket(idx) {
+  try {
+    const arr = loadDoneState();
+    if (!arr.includes(idx)) { arr.push(idx); localStorage.setItem(LEVEL_KEY(), JSON.stringify(arr)); }
+  } catch {}
+}
+
+const done = new Array(TICKETS.length).fill(false);
+// Restore already-completed tickets from a previous session
+loadDoneState().forEach(idx => {
+  if (idx >= 0 && idx < TICKETS.length) done[idx] = true;
+});
+
+const $ = id => document.getElementById(id);
+const imgAgent = $("imgAgent"), imgUser = $("imgUser");
+const wrapAgent = $("wrapAgent"), wrapUser = $("wrapUser");
+const lblAgent = $("lblAgent"), lblUser = $("lblUser");
+const bAgent = $("bAgent"), bUser = $("bUser");
+const workArea = $("workArea");
+const feedback = $("feedback");
+const lateHint = $("lateHint");
+
+/* ═══════════════════════════════════════════════════
+   DIALOG ENGINE
+═══════════════════════════════════════════════════ */
+function speak(who, text, cb) {
+  imgAgent.classList.remove("on", "off"); imgUser.classList.remove("on", "off");
+  wrapAgent.classList.remove("on"); wrapUser.classList.remove("on");
+  lblAgent.classList.remove("on"); lblUser.classList.remove("on");
+  bAgent.classList.remove("show"); bUser.classList.remove("show");
+  if (who === "agent") {
+    imgAgent.classList.add("on"); wrapAgent.classList.add("on"); lblAgent.classList.add("on");
+    imgUser.classList.add("off");
+    bAgent.innerHTML = text; bAgent.classList.add("show");
+  } else {
+    imgUser.classList.add("on"); wrapUser.classList.add("on"); lblUser.classList.add("on");
+    imgAgent.classList.add("off");
+    bUser.innerHTML = text; bUser.classList.add("show");
+  }
+  const delay = Math.max(1600, text.replace(/<[^>]*>/g, '').length * 36);
+  setTimeout(() => { if (cb) cb(); }, delay);
+}
+
+function runChat(seq, onDone) {
+  const steps = [...seq];
+  function next() {
+    if (!steps.length) { if (onDone) onDone(); return; }
+    const { who, text } = steps.shift();
+    speak(who, text, () => setTimeout(next, 400));
+  }
+  next();
+}
+
+function silenceChars() {
+  bAgent.classList.remove("show"); bUser.classList.remove("show");
+  imgAgent.classList.remove("on", "off"); imgUser.classList.remove("on", "off");
+  wrapAgent.classList.remove("on"); wrapUser.classList.remove("on");
+  lblAgent.classList.remove("on"); lblUser.classList.remove("on");
+}
+
+/* ═══════════════════════════════════════════════════
+   SCORE / COMBO / TOAST
+═══════════════════════════════════════════════════ */
+function addScore(pts) {
+  const actual = pts * combo; score += actual;
+  const el = $("tbScore"); el.textContent = score + " P";
+  el.classList.add("bump"); setTimeout(() => el.classList.remove("bump"), 260);
+  toast("+" + actual + " P" + (combo > 1 ? " ×" + combo + " Combo!" : ""), "c");
+}
+function hitCombo() {
+  comboStreak++; combo = comboStreak >= 4 ? 4 : comboStreak >= 3 ? 3 : comboStreak >= 2 ? 2 : 1;
+  const b = $("comboBadge"); b.textContent = "×" + combo;
+  b.className = "combo" + (combo >= 4 ? " c4" : combo === 3 ? " c3" : combo === 2 ? " c2" : "");
+}
+function breakCombo() {
+  comboStreak = 0; combo = 1;
+  const b = $("comboBadge"); b.textContent = "×1"; b.className = "combo";
+}
+
+function toast(msg, type = "g") {
+  const w = $("toastWrap"), e = document.createElement("div");
+  e.className = "t-item " + type; e.textContent = msg; w.appendChild(e);
+  setTimeout(() => e.remove(), 3000);
+}
+
+/* ═══════════════════════════════════════════════════
+   TRACK
+═══════════════════════════════════════════════════ */
+function buildTrack() {
+  const t = $("track"); t.innerHTML = "";
+  TICKETS.forEach((tk, i) => {
+    const nd = document.createElement("div"); nd.className = "trk-node";
+    nd.innerHTML = `<div class="trk-dot" id="td${i}">#${tk.id}</div><div class="trk-lbl" id="tl${i}">${tk.title.split(' ')[0]}</div>`;
+    t.appendChild(nd);
+    if (i < TICKETS.length - 1) { const ln = document.createElement("div"); ln.className = "trk-line"; ln.id = "tln" + i; t.appendChild(ln); }
+  });
+}
+function updateTrack() {
+  TICKETS.forEach((_, i) => {
+    const d = $(`td${i}`), l = $(`tl${i}`), ln = $(`tln${i}`);
+    d.classList.remove("done", "active"); l.classList.remove("done", "active");
+    if (done[i]) { d.classList.add("done"); d.innerHTML = "✓"; l.classList.add("done"); if (ln) ln.classList.add("done"); }
+    else if (i === ticketIdx) { d.classList.add("active"); l.classList.add("active"); }
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   LOAD TICKET
+═══════════════════════════════════════════════════ */
+function loadTicket(i) {
+  ticketIdx = i;
+  wrongAttempts = 0;
+  const tk = TICKETS[i];
+
+  // Banner
+  const bn = $("ticketBanner"); bn.style.display = "flex";
+  $("ticId").textContent = tk.id;
+  $("ticTitle").textContent = tk.title;
+  $("ticHint").textContent = tk.hint;
+  $("ticPts").textContent = "+" + tk.pts + " P";
+  $("tbTicket").textContent = "Ticket " + tk.id + " / " + TICKETS.length;
+
+  // Notes – hidden until 2 wrong attempts
+  $("notesBox").innerHTML = tk.notes || "";
+  $("notesSection").style.display = "none";
+
+  // Reset UI
+  feedback.className = "feedback"; feedback.textContent = "";
+  lateHint.className = "late-hint"; lateHint.textContent = "";
+  $("btnCheck").disabled = false;
+
+  // Render work area
+  workArea.innerHTML = "";
+  TYPES[tk.type].render(workArea, tk.state);
+
+  // Skip button
+  $("skipBtn").classList.add("show");
+
+  // Chat
+  runChat(tk.chat, () => {
+    $("skipBtn").classList.remove("show");
+    silenceChars();
+  });
+
+  updateTrack();
+}
+
+/* ═══════════════════════════════════════════════════
+   ACTIONS
+═══════════════════════════════════════════════════ */
+$("btnCheck").addEventListener("click", () => {
+  const tk = TICKETS[ticketIdx];
+  const { ok, msg } = TYPES[tk.type].validate(workArea, tk.state);
+
+  if (ok) {
+    // Correct – award points and move on
+    feedback.className = "feedback ok show";
+    feedback.textContent = "✓ " + msg;
+    lateHint.className = "late-hint";
+    if (!done[ticketIdx]) {
+      done[ticketIdx] = true;
+      saveDoneTicket(ticketIdx); // persist immediately – no double points on reload
+      hitCombo();
+      addScore(tk.pts);
+      awardPts(tk.id);
+      updateTrack();
+    }
+    $("btnCheck").disabled = true;
+    speak("user", "Super, danke dir! Das hat geholfen 👍", () => {
+      setTimeout(() => {
+        if (ticketIdx + 1 >= TICKETS.length) {
+          showFinal();
+        } else {
+          silenceChars();
+          loadTicket(ticketIdx + 1);
+        }
+      }, 800);
+    });
+  } else {
+    // Wrong
+    wrongAttempts++;
+    breakCombo();
+    feedback.className = "feedback er show";
+    feedback.textContent = "✗ " + msg;
+    // Show hint + notes after 2nd wrong attempt
+    if (wrongAttempts >= 2) {
+      if (tk.state.hint) {
+        lateHint.className = "late-hint show";
+        lateHint.innerHTML = "💡 <strong>Hinweis:</strong> " + tk.state.hint;
+      }
+      $("notesSection").style.display = "block";
+    }
+  }
+});
+
+$("skipBtn").addEventListener("click", () => {
+  bAgent.classList.remove("show"); bUser.classList.remove("show");
+  silenceChars(); $("skipBtn").classList.remove("show");
+});
+
+/* ═══════════════════════════════════════════════════
+   FINAL
+═══════════════════════════════════════════════════ */
+function showFinal() {
+  $("ticketBanner").style.display = "none";
+  $("gameArea").style.display = "none";
+  silenceChars();
+  bAgent.innerHTML = "Stark! Alle Tickets abgearbeitet. Du bist ein echter Ticket Tactician.";
+  bAgent.classList.add("show");
+  imgAgent.classList.add("on"); wrapAgent.classList.add("on"); lblAgent.classList.add("on");
+  const d = done.filter(Boolean).length;
+  $("finalN").textContent = score;
+  $("finalS").textContent = `${d} von ${TICKETS.length} Tickets · ${score >= 40 ? "🏆 Profi!" : score >= 25 ? "⭐ Gut gemacht!" : "📚 Weiter üben!"}`;
+  $("finalBox").classList.add("show");
+}
+$("btnNextLvl").addEventListener("click", () => { window.location.href = "/ticket-tactician-lvl-2"; });
+
+/* ═══════════════════════════════════════════════════
+   AWARDS (WordPress) – one-time per ticket, guarded by localStorage
+═══════════════════════════════════════════════════ */
+function awardPts(ticketId) {
+  const key = `sdesk_ticket_${_ttUserId()}_${ticketId}_rewarded`;
+  console.log('[TT] awardPts called, ticketId=', ticketId, 'already rewarded=', !!localStorage.getItem(key));
+  if (localStorage.getItem(key)) return;
+
+  const n = document.getElementById("sdesk-nonce");
+  console.log('[TT] nonce element:', n, 'nonce value:', n?.dataset?.nonce);
+  if (!n?.dataset?.nonce) {
+    console.warn('[TT] No nonce found – WP Ajax call skipped. Add <span id="sdesk-nonce" data-nonce="..."> to page.');
+    return;
+  }
+
+  const body = new URLSearchParams({ action: "sdesk_reward", nonce: n.dataset.nonce, ticket: ticketId }).toString();
+  console.log('[TT] Sending fetch to /wp-admin/admin-ajax.php with body:', body);
+
+  fetch("/wp-admin/admin-ajax.php", {
+    method: "POST", credentials: "same-origin",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body
+  }).then(async r => {
+    const raw = await r.text();
+    console.log('[TT] Ajax raw response (ticket ' + ticketId + '):', raw);
+    let d = null;
+    try { d = JSON.parse(raw); } catch (_) { console.warn('[TT] Response is not valid JSON'); }
+    if (d?.success) {
+      localStorage.setItem(key, "1");
+      console.log('[TT] Points awarded successfully, key saved to localStorage.');
+    } else {
+      console.warn('[TT] Server did not return success:', d);
+    }
+  }).catch(err => console.error('[TT] Fetch error:', err));
+}
+
+/* ═══════════════════════════════════════════════════
+   VIDEO STRIP
+═══════════════════════════════════════════════════ */
+(() => {
+  const strip = $("vidStrip"), thumb = $("vidThumb"), vid = $("introVid"), dismiss = $("vidDismiss");
+  const collapse = () => strip.classList.add("gone");
+  thumb.addEventListener("click", () => {
+    if (vid.paused) { vid.muted = false; vid.play().catch(() => { vid.muted = true; vid.play(); }); thumb.classList.add("playing"); }
+    else { vid.pause(); thumb.classList.remove("playing"); }
+  });
+  vid.addEventListener("ended", () => { thumb.classList.remove("playing"); setTimeout(collapse, 800); });
+  dismiss.addEventListener("click", collapse);
+})();
+
+/* ═══════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════ */
+buildTrack();
+
+document.getElementById('btnStart').addEventListener('click', () => {
+  const ss = document.getElementById('startScreen');
+  ss.classList.add('gone');
+  setTimeout(() => ss.remove(), 450);
+  // Update score display for already-completed tickets (previous sessions)
+  $("tbScore").textContent = score + " P";
+  updateTrack();
+  // Start at first uncompleted ticket
+  const firstOpen = done.findIndex(d => !d);
+  loadTicket(firstOpen === -1 ? 0 : firstOpen);
+});
+</script>
+<script>
+
+/* ── BUG REPORT MODULE ── */
+(function(){
+  var _brCaptcha={q:'',ans:0};
+  function _brGenCaptcha(){
+    var ops=['+','-','*'];
+    var op=ops[Math.floor(Math.random()*3)];
+    var a,b,ans;
+    if(op==='+'){a=Math.floor(Math.random()*20)+1;b=Math.floor(Math.random()*20)+1;ans=a+b;}
+    else if(op==='-'){a=Math.floor(Math.random()*20)+10;b=Math.floor(Math.random()*10)+1;ans=a-b;}
+    else{a=Math.floor(Math.random()*9)+2;b=Math.floor(Math.random()*9)+2;ans=a*b;}
+    return{q:a+' '+op+' '+b+' =',ans:ans};
+  }
+  function _brSetCaptcha(){
+    _brCaptcha=_brGenCaptcha();
+    var el=document.getElementById('brCaptchaQ');
+    if(el)el.textContent=_brCaptcha.q;
+  }
+  function _brOpen(){
+    document.getElementById('brMsg').value='';
+    document.getElementById('brCaptchaA').value='';
+    document.getElementById('brStatus').textContent='';
+    document.getElementById('brStatus').className='br-status';
+    _brSetCaptcha();
+    document.getElementById('brOverlay').classList.add('open');
+    setTimeout(function(){var m=document.getElementById('brMsg');if(m)m.focus();},150);
+  }
+  function _brClose(){document.getElementById('brOverlay').classList.remove('open');}
+
+  document.addEventListener('DOMContentLoaded',function(){
+    // Inject CSS
+    var style=document.createElement('style');
+    style.textContent='/* ── BUG REPORT MODAL ── */\n.br-btn{position:absolute;bottom:0;right:12px;background:var(--deep,#0c0c0c);border:1px solid var(--b,#272727);border-bottom:none;border-radius:6px 6px 0 0;color:var(--tx3,#3a3530);font-size:.62rem;font-weight:800;padding:3px 9px;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:color .2s,background .2s;font-family:inherit;z-index:2}\n.br-btn:hover{color:var(--tx2,#7a7060);background:var(--card,#181818)}\n.br-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9998;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}\n.br-overlay.open{opacity:1;pointer-events:all}\n.br-box{background:#1c1c1c;border:1px solid #333;border-radius:12px;width:92%;max-width:420px;max-height:90vh;overflow-y:auto;padding:20px 20px 16px;display:flex;flex-direction:column;gap:10px}\n.br-title{font-size:.9rem;font-weight:900;color:#f9b000;display:flex;align-items:center;gap:8px}\n.br-title span{font-size:1.1rem}\n.br-label{font-size:.7rem;font-weight:700;color:#777;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}\n.br-textarea{width:100%;background:#111;border:1px solid #333;border-radius:6px;color:#ddd;padding:9px 11px;font-family:inherit;font-size:.82rem;resize:vertical;min-height:90px;outline:none;transition:border-color .2s}\n.br-textarea:focus{border-color:#f9b000}\n.br-captcha{display:flex;align-items:center;gap:10px;background:#111;border:1px solid #333;border-radius:6px;padding:8px 11px}\n.br-captcha-q{font-size:.85rem;font-weight:700;color:#ddd;white-space:nowrap}\n.br-captcha-input{background:transparent;border:none;border-bottom:1px solid #555;color:#f9b000;font-size:.9rem;font-weight:700;font-family:monospace;width:52px;text-align:center;outline:none;padding:2px 4px}\n.br-captcha-input:focus{border-bottom-color:#f9b000}\n.br-actions{display:flex;gap:8px;justify-content:flex-end}\n.br-cancel{background:transparent;border:1px solid #333;border-radius:6px;color:#555;font-size:.75rem;font-weight:600;padding:6px 14px;cursor:pointer;transition:all .15s;font-family:inherit}\n.br-cancel:hover{background:#222;color:#999}\n.br-send{background:#f9b000;border:none;border-radius:6px;color:#000;font-size:.75rem;font-weight:800;padding:6px 16px;cursor:pointer;transition:all .15s;font-family:inherit}\n.br-send:hover{background:#ffd04d}\n.br-send:disabled{opacity:.4;cursor:not-allowed}\n.br-status{font-size:.76rem;text-align:center;min-height:18px;font-weight:700}\n.br-status.ok{color:#48b06e}.br-status.er{color:#d95050}';
+    document.head.appendChild(style);
+
+    // Inject HTML
+    var wrap=document.createElement('div');
+    wrap.innerHTML=''
+      +'<div class="br-overlay" id="brOverlay">'
+      +'<div class="br-box">'
+      +'<div class="br-title"><span>\uD83D\uDC1B<\/span> Bug melden<\/div>'
+      +'<div><div class="br-label">Deine Nachricht<\/div>'
+      +'<textarea class="br-textarea" id="brMsg" placeholder="Was ist passiert? Welches Level, welcher Schritt..."><\/textarea><\/div>'
+      +'<div><div class="br-label">Sicherheitscheck – l\u00F6se die Aufgabe<\/div>'
+      +'<div class="br-captcha"><div class="br-captcha-q" id="brCaptchaQ">?<\/div>'
+      +'<input class="br-captcha-input" id="brCaptchaA" type="number" placeholder="?"\/><\/div><\/div>'
+      +'<div class="br-status" id="brStatus"><\/div>'
+      +'<div class="br-actions">'
+      +'<button class="br-cancel" id="brCancel">Abbrechen<\/button>'
+      +'<button class="br-send" id="brSend">Absenden<\/button>'
+      +'<\/div><\/div><\/div>';
+    document.body.appendChild(wrap);
+
+    document.getElementById('brBtn').addEventListener('click',_brOpen);
+    document.getElementById('brCancel').addEventListener('click',_brClose);
+    document.getElementById('brOverlay').addEventListener('click',function(e){if(e.target===document.getElementById('brOverlay'))_brClose();});
+
+    document.getElementById('brSend').addEventListener('click',function(){
+      var msg=document.getElementById('brMsg').value.trim();
+      var ans=parseInt(document.getElementById('brCaptchaA').value,10);
+      var status=document.getElementById('brStatus');
+      var btn=document.getElementById('brSend');
+      if(!msg){status.textContent='Bitte beschreibe den Bug.';status.className='br-status er';return;}
+      if(isNaN(ans)||ans!==_brCaptcha.ans){
+        status.textContent='Falsche Antwort \u2013 nochmal!';
+        status.className='br-status er';
+        _brSetCaptcha();
+        document.getElementById('brCaptchaA').value='';
+        return;
+      }
+      btn.disabled=true;status.textContent='Wird gesendet\u2026';status.className='br-status';
+      var nonceEl=document.querySelector('[data-nonce]');
+      var nonce=nonceEl&&nonceEl.dataset?nonceEl.dataset.nonce||'':'';
+      var game=document.title||'Unbekanntes Spiel';
+      var url=window.location.href;
+      fetch('/wp-admin/admin-ajax.php',{method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:new URLSearchParams({action:'ip_bug_report',nonce:nonce,message:msg,game:game,url:url}).toString()
+      }).then(function(r){return r.text();}).then(function(raw){
+        var d=null;try{d=JSON.parse(raw);}catch(e){}
+        if(d&&d.success){
+          status.textContent='\u2713 Gesendet! Danke f\u00FCr dein Feedback.';
+          status.className='br-status ok';
+          setTimeout(_brClose,2200);
+        }else{
+          status.textContent='Fehler beim Senden \u2013 versuche es sp\u00E4ter.';
+          status.className='br-status er';
+          btn.disabled=false;_brSetCaptcha();
+        }
+      }).catch(function(){
+        status.textContent='Netzwerkfehler \u2013 bitte nochmal.';
+        status.className='br-status er';
+        btn.disabled=false;_brSetCaptcha();
+      });
+    });
+  });
+})();
+
+</script>
+</body>
+</html>
